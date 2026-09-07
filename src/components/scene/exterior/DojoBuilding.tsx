@@ -1,8 +1,9 @@
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Group, MathUtils, Shape } from 'three';
-import { useExperience } from '../../../experience/ExperienceContext';
-import { Box, Interactive, palette, PaperLantern, surfaceTexture } from '../Primitives';
+import { useExperience } from '../../../experience/useExperience';
+import { Box, Interactive, PaperLantern } from '../Primitives';
+import { palette, surfaceTexture } from '../surfaces';
 import type { Vec3 } from '../../../experience/config';
 
 function Shoji() {

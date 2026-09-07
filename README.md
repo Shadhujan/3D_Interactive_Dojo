@@ -18,6 +18,7 @@ npm run build
 npm run preview
 npm run typecheck
 npm run check:navigation
+npm run check:ambience
 ```
 
 The production output is in `dist/`. The build now includes TypeScript checking.
@@ -28,10 +29,12 @@ The production output is in `dist/`. The build now includes TypeScript checking.
 - **Walk inside:** click the garden to capture the mouse. WASD or arrow keys move, Shift runs, Space jumps, E interacts with a nearby object. Esc releases the mouse.
 - **Touch:** choose Walk inside, drag the scene to look, and hold the on-screen arrows to move. Use the nearby interaction button.
 - **Destinations:** Garden, Dojo, Koi pond, and Bamboo reposition the camera. Reset view returns to the current destination.
-- **Objects:** slide the doors, ring the bell, feed the fish, read the scroll, inspect the swords, and sit on a cushion.
+- **Objects:** slide the doors, ring the bell, feed the fish, read the scroll, inspect the swords, turn the bonsai pot, and sit on a cushion.
 - **Settings:** day/night, ambient sound, sensitivity, quality, reduced motion, and boundary display.
 
-Sound begins only after you enable it. The wind and bell are synthesized with Web Audio; no audio files or service accounts are required.
+Sound begins only after you enable it. Wind and rustling leaves grow louder near the pink sakura tree; flowing water and droplets grow louder near the pond. Both fade as you move away. Walking mode uses your position; overview mode uses the point the camera is looking at, so zooming out does not silence the place you are exploring. Wind, water, and the bell are synthesized with Web Audio; no audio files or service accounts are required.
+
+Switch to **Night** using the sun/moon button for a dark blue sky, gently twinkling stars, and a moon with a soft halo and crater detail. The Garden view lowers to include the sky. High quality adds more stars; reduced motion stops twinkling. The sky and moon are generated in code, with no image download.
 
 ## What changed
 
@@ -50,8 +53,13 @@ Movement uses horizontal heading, consistent pointer sensitivity, wall sliding, 
 | Trees, gate, bell, paths and garden lanterns | `src/components/scene/Garden.tsx`                      |
 | Bamboo density and height                    | `src/components/scene/exterior/BambooGrove.tsx`        |
 | Fish, pond and ripples                       | `src/components/scene/exterior/KoiPond.tsx`            |
+| Bonsai geometry, foliage, pot and stand      | `scripts/build-bonsai.mjs`                             |
+| Bonsai loading and close-up viewer          | `src/components/scene/exterior/Bonsai.tsx`             |
 | Scroll, swords, cushions and offering table  | `src/components/scene/Interior.tsx`                    |
-| Shared shapes, palette and surface textures  | `src/components/scene/Primitives.tsx`                  |
+| Shared shapes                               | `src/components/scene/Primitives.tsx`                  |
+| Palette and procedural surface textures     | `src/components/scene/surfaces.ts`                    |
+| Nearby wind/water sound and volume falloff  | `src/experience/audio.ts`                             |
+| Stars, moon, halo and sky gradient          | `src/components/scene/NightSky.tsx`                   |
 | Day/night lighting                           | `src/components/Lighting.tsx`                          |
 | Movement and nearby interaction              | `src/components/Character.tsx`                         |
 | Overlay layout                               | `src/components/UserInterface.tsx` and `src/index.css` |
@@ -61,6 +69,21 @@ The new scene uses code-built geometry and local procedural surface textures. No
 For example, change the main timber colour in `palette.wood`, change the scroll's title/body in `objectInfo.scroll`, or change the garden viewpoint in `views.garden`.
 
 If you change building or pond dimensions, update the matching collision definitions in `config.ts` and run the navigation checks.
+
+## Your bonsai asset
+
+The bonsai is already included at `public/models/dojo-bonsai.glb`. No to3D upload or account is needed to run this project. Find it to the left of the entrance steps, or choose **Garden → Inspect the bonsai**. Drag its close-up preview to look around; **Turn the pot** rotates the plant and pot while the wooden stand stays still. Reduced motion makes each turn immediate.
+
+The GLB is self-contained, about 403 KiB, with 9 meshes and 20,948 triangles. Open it in Blender or another glTF viewer to reuse it. It was built directly from geometry; it is not an image-to-3D conversion of the reference picture.
+
+To change the shape or colors, edit `scripts/build-bonsai.mjs`, then regenerate the included model:
+
+```bash
+npm run asset:bonsai
+npm run build
+```
+
+`BONSAI` in `src/experience/config.ts` controls its garden position and walking collision. The generator uses the existing Three.js dependency and does not call an external service. The generated GLB is included with the source, so regeneration is optional.
 
 ## Bringing in custom 3D assets later
 

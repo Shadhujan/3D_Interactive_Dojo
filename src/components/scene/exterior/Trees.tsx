@@ -1,3 +1,4 @@
+import { useRepeatedTexture } from '../../../hooks/useRepeatedTexture';
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -7,10 +8,7 @@ export const Trees: React.FC = () => {
   const treesRef = useRef<THREE.Group>(null);
   
   // Create bark texture
-  const barkTexture = useTexture('https://images.pexels.com/photos/172292/pexels-photo-172292.jpeg');
-  barkTexture.wrapS = THREE.RepeatWrapping;
-  barkTexture.wrapT = THREE.RepeatWrapping;
-  barkTexture.repeat.set(1, 3);
+  const barkTexture = useRepeatedTexture('https://images.pexels.com/photos/172292/pexels-photo-172292.jpeg', 1, 3);
   
   // Create leaf texture
   const leafTexture = useTexture('https://images.pexels.com/photos/338936/pexels-photo-338936.jpeg');

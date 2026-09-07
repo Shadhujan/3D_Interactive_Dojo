@@ -1,4 +1,4 @@
-import { useExperience } from '../experience/ExperienceContext';
+import { useExperience } from '../experience/useExperience';
 export function Lighting() {
   const { night, quality } = useExperience();
   return (
@@ -6,7 +6,7 @@ export function Lighting() {
       <hemisphereLight args={[night ? '#8aaab5' : '#dae4d8', '#4a4831', night ? 0.85 : 1.8]} />
       <directionalLight
         key={quality}
-        position={[-15, 22, 12]}
+        position={night ? [-18, 22, -20] : [-15, 22, 12]}
         color={night ? '#a7c1ee' : '#ffe0ab'}
         intensity={night ? 0.8 : 3.2}
         castShadow

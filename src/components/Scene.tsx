@@ -1,11 +1,13 @@
 import { Sparkles } from '@react-three/drei';
 import { Exterior } from './scene/Exterior';
 import { Interior } from './scene/Interior';
-import { useExperience } from '../experience/ExperienceContext';
+import { NightSky } from './scene/NightSky';
+import { useExperience } from '../experience/useExperience';
 export function Scene() {
   const { night, reducedMotion } = useExperience();
   return (
     <group>
+      <NightSky />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
         <circleGeometry args={[24.8, 96]} />
         <meshStandardMaterial color="#6d7959" roughness={1} />

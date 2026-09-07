@@ -1,4 +1,5 @@
-import { Box, surfaceTexture } from '../Primitives';
+import { Box } from '../Primitives';
+import { surfaceTexture } from '../surfaces';
 import type { Vec3 } from '../../../experience/config';
 export function TatamiFloor({ position = [0, 0, 0] }: { position?: Vec3 }) {
   return (

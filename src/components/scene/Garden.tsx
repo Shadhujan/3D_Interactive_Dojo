@@ -1,9 +1,10 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, Group, InstancedMesh, MathUtils, Object3D } from 'three';
-import { Box, Beam, Interactive, PaperLantern, palette, random } from './Primitives';
-import { useExperience } from '../../experience/ExperienceContext';
-import type { Vec3 } from '../../experience/config';
+import { Box, Beam, Interactive, PaperLantern } from './Primitives';
+import { palette, random } from './surfaces';
+import { useExperience } from '../../experience/useExperience';
+import { SAKURA, type Vec3 } from '../../experience/config';
 
 type Instance = { position: Vec3; scale: Vec3; rotation?: Vec3; color: string };
 export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boolean }) {
@@ -31,7 +32,7 @@ export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boole
   );
 }
 const trees = [
-  { x: 10, z: 7, h: 5.2, pink: true },
+  { ...SAKURA, pink: true },
   { x: -8, z: -9, h: 6.2, pink: false },
   { x: -17, z: -4, h: 5.7, pink: false },
   { x: -16, z: 12, h: 4.5, pink: false },
@@ -92,9 +93,9 @@ export function Petals() {
     for (let i = 0; i < 55; i++) {
       const phase = t * (0.16 + random(i) * 0.13) + random(i + 3) * 7;
       dummy.position.set(
-        9 + random(i + 1) * 6 + Math.sin(phase) * 0.5,
+        SAKURA.x - 1 + random(i + 1) * 6 + Math.sin(phase) * 0.5,
         0.08 + (7 - (phase % 7)),
-        5 + random(i + 2) * 6 + Math.cos(phase) * 0.8
+        SAKURA.z - 2 + random(i + 2) * 6 + Math.cos(phase) * 0.8
       );
       dummy.rotation.set(phase, i, phase * 0.7);
       dummy.scale.set(0.07, 0.014, 0.035);

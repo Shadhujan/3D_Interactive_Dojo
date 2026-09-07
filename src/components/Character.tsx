@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Euler, MathUtils, Object3D, Raycaster, Vector2, Vector3 } from 'three';
-import { useExperience } from '../experience/ExperienceContext';
+import { useExperience } from '../experience/useExperience';
 import { floorHeight, isBlocked, views, type ObjectId } from '../experience/config';
 
 export function Character() {
   const experience = useExperience();
   const { mode, destination, viewRevision, blockedUI, sensitivity } = experience;
-  const { camera, gl, scene } = useThree();
+  const { camera, gl } = useThree();
   const latest = useRef(experience);
   useEffect(() => {
     latest.current = experience;
@@ -141,7 +141,7 @@ export function Character() {
     };
   }, [mode, blockedUI, sensitivity, camera, gl]);
 
-  useFrame(({ clock }, rawDelta) => {
+  useFrame(({ camera, scene, clock }, rawDelta) => {
     if (mode !== 'walk' || blockedUI || document.hidden) return;
     const dt = Math.min(rawDelta, 0.05),
       held = keys.current,

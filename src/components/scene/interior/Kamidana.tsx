@@ -1,7 +1,7 @@
+import { useRepeatedTexture } from '../../../hooks/useRepeatedTexture';
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
 
 interface KamidanaProps {
   position?: [number, number, number];
@@ -12,10 +12,7 @@ export const Kamidana: React.FC<KamidanaProps> = ({ position = [0, 0, 0] }) => {
   
   // Create wood texture for the shrine
   // Create wood texture for the shrine
-  const woodTexture = useTexture('https://images.pexels.com/photos/172292/pexels-photo-172292.jpeg');
-  woodTexture.wrapS = THREE.RepeatWrapping;
-  woodTexture.wrapT = THREE.RepeatWrapping;
-  woodTexture.repeat.set(1, 1);
+  const woodTexture = useRepeatedTexture('https://images.pexels.com/photos/172292/pexels-photo-172292.jpeg', 1, 1);
   
   useFrame(({ clock }) => {
     // Subtle shrine animation (gentle floating effect)

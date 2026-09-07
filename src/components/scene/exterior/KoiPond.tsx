@@ -1,8 +1,9 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Group, MathUtils, Mesh, MeshStandardMaterial } from 'three';
-import { useExperience } from '../../../experience/ExperienceContext';
-import { Interactive, random } from '../Primitives';
+import { useExperience } from '../../../experience/useExperience';
+import { Interactive } from '../Primitives';
+import { random } from '../surfaces';
 import { POND } from '../../../experience/config';
 import type { Vec3 } from '../../../experience/config';
 

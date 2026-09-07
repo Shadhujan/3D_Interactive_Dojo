@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { disposeAudio, enableSound, ringBell } from './audio';
 import type { Destination, ObjectId } from './config';
+import { ExperienceContext } from './useExperience';
 function useExperienceState() {
   const [mode, setMode] = useState<'orbit' | 'walk'>('orbit');
   const [destination, setDestination] = useState<Destination>('garden');
@@ -13,6 +14,7 @@ function useExperienceState() {
   const [bellCount, setBellCount] = useState(0),
     [feedCount, setFeedCount] = useState(0);
   const [activeObject, setActiveObject] = useState<ObjectId | null>(null);
+  const [bonsaiTurn, setBonsaiTurn] = useState(0);
   const [hovered, setHovered] = useState<ObjectId | null>(null);
   const [meditating, setMeditating] = useState(false);
   const [sensitivity, setSensitivity] = useState(0.002);
@@ -109,6 +111,8 @@ function useExperienceState() {
     bellCount,
     feedCount,
     activeObject,
+    bonsaiTurn,
+    setBonsaiTurn,
     setActiveObject,
     hovered,
     setHovered,
@@ -134,13 +138,8 @@ function useExperienceState() {
     releasePointer,
   };
 }
-const ExperienceContext = createContext<ReturnType<typeof useExperienceState> | null>(null);
+export type ExperienceState = ReturnType<typeof useExperienceState>;
 export function ExperienceProvider({ children }: { children: ReactNode }) {
   const value = useExperienceState();
   return <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>;
-}
-export function useExperience() {
-  const context = useContext(ExperienceContext);
-  if (!context) throw new Error('ExperienceProvider is required.');
-  return context;
 }

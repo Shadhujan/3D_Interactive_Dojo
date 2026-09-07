@@ -19,8 +19,9 @@ import {
   Waves,
   X,
 } from 'lucide-react';
-import { useExperience } from '../experience/ExperienceContext';
+import { useExperience } from '../experience/useExperience';
 import { objectInfo, views, type Destination, type ObjectId } from '../experience/config';
+import { BonsaiPreview } from './scene/exterior/Bonsai';
 
 function Modal({
   title,
@@ -117,6 +118,21 @@ function TouchControls() {
     </div>
   );
 }
+function BreathingSession() {
+  const [breath, setBreath] = useState(0);
+  useEffect(() => {
+    const timer = window.setInterval(() => setBreath((n) => (n + 1) % 8), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return (
+    <div className="breathing-session">
+      <div className={'breathing-orb ' + (breath < 4 ? 'inhale' : '')} />
+      <span aria-live="polite">{breath < 4 ? 'Breathe in' : 'Breathe out'}</span>
+      <small>At your own pace.</small>
+    </div>
+  );
+}
+
 export function UserInterface() {
   const state = useExperience();
   const {
@@ -132,13 +148,6 @@ export function UserInterface() {
     doorsOpen,
     reducedMotion,
   } = state;
-  const [breath, setBreath] = useState(0);
-  useEffect(() => {
-    if (!meditating) return;
-    setBreath(0);
-    const timer = window.setInterval(() => setBreath((n) => (n + 1) % 8), 1000);
-    return () => window.clearInterval(timer);
-  }, [meditating]);
   const close = () => {
     state.setActiveObject(null);
     state.setMeditating(false);
@@ -147,6 +156,7 @@ export function UserInterface() {
   const actions: Record<Destination, { id: ObjectId; text: string; Icon: typeof Bell }[]> = {
     garden: [
       { id: 'bell', text: 'Ring the bell', Icon: Bell },
+      { id: 'bonsai', text: 'Inspect the bonsai', Icon: Leaf },
       { id: 'doors', text: doorsOpen ? 'Close doors' : 'Open doors', Icon: DoorOpen },
     ],
     dojo: [
@@ -292,6 +302,10 @@ export function UserInterface() {
             Explore from above, or switch to walking and follow the path through the doors. You can
             use the destination buttons to visit each part of the garden.
           </p>
+          <p>
+            Enable sound, then approach the pink sakura tree for wind and rustling leaves, or the
+            pond for flowing water. Switch to night for the moon and stars.
+          </p>
           <div className="control-list">
             <span>Look around</span>
             <strong>Drag / mouse</strong>
@@ -347,14 +361,18 @@ export function UserInterface() {
       )}
       {activeObject && !showHelp && (
         <Modal title={objectInfo[activeObject].title} onClose={close}>
+          {activeObject === 'bonsai' && <BonsaiPreview />}
           <p>{objectInfo[activeObject].body}</p>
-          {meditating && (
-            <div className="breathing-session">
-              <div className={'breathing-orb ' + (breath < 4 ? 'inhale' : '')} />
-              <span aria-live="polite">{breath < 4 ? 'Breathe in' : 'Breathe out'}</span>
-              <small>At your own pace.</small>
-            </div>
+          {activeObject === 'bonsai' && (
+            <button
+              className="primary-button"
+              onClick={() => state.setBonsaiTurn((angle) => angle + Math.PI / 2)}
+            >
+              Turn the pot
+              <RotateCcw size={16} />
+            </button>
           )}
+          {meditating && <BreathingSession />}
           <button className="primary-button" onClick={close}>
             {meditating ? 'Return to the garden' : 'Keep exploring'}
             <ChevronRight size={16} />

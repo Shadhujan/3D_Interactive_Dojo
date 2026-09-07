@@ -8,12 +8,29 @@ This is a substantial visual and interaction pass. Dependencies and package-lock
 
 No GitHub commits, pushes, or live deployments were made. The archive contains the updated source and a separate patch under `upgrade/`.
 
+## Follow-up: lint fixes, nearby ambience, and night sky
+
+`dojo-lint-ambience-night-sky.patch` applies to the last delivered ZIP that includes the bonsai. It contains code and documentation changes only. No GLB, image, audio file, dependency, or lockfile update is required.
+
+- The bonsai animation now updates an object obtained through a Three.js ref, avoiding mutation of a hook result.
+- The shared experience hook and surface utilities live outside component-only modules, so Fast Refresh no longer reports mixed exports. Component imports are updated together.
+- Camera movement uses the mutable frame callback camera. The breathing timer starts at zero when its component mounts, without a synchronous state update inside an effect.
+- A shared repeated-texture hook clones cached textures before setting wrap/repeat values in the original unused components. It disposes only the owned clone. This resolves the remaining original lint failures without disabling rules.
+- Wind/rustling leaves are strongest near the sakura tree; water/droplets are strongest near the pond. Both use smooth distance fades. Walking listens at the visitor position; overview listens at the camera's target. Sound remains opt-in through the existing sound button.
+- Night adds a blue sky gradient, a cratered moon and halo, twinkling stars, and cool directional light. The Garden night viewpoint includes the sky. Balanced/High use 1,300/2,600 stars; reduced motion freezes twinkling. The sky remains mounted but hidden during daytime, retaining the same star positions.
+
+Validation for this patch: full ESLint with zero warnings, TypeScript checking, production build, seven audio graph/proximity checks, nine navigation checks, and patch application against the last delivered ZIP. The moon's projection was checked mathematically in the Garden night camera at desktop and portrait viewport sizes. Browser rendering, shader appearance, and listening tests have not been performed.
+
+After applying, run `npm run lint`, `npm run build`, `npm run check:ambience`, and `npm run check:navigation`. To try the features, enable sound, walk toward the pink tree and then the pond, move away, and test mute/unmute. Switch to Night and test both graphics-quality settings and reduced motion.
+
 ## Verified in this environment
 
 - TypeScript project checking.
 - Production Vite build.
 - Navigation regression checks for every destination spawn, the open entrance route, closed doors, side/back walls, the pond, the walking boundary, and entrance floor height.
 - Changed-file diff and production asset references.
+- Bonsai GLB header and embedded buffers; parsed with the installed Three.js GLTFLoader. Geometry attributes are finite, the base meets ground level, and the plant can turn independently of its stand.
+- Nine navigation checks now include the bonsai stand and the adjacent garden path.
 
 ## Not yet verified in a browser
 
@@ -27,13 +44,14 @@ Please try the following on desktop and an actual phone:
 4. Feed the koi and watch them gather, then return to their paths.
 5. Read the scroll and start/end a breathing session. Confirm Escape and focus return.
 6. Change quality and reduced motion. In walking mode, switch tabs and verify movement stops.
+7. Select Garden → Inspect the bonsai. Drag its preview, turn the pot, close the panel, and check the same pot orientation in the garden. Repeat with reduced motion enabled.
 
 ## Practical limitations
 
 - The default camera is an orbit overview. It may pass through architecture when manually orbiting very close; first-person movement has wall and pond collision.
-- Collision covers the building walls, doors, pond, bell stand, and world edge. Trees, cushions, the gate, and other small decorations do not have full physics colliders.
+- Collision covers the building walls, doors, pond, bell stand, bonsai stand, and world edge. Trees, cushions, the gate, and other small decorations do not have full physics colliders.
 - Balanced quality limits resolution and shadow size; frame rate still depends on device/GPU.
-- New assets are editable React/Three.js geometry, not standalone exported GLB files.
+- Most new assets are editable React/Three.js geometry. The bonsai also has a self-contained exported GLB, with its editable generator included in `scripts/build-bonsai.mjs`.
 - The scroll contains starter text to customize. No invented personal portfolio claims were added.
 - The old unused component files still contain their original texture URLs and sample code. They are not imported by the new active scene.
 - The original bamboo GLB is retained, but is not loaded by the new scene.
@@ -42,4 +60,6 @@ Please try the following on desktop and an actual phone:
 
 The project already includes Three.js, React Three Fiber, Drei, GSAP, and Lucide. No additional package was needed for the new scene.
 
-A to3D integration was found as an optional way to turn reference images into simple glTF models; it was not installed or used in this pass. For richer models, a future asset pass can import licensed GLBs and optimize them with gltfjsx/glTF Transform. Asset scale, material consistency, and mobile performance should be checked after each import.
+The to3D integration was connected and its upload panel opened, but the image upload did not return a confirmed conversion. The upload issue remains undiagnosed. The bonsai was therefore built directly with Three.js geometry and exported to GLB; no to3D-generated model is included. Its 403 KiB asset uses 9 meshes and 20,948 triangles, with no external textures or additional dependencies. The production build includes the model.
+
+For richer models, a future asset pass can import licensed GLBs and optimize them with gltfjsx/glTF Transform. Asset scale, material consistency, and mobile performance should be checked after each import.

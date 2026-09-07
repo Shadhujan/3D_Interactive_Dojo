@@ -1,5 +1,5 @@
 export type Destination = 'garden' | 'dojo' | 'pond' | 'bamboo';
-export type ObjectId = 'doors' | 'bell' | 'scroll' | 'cushion' | 'koi' | 'swords';
+export type ObjectId = 'doors' | 'bell' | 'scroll' | 'cushion' | 'koi' | 'swords' | 'bonsai';
 export type Vec3 = [number, number, number];
 
 // Camera views and visitor-facing content, separate from the 3D models.
@@ -67,13 +67,21 @@ export const objectInfo: Record<ObjectId, { title: string; label: string; body: 
     label: 'Inspect the bokken',
     body: 'Wooden practice swords rest on a timber rack. Each object here is built from editable 3D geometry, so you can change the shape, material, and placement in the source.',
   },
+  bonsai: {
+    title: 'A small tree. A slower moment.',
+    label: 'Inspect the bonsai',
+    body: 'A twisting trunk, exposed roots, and layers of green above a moss-covered pot. Turn the pot to discover its shape from another angle.',
+  },
 };
 export const WORLD_RADIUS = 23;
 export const POND = { x: -11, z: 3, rx: 4.1, rz: 3.2 };
+export const SAKURA = { x: 10, z: 7, h: 5.2 };
+export const BONSAI = { x: -3.6, z: 7.35, radius: 0.67 };
 // Wall collision, rather than a solid bounding box for the whole building.
 export function isBlocked(x: number, z: number, doorsOpen: boolean): boolean {
   const r = 0.28;
   if (Math.hypot(x, z) > WORLD_RADIUS - r) return true;
+  if (Math.hypot(x - BONSAI.x, z - BONSAI.z) < BONSAI.radius + r) return true;
   if (((x - POND.x) / (POND.rx + r)) ** 2 + ((z - POND.z) / (POND.rz + r)) ** 2 < 1) return true;
   const inBox = (x1: number, x2: number, z1: number, z2: number) =>
     x > x1 - r && x < x2 + r && z > z1 - r && z < z2 + r;

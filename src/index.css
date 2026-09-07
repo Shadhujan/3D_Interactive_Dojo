@@ -425,6 +425,13 @@ button:disabled {
   padding: 30px 0 12px;
   overflow: hidden;
 }
+.bonsai-preview {
+  height: clamp(180px, 30svh, 280px);
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  touch-action: none;
+}
 .breathing-orb {
   width: 85px;
   height: 85px;

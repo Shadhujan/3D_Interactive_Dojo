@@ -2,8 +2,8 @@ import { useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, Group, InstancedMesh, Object3D } from 'three';
 import { Foliage } from '../Garden';
-import { random } from '../Primitives';
-import { useExperience } from '../../../experience/ExperienceContext';
+import { random } from '../surfaces';
+import { useExperience } from '../../../experience/useExperience';
 import type { Vec3 } from '../../../experience/config';
 
 // Lightweight instanced bamboo; the original GLB is retained in public/models.

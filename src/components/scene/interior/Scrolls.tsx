@@ -1,3 +1,4 @@
+import { useRepeatedTexture } from '../../../hooks/useRepeatedTexture';
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -7,10 +8,7 @@ export const Scrolls: React.FC = () => {
   const scrollsRef = useRef<THREE.Group>(null);
   
   // Create scroll texture
-  const scrollTexture = useTexture('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg');
-  scrollTexture.wrapS = THREE.RepeatWrapping;
-  scrollTexture.wrapT = THREE.RepeatWrapping;
-  scrollTexture.repeat.set(1, 1);
+  const scrollTexture = useRepeatedTexture('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg', 1, 1);
   
   // Create calligraphy texture
   const calligraphyTexture = useTexture('https://images.pexels.com/photos/6185245/pexels-photo-6185245.jpeg');

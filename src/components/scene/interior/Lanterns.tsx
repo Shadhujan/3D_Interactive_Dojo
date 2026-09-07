@@ -1,16 +1,13 @@
+import { useRepeatedTexture } from '../../../hooks/useRepeatedTexture';
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
 
 export const Lanterns: React.FC = () => {
   const lanternsRef = useRef<THREE.Group>(null);
   
   // Create paper texture for lanterns
-  const paperTexture = useTexture('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg');
-  paperTexture.wrapS = THREE.RepeatWrapping;
-  paperTexture.wrapT = THREE.RepeatWrapping;
-  paperTexture.repeat.set(1, 1);
+  const paperTexture = useRepeatedTexture('https://images.pexels.com/photos/235985/pexels-photo-235985.jpeg', 1, 1);
   
   // Define lantern positions
   const lanternPositions = [

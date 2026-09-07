@@ -41,6 +41,12 @@ check('Pond collision follows the visible elliptical shore', () => {
   assert.equal(isBlocked(-7, 3, true), true);
   assert.equal(isBlocked(-11, 6.8, true), false);
 });
+check('Bonsai stand blocks walking while its nearby garden path stays open', () => {
+  assert.equal(isBlocked(-3.6, 7.35, true), true);
+  for (const [x, z] of [[-2.7, 8.8], [-3.55, 8.48], [-4.4, 8.18]]) {
+    assert.equal(isBlocked(x, z, true), false, `path ${x}, ${z}`);
+  }
+});
 check('Both sides of a wall remain accessible', () => {
   assert.equal(isBlocked(5.4, 0, true), false);
   assert.equal(isBlocked(6.7, 0, true), false);

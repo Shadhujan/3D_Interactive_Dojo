@@ -1,7 +1,7 @@
+import { useRepeatedTexture } from '../../../hooks/useRepeatedTexture';
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
 
 interface WeaponRackProps {
   position?: [number, number, number];
@@ -15,16 +15,10 @@ export const WeaponRack: React.FC<WeaponRackProps> = ({
   const rackRef = useRef<THREE.Group>(null);
   
   // Create wood texture for the rack
-  const woodTexture = useTexture('https://images.pexels.com/photos/172292/pexels-photo-172292.jpeg');
-  woodTexture.wrapS = THREE.RepeatWrapping;
-  woodTexture.wrapT = THREE.RepeatWrapping;
-  woodTexture.repeat.set(1, 1);
+  const woodTexture = useRepeatedTexture('https://images.pexels.com/photos/172292/pexels-photo-172292.jpeg', 1, 1);
   
   // Create bokken texture
-  const bokkenTexture = useTexture('https://images.pexels.com/photos/129733/pexels-photo-129733.jpeg');
-  bokkenTexture.wrapS = THREE.RepeatWrapping;
-  bokkenTexture.wrapT = THREE.RepeatWrapping;
-  bokkenTexture.repeat.set(1, 4);
+  const bokkenTexture = useRepeatedTexture('https://images.pexels.com/photos/129733/pexels-photo-129733.jpeg', 1, 4);
   
   useFrame(({ clock }) => {
     // Subtle rack animation (gentle swaying)

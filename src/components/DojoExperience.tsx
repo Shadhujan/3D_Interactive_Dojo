@@ -5,8 +5,9 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { ACESFilmicToneMapping, SRGBColorSpace, Vector3 } from 'three';
 import { Scene } from './Scene';
 import { Character } from './Character';
+import { AmbientSound } from './AmbientSound';
 import { Lighting } from './Lighting';
-import { useExperience } from '../experience/ExperienceContext';
+import { useExperience } from '../experience/useExperience';
 import { views, WORLD_RADIUS } from '../experience/config';
 
 class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -27,7 +28,8 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 function CameraRig() {
-  const { mode, destination, viewRevision, blockedUI, reducedMotion, meditating } = useExperience();
+  const { mode, destination, viewRevision, blockedUI, reducedMotion, meditating, night } = useExperience();
+  const gardenNight = night && destination === 'garden';
   const { camera, size } = useThree();
   const controls = useRef<OrbitControlsImpl>(null),
     transitioning = useRef(true);
@@ -39,10 +41,14 @@ function CameraRig() {
     target.set(
       ...(meditating ? ([0, 2, -4] as [number, number, number]) : views[destination].target)
     );
+    if (gardenNight && !meditating) {
+      eye.set(25, 11, 30);
+      target.set(0, 5, 1);
+    }
     if (!meditating && destination === 'garden' && size.width < size.height)
       eye.sub(target).multiplyScalar(1.35).add(target);
     transitioning.current = true;
-  }, [destination, viewRevision, mode, eye, target, meditating, size.width, size.height]);
+  }, [destination, viewRevision, mode, eye, target, meditating, gardenNight, size.width, size.height]);
   useFrame((_, delta) => {
     if (mode !== 'orbit' || !controls.current || !transitioning.current) return;
     const amount = reducedMotion ? 1 : 1 - Math.exp(-delta * 3.4);
@@ -110,6 +116,7 @@ export function DojoExperience() {
           <Lighting />
           <CameraRig />
           <Character />
+          <AmbientSound />
           {showBoundary && (
             <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
               <ringGeometry args={[WORLD_RADIUS - 0.12, WORLD_RADIUS, 128]} />

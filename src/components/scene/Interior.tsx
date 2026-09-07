@@ -1,4 +1,5 @@
-import { Box, Beam, Interactive, palette, PaperLantern, surfaceTexture } from './Primitives';
+import { Box, Beam, Interactive, PaperLantern } from './Primitives';
+import { palette, surfaceTexture } from './surfaces';
 import { TatamiFloor } from './interior/TatamiFloor';
 
 export function Interior() {

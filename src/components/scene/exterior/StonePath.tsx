@@ -1,6 +1,5 @@
+import { useRepeatedTexture } from '../../../hooks/useRepeatedTexture';
 import React, { useState } from 'react';
-import * as THREE from 'three';
-import { useTexture } from '@react-three/drei';
 
 interface StonePathProps {
   position?: [number, number, number];
@@ -26,10 +25,7 @@ export const StonePath: React.FC<StonePathProps> = ({
   rotation = [0, 0, 0]
 }) => {
   // Create stone texture
-  const stoneTexture = useTexture('https://images.pexels.com/photos/220182/pexels-photo-220182.jpeg');
-  stoneTexture.wrapS = THREE.RepeatWrapping;
-  stoneTexture.wrapT = THREE.RepeatWrapping;
-  stoneTexture.repeat.set(1, 1);
+  const stoneTexture = useRepeatedTexture('https://images.pexels.com/photos/220182/pexels-photo-220182.jpeg', 1, 1);
   
   const [stoneData] = useState<{pos: number[], rotation: number, radius: number}[]>(() => 
     stonePositions.map((pos) => ({
