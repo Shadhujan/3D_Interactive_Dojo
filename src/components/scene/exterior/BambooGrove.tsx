@@ -1,101 +1,79 @@
-import React, { useEffect } from 'react';
-import { useGLTF, Clone } from '@react-three/drei';
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Color, Group, InstancedMesh, Object3D } from 'three';
+import { Foliage } from '../Garden';
+import { random } from '../Primitives';
+import { useExperience } from '../../../experience/ExperienceContext';
+import type { Vec3 } from '../../../experience/config';
 
-export const BambooGrove: React.FC = () => {
-  // Load the glTF model
-  const { scene } = useGLTF('/models/bamboo.glb');
-
-  useEffect(() => {
-    // Log scene structure for debugging purposes
-    console.log('Bamboo GLB Structure:', scene);
-  }, [scene]);
-
+// Lightweight instanced bamboo; the original GLB is retained in public/models.
+export function BambooGrove() {
+  const stems = useRef<InstancedMesh>(null),
+    nodes = useRef<InstancedMesh>(null),
+    grove = useRef<Group>(null);
+  const { reducedMotion } = useExperience();
+  const stalks = useMemo(
+    () =>
+      Array.from({ length: 70 }, (_, i) => ({
+        x: 8 + random(i) * 9,
+        z: -4 - random(i + 90) * 10,
+        h: 4 + random(i + 250) * 4,
+      })),
+    []
+  );
+  const leaves = useMemo(
+    () =>
+      stalks.flatMap((s, i) =>
+        Array.from({ length: 7 }, (_, j) => ({
+          position: [
+            s.x + Math.sin(i + j) * 0.65,
+            s.h * 0.65 + j * 0.22,
+            s.z + Math.cos(i + j) * 0.65,
+          ] as Vec3,
+          rotation: [j * 0.2, i + j, 0.4] as Vec3,
+          scale: [0.72, 0.065, 0.15] as Vec3,
+          color: ['#69905a', '#487447', '#87a36b'][j % 3],
+        }))
+      ),
+    [stalks]
+  );
+  useLayoutEffect(() => {
+    if (!stems.current || !nodes.current) return;
+    const d = new Object3D();
+    stalks.forEach((s, i) => {
+      d.position.set(s.x, s.h / 2, s.z);
+      d.scale.set(0.08, s.h, 0.08);
+      d.updateMatrix();
+      stems.current!.setMatrixAt(i, d.matrix);
+      stems.current!.setColorAt(i, new Color(i % 2 ? '#638454' : '#88a166'));
+      for (let j = 0; j < 7; j++) {
+        d.position.set(s.x, (s.h * (j + 0.5)) / 7, s.z);
+        d.scale.set(0.09, 0.027, 0.09);
+        d.updateMatrix();
+        nodes.current!.setMatrixAt(i * 7 + j, d.matrix);
+      }
+    });
+    for (const mesh of [stems.current, nodes.current]) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
+    }
+    if (stems.current.instanceColor) stems.current.instanceColor.needsUpdate = true;
+  }, [stalks]);
+  useFrame(({ clock }) => {
+    if (grove.current)
+      grove.current.rotation.z = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 0.55) * 0.002;
+  });
   return (
-    <group>
-      {/* 
-        --- BAMBOO 1 (The original one) ---
-        Position: x=25, y=0, z=5
-      */}
-      <Clone 
-        object={scene} 
-        position={[25, 0, 5]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} // rotated 90 degrees
-      />
-
-      {/* 
-        --- BAMBOO 2 (New Example) ---
-        
-        HOW TO CUSTOMIZE:
-        
-        1. object={scene} -> This keeps the model the same.
-        
-        2. position={[x, y, z]} 
-           - x: Left/Right (Red axis)
-           - y: Up/Down (Green axis) -> Keep 0 for ground level
-           - z: Forward/Backward (Blue axis)
-           Example: position={[28, 0, 5]} moves it 3 units to the right of the first one.
-
-        3. rotation={[x, y, z]}
-           - We use "Math.PI" for rotations.
-           - Math.PI = 180 degrees
-           - Math.PI / 2 = 90 degrees
-           Example: rotation={[0, 0, 0]} is default.
-           
-        4. scale={[x, y, z]}
-           - 0.01 is the size we found works best.
-           - [0.02, 0.02, 0.02] would be double size.
-      */}
-      <Clone 
-        object={scene} 
-        position={[25, 0, 6]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      {/* <Clone 
-        object={scene} 
-        position={[25, 0, 7]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      <Clone 
-        object={scene} 
-        position={[25, 0, 8]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      <Clone 
-        object={scene} 
-        position={[25, 0, 9]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      <Clone 
-        object={scene} 
-        position={[25, 0, 10]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      <Clone 
-        object={scene} 
-        position={[25, 0, 11]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      <Clone 
-        object={scene} 
-        position={[25, 0, 12]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />
-      <Clone 
-        object={scene} 
-        position={[25, 0, 13]} 
-        scale={[0.01, 0.01, 0.01]} 
-        rotation={[0, -Math.PI / 2, 0]} 
-      />   */}
-      
-      {/* COPY & PASTE the block above to add more trees! Change position numbers. */}
+    <group ref={grove}>
+      <instancedMesh ref={stems} args={[undefined, undefined, stalks.length]} castShadow>
+        <cylinderGeometry args={[0.8, 1, 1, 6]} />
+        <meshStandardMaterial roughness={0.9} />
+      </instancedMesh>
+      <instancedMesh ref={nodes} args={[undefined, undefined, stalks.length * 7]}>
+        <cylinderGeometry args={[1, 1, 1, 6]} />
+        <meshStandardMaterial color="#b2bb85" roughness={1} />
+      </instancedMesh>
+      <Foliage data={leaves} leaf />
     </group>
   );
-};
+}

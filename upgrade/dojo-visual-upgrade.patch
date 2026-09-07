@@ -1,0 +1,3885 @@
+diff --git a/README.md b/README.md
+index 988977a..153f635 100644
+--- a/README.md
++++ b/README.md
+@@ -1,91 +1,84 @@
+-# 3D Interactive Dojo – Web Experience Template
++# Dojo — An Interactive Garden
+ 
+-## Overview
++An explorable, stylized Japanese garden and dojo, built with React, TypeScript, Three.js, React Three Fiber, and Drei.
+ 
+-This project is a **3D interactive web experience** built with **React, TypeScript, Three.js, and React Three Fiber**. It was originally planned as an **interactive personal portfolio**, where users could explore a virtual space and interact with elements to discover content.
++## Run locally
+ 
+-At the current stage, this project works as a **template for immersive 3D web applications**. It focuses on movement, camera control, lighting, and scene structure. In the future, it will be expanded with real interactions, portfolio content, and optimized assets.
++Use Node.js 22 LTS (or a Node version supported by Vite 7).
+ 
+----
+-
+-## Features
+-
+-* First-person movement (WASD controls)
+-* Mouse-look using pointer lock
+-* Modular 3D scene structure (interior & exterior)
+-* Dynamic lighting and environment
+-* UI overlay built with React and Tailwind CSS
+-* Deployed as a web-based 3D experience
+-
+----
+-
+-## Tech Stack
+-
+-* **React + TypeScript**
+-* **Three.js**
+-* **@react-three/fiber**
+-* **@react-three/drei**
+-* **Vite**
+-* **Tailwind CSS**
+-
+----
+-
+-## Controls
+-
+-* **W / A / S / D** – Move
+-* **Mouse** – Look around
+-* **Click** – Lock pointer / interact (future use)
+-
+----
++```bash
++npm ci
++npm run dev
++```
+ 
+-## Project Status
++Open the local URL printed by Vite. Do not open index.html directly: this project needs Vite's server.
+ 
+-This project is currently a **base template**. Some planned features (interaction system, audio, jump physics, optimized textures) are not fully implemented yet.
++```bash
++npm run build
++npm run preview
++npm run typecheck
++npm run check:navigation
++```
+ 
+-Future updates will focus on:
++The production output is in `dist/`. The build now includes TypeScript checking.
+ 
+-* Interactive objects
+-* Portfolio sections inside the 3D space
+-* Asset optimization and performance improvements
+-* Better collision and physics handling
++## Explore
+ 
+----
++- **Overview:** drag to rotate, scroll or pinch to zoom.
++- **Walk inside:** click the garden to capture the mouse. WASD or arrow keys move, Shift runs, Space jumps, E interacts with a nearby object. Esc releases the mouse.
++- **Touch:** choose Walk inside, drag the scene to look, and hold the on-screen arrows to move. Use the nearby interaction button.
++- **Destinations:** Garden, Dojo, Koi pond, and Bamboo reposition the camera. Reset view returns to the current destination.
++- **Objects:** slide the doors, ring the bell, feed the fish, read the scroll, inspect the swords, and sit on a cushion.
++- **Settings:** day/night, ambient sound, sensitivity, quality, reduced motion, and boundary display.
+ 
+-## Live Demo
++Sound begins only after you enable it. The wind and bell are synthesized with Web Audio; no audio files or service accounts are required.
+ 
+-[https://3d-dojo-shad.vercel.app](https://3d-dojo-shad.vercel.app)
++## What changed
+ 
+-### Successfull feature will shown here: 
+-[https://3-d-interactive-dojo-git-vercel-deploy-shadhujans-projects.vercel.app](https://3-d-interactive-dojo-git-vercel-deploy-shadhujans-projects.vercel.app/)
++The original solid building has been replaced with separate walls, a raised porch, timber framing, shoji panels, animated sliding doors, gabled roof sections, eaves, and ridge details. The room now has a correctly spaced tatami floor, a scroll, an offering table, wooden practice swords, lanterns, and cushions.
+ 
+----
++The garden includes a torii gate, stepping stones, stone lanterns, a cherry tree with falling petals, instanced foliage and bamboo, and an elliptical koi pond with modeled fish and fading ripples. Fish gather for seven seconds when fed.
+ 
+-## Getting Started
++Movement uses horizontal heading, consistent pointer sensitivity, wall sliding, jump gravity, and shared floor/collision data. Keyboard movement clears when focus is lost or a dialog opens. Doors cannot close on the player standing in their opening.
+ 
+-```bash
+-npm install
+-npm run dev
+-```
++## Make it your own
+ 
+----
++| Change                                       | File                                                   |
++| -------------------------------------------- | ------------------------------------------------------ |
++| Camera destinations and scroll/content text  | `src/experience/config.ts`                             |
++| Building dimensions, doors, roof             | `src/components/scene/exterior/DojoBuilding.tsx`       |
++| Trees, gate, bell, paths and garden lanterns | `src/components/scene/Garden.tsx`                      |
++| Bamboo density and height                    | `src/components/scene/exterior/BambooGrove.tsx`        |
++| Fish, pond and ripples                       | `src/components/scene/exterior/KoiPond.tsx`            |
++| Scroll, swords, cushions and offering table  | `src/components/scene/Interior.tsx`                    |
++| Shared shapes, palette and surface textures  | `src/components/scene/Primitives.tsx`                  |
++| Day/night lighting                           | `src/components/Lighting.tsx`                          |
++| Movement and nearby interaction              | `src/components/Character.tsx`                         |
++| Overlay layout                               | `src/components/UserInterface.tsx` and `src/index.css` |
+ 
+-## Notes
++The new scene uses code-built geometry and local procedural surface textures. No remote photo textures or environment HDR downloads are required. The original `public/models/bamboo.glb` and the older, unused component files remain available for reference; the active scene uses lighter procedural bamboo.
+ 
+-This project is part of a learning and experimentation process with 3D on the web. Code structure is designed to be readable and extendable rather than production-optimized.
++For example, change the main timber colour in `palette.wood`, change the scroll's title/body in `objectInfo.scroll`, or change the garden viewpoint in `views.garden`.
+ 
+----
++If you change building or pond dimensions, update the matching collision definitions in `config.ts` and run the navigation checks.
+ 
+-## Related Tools
++## Bringing in custom 3D assets later
+ 
+-### GLB Viewer
++1. Create or obtain a licensed glTF/GLB asset.
++2. Inspect its scale and orientation in your [GLB Viewer](https://github.com/Shadhujan/GLB-Viewer).
++3. Put the model in `public/models/`.
++4. Use Drei's `useGLTF` and `Clone`, or [gltfjsx](https://github.com/pmndrs/gltfjsx) to turn it into an editable React component.
++5. Attach an `Interactive` group for click/nearby interaction and add any necessary collision shape.
+ 
+-I created a dedicated utility to inspect, validate, and debug GLB models before integrating them into this 3D environment. This tool helps in checking model statistics, hierarchy, and scaling.
++Helpful projects:
+ 
+-- **Live Tool:** [https://glb-viewer-shad.vercel.app/](https://glb-viewer-shad.vercel.app/)
+-- **Repository:** [https://github.com/Shadhujan/GLB-Viewer](https://github.com/Shadhujan/GLB-Viewer)
++- [React Three Fiber](https://github.com/pmndrs/react-three-fiber): the React renderer already used here.
++- [Drei](https://github.com/pmndrs/drei): model loading, camera controls, and other scene helpers already installed.
++- [gltfjsx](https://github.com/pmndrs/gltfjsx): converts glTF assets to reusable React components.
++- [glTF Transform](https://github.com/donmccurdy/glTF-Transform): a possible later asset-optimization step.
+ 
+----
++No additional ChatGPT plugin is required to run or edit this version. Image-to-3D tools are optional for more complex custom props.
+ 
+-## License
++## Validation and limits
+ 
+-This project is open for learning and experimentation.
++See `UPGRADE_NOTES.md` for the exact verification performed and the remaining visual/device checks. This is an editable visual prototype, not a fully populated personal portfolio or a full physics engine.
+diff --git a/UPGRADE_NOTES.md b/UPGRADE_NOTES.md
+new file mode 100644
+index 0000000..74329a5
+--- /dev/null
++++ b/UPGRADE_NOTES.md
+@@ -0,0 +1,45 @@
++# Upgrade notes
++
++Based on the supplied ZIP and GitHub main commit `0e0b4333ac53891280639b347afd49d646a6ffd9`. The repository main commit matched the uploaded archive at inspection time.
++
++## Scope
++
++This is a substantial visual and interaction pass. Dependencies and package-lock.json are preserved. Build now runs TypeScript first, and a small navigation regression script is included.
++
++No GitHub commits, pushes, or live deployments were made. The archive contains the updated source and a separate patch under `upgrade/`.
++
++## Verified in this environment
++
++- TypeScript project checking.
++- Production Vite build.
++- Navigation regression checks for every destination spawn, the open entrance route, closed doors, side/back walls, the pond, the walking boundary, and entrance floor height.
++- Changed-file diff and production asset references.
++
++## Not yet verified in a browser
++
++Visual appearance, mouse capture, audio playback, touch gestures, GPU performance, WebGL recovery, and screen-reader interaction were not exercised in a browser during this pass. A successful build is not a substitute for those checks.
++
++Please try the following on desktop and an actual phone:
++
++1. Rotate/zoom the overview and visit all four destinations.
++2. Walk from the gate into the hall. Close/open the doors, then try passing through a wall or into the pond.
++3. Ring the bell with sound off and on. Mute again.
++4. Feed the koi and watch them gather, then return to their paths.
++5. Read the scroll and start/end a breathing session. Confirm Escape and focus return.
++6. Change quality and reduced motion. In walking mode, switch tabs and verify movement stops.
++
++## Practical limitations
++
++- The default camera is an orbit overview. It may pass through architecture when manually orbiting very close; first-person movement has wall and pond collision.
++- Collision covers the building walls, doors, pond, bell stand, and world edge. Trees, cushions, the gate, and other small decorations do not have full physics colliders.
++- Balanced quality limits resolution and shadow size; frame rate still depends on device/GPU.
++- New assets are editable React/Three.js geometry, not standalone exported GLB files.
++- The scroll contains starter text to customize. No invented personal portfolio claims were added.
++- The old unused component files still contain their original texture URLs and sample code. They are not imported by the new active scene.
++- The original bamboo GLB is retained, but is not loaded by the new scene.
++
++## Optional tooling
++
++The project already includes Three.js, React Three Fiber, Drei, GSAP, and Lucide. No additional package was needed for the new scene.
++
++A to3D integration was found as an optional way to turn reference images into simple glTF models; it was not installed or used in this pass. For richer models, a future asset pass can import licensed GLBs and optimize them with gltfjsx/glTF Transform. Asset scale, material consistency, and mobile performance should be checked after each import.
+diff --git a/index.html b/index.html
+index d765d20..f12e3e1 100644
+--- a/index.html
++++ b/index.html
+@@ -2,9 +2,13 @@
+ <html lang="en">
+   <head>
+     <meta charset="UTF-8" />
+-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>3D Japanese Dojo Environment with Three.js</title>
++    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
++    <meta name="theme-color" content="#24392f" />
++    <meta
++      name="description"
++      content="Explore a quiet interactive 3D dojo garden. Walk through shoji doors, feed the koi, ring the bell, and take a moment to breathe."
++    />
++    <title>Dojo — An Interactive Garden</title>
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/package.json b/package.json
+index d70ca24..7058dd4 100644
+--- a/package.json
++++ b/package.json
+@@ -5,9 +5,11 @@
+   "type": "module",
+   "scripts": {
+     "dev": "vite",
+-    "build": "vite build",
++    "build": "tsc -b && vite build",
+     "lint": "eslint .",
+-    "preview": "vite preview"
++    "preview": "vite preview",
++    "typecheck": "tsc -b",
++    "check:navigation": "node tests/navigation.mjs"
+   },
+   "dependencies": {
+     "@react-three/drei": "^10.7.7",
+diff --git a/src/App.tsx b/src/App.tsx
+index f256bba..0742497 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,25 +1,14 @@
+-import React, { Suspense } from 'react';
+-import { Loading } from './components/Loading';
++import { ExperienceProvider } from './experience/ExperienceContext';
+ import { DojoExperience } from './components/DojoExperience';
+ import { UserInterface } from './components/UserInterface';
+ 
+-function App() {
+-  const [mouseSensitivity, setMouseSensitivity] = React.useState(0.002);
+-  const [showBoundary, setShowBoundary] = React.useState(false);
+-
++export default function App() {
+   return (
+-    <div className="w-full h-screen overflow-hidden relative bg-black">
+-      <Suspense fallback={<Loading />}>
+-        <DojoExperience mouseSensitivity={mouseSensitivity} showBoundary={showBoundary} />
+-        <UserInterface 
+-          sensitivity={mouseSensitivity} 
+-          setSensitivity={setMouseSensitivity}
+-          showBoundary={showBoundary}
+-          setShowBoundary={setShowBoundary}
+-        />
+-      </Suspense>
+-    </div>
++    <ExperienceProvider>
++      <main className="experience">
++        <DojoExperience />
++        <UserInterface />
++      </main>
++    </ExperienceProvider>
+   );
+ }
+-
+-export default App;
+\ No newline at end of file
+diff --git a/src/components/Character.tsx b/src/components/Character.tsx
+index 69ac099..a9817e3 100644
+--- a/src/components/Character.tsx
++++ b/src/components/Character.tsx
+@@ -1,95 +1,192 @@
+-import React, { useRef } from 'react';
++import { useEffect, useMemo, useRef } from 'react';
+ import { useFrame, useThree } from '@react-three/fiber';
+-import * as THREE from 'three';
+-import { useKeyboardControls } from '../hooks/useKeyboardControls';
+-import { useMouseControls } from '../hooks/useMouseControls';
+-import { useCollisionDetection } from '../hooks/useCollisionDetection';
++import { Euler, MathUtils, Object3D, Raycaster, Vector2, Vector3 } from 'three';
++import { useExperience } from '../experience/ExperienceContext';
++import { floorHeight, isBlocked, views, type ObjectId } from '../experience/config';
+ 
+-interface CharacterProps {
+-  mouseSensitivity?: number;
+-}
++export function Character() {
++  const experience = useExperience();
++  const { mode, destination, viewRevision, blockedUI, sensitivity } = experience;
++  const { camera, gl, scene } = useThree();
++  const latest = useRef(experience);
++  useEffect(() => {
++    latest.current = experience;
++  });
++  const rotation = useRef(new Euler(0, 0, 0, 'YXZ'));
++  const keys = useRef(new Set<string>());
++  const jump = useRef({ height: 0, velocity: 0 });
++  const dragging = useRef({ active: false, x: 0, y: 0, id: -1 });
++  const direction = useMemo(() => new Vector3(), []);
++  const raycaster = useMemo(() => new Raycaster(undefined, undefined, 0.05, 4.5), []);
++  const center = useMemo(() => new Vector2(0, 0), []);
++  const nextRay = useRef(0);
++  const up = useMemo(() => new Vector3(0, 1, 0), []);
+ 
+-export const Character: React.FC<CharacterProps> = ({ mouseSensitivity = 0.002 }) => {
+-  const characterRef = useRef<THREE.Group>(null);
+-  const { camera } = useThree();
+-  
+-  // Movement state
+-  const velocity = useRef(new THREE.Vector3());
+-  const direction = useRef(new THREE.Vector3());
+-  const speed = useRef(0);
+-  
+-  // Get controls
+-  const { moveForward, moveBackward, moveLeft, moveRight, run } = useKeyboardControls();
+-  const mouseControls = useMouseControls(mouseSensitivity);
+-  const { checkCollision } = useCollisionDetection();
+-  
+-  // Handle movement and camera
+-  useFrame((_, delta) => {
+-    if (!characterRef.current) return;
+-    
+-    // Calculate movement direction
+-    direction.current.set(0, 0, 0);
+-    speed.current = 0;
+-    
+-    if (moveForward) {
+-      direction.current.z -= 1;
+-      speed.current = run ? 5 : 2;
+-    } else if (moveBackward) {
+-      direction.current.z += 1;
+-      speed.current = run ? 4 : 1.5;
++  useEffect(() => {
++    if (mode !== 'walk') return;
++    const view = views[destination];
++    camera.position.set(...view.spawn);
++    camera.lookAt(view.target[0], camera.position.y, view.target[2]);
++    rotation.current.setFromQuaternion(camera.quaternion, 'YXZ');
++    latest.current.playerPosition.current = { x: camera.position.x, z: camera.position.z };
++    jump.current = { height: 0, velocity: 0 };
++  }, [camera, destination, viewRevision, mode]);
++
++  useEffect(() => {
++    if (mode !== 'walk' || blockedUI) {
++      keys.current.clear();
++      return;
++    }
++    const canvas = gl.domElement;
++    function clear() {
++      keys.current.clear();
++      latest.current.movement.current = { x: 0, z: 0 };
++      dragging.current.active = false;
++    }
++    function look(dx: number, dy: number) {
++      // Pointer displacement is already relative; multiplying by event timing causes erratic sensitivity.
++      rotation.current.y -= dx * sensitivity;
++      rotation.current.x = MathUtils.clamp(rotation.current.x - dy * sensitivity, -1.45, 1.45);
++      camera.quaternion.setFromEuler(rotation.current);
++    }
++    function mouseMove(event: MouseEvent) {
++      if (document.pointerLockElement === canvas) look(event.movementX, event.movementY);
++    }
++    function pointerDown(event: PointerEvent) {
++      if (event.button !== 0) return;
++      canvas.tabIndex = 0;
++      canvas.focus({ preventScroll: true });
++      if (event.pointerType === 'mouse' && canvas.requestPointerLock) {
++        try {
++          const request = canvas.requestPointerLock();
++          if (request) void request.catch(() => {});
++        } catch {
++          /* Drag-look remains available. */
++        }
++      }
++      dragging.current = { active: true, x: event.clientX, y: event.clientY, id: event.pointerId };
++      canvas.setPointerCapture(event.pointerId);
+     }
+-    
+-    if (moveLeft) {
+-      direction.current.x -= 1;
+-      speed.current = run ? 4 : 1.5;
+-    } else if (moveRight) {
+-      direction.current.x += 1;
+-      speed.current = run ? 4 : 1.5;
++    function pointerMove(event: PointerEvent) {
++      const drag = dragging.current;
++      if (!drag.active || drag.id !== event.pointerId || document.pointerLockElement === canvas)
++        return;
++      look(event.clientX - drag.x, event.clientY - drag.y);
++      drag.x = event.clientX;
++      drag.y = event.clientY;
+     }
+-    
+-    // Apply camera rotation to movement direction
+-    if (direction.current.length() > 0) {
+-      direction.current.normalize();
+-      direction.current.applyEuler(mouseControls.getRotation());
++    function pointerUp() {
++      dragging.current.active = false;
+     }
+-    
+-    // Update velocity and check collisions
+-    velocity.current.x = direction.current.x * speed.current * delta;
+-    velocity.current.z = direction.current.z * speed.current * delta;
+-    
+-    const newPosition = characterRef.current.position.clone().add(velocity.current);
+-    
+-    if (!checkCollision(newPosition)) {
+-      characterRef.current.position.copy(newPosition);
+-      
+-      // Update camera position to follow character
+-      const cameraOffset = new THREE.Vector3(0, 1.8, 0);
+-      camera.position.copy(newPosition.clone().add(cameraOffset));
++    function locked() {
++      latest.current.setLocked(document.pointerLockElement === canvas);
++      clear();
++    }
++    function keyDown(event: KeyboardEvent) {
++      if (
++        (event.target as HTMLElement).closest('input, textarea, select, button, [contenteditable]')
++      )
++        return;
++      if (document.pointerLockElement !== canvas && !dragging.current.active) return;
++      if (
++        [
++          'KeyW',
++          'KeyA',
++          'KeyS',
++          'KeyD',
++          'ArrowUp',
++          'ArrowDown',
++          'ArrowLeft',
++          'ArrowRight',
++          'Space',
++          'ShiftLeft',
++          'ShiftRight',
++          'KeyE',
++        ].includes(event.code)
++      ) {
++        event.preventDefault();
++        keys.current.add(event.code);
++      }
++      if (event.code === 'Space' && !event.repeat && jump.current.height === 0)
++        jump.current.velocity = 4.2;
++      if (event.code === 'KeyE' && !event.repeat && latest.current.hovered)
++        latest.current.interact(latest.current.hovered);
++    }
++    function keyUp(event: KeyboardEvent) {
++      keys.current.delete(event.code);
++    }
++    document.addEventListener('mousemove', mouseMove);
++    document.addEventListener('pointerlockchange', locked);
++    document.addEventListener('keydown', keyDown);
++    document.addEventListener('keyup', keyUp);
++    window.addEventListener('blur', clear);
++    document.addEventListener('visibilitychange', clear);
++    canvas.addEventListener('pointerdown', pointerDown);
++    canvas.addEventListener('pointermove', pointerMove);
++    canvas.addEventListener('pointerup', pointerUp);
++    canvas.addEventListener('pointercancel', pointerUp);
++    return () => {
++      clear();
++      document.removeEventListener('mousemove', mouseMove);
++      document.removeEventListener('pointerlockchange', locked);
++      document.removeEventListener('keydown', keyDown);
++      document.removeEventListener('keyup', keyUp);
++      window.removeEventListener('blur', clear);
++      document.removeEventListener('visibilitychange', clear);
++      canvas.removeEventListener('pointerdown', pointerDown);
++      canvas.removeEventListener('pointermove', pointerMove);
++      canvas.removeEventListener('pointerup', pointerUp);
++      canvas.removeEventListener('pointercancel', pointerUp);
++      latest.current.setLocked(false);
++    };
++  }, [mode, blockedUI, sensitivity, camera, gl]);
++
++  useFrame(({ clock }, rawDelta) => {
++    if (mode !== 'walk' || blockedUI || document.hidden) return;
++    const dt = Math.min(rawDelta, 0.05),
++      held = keys.current,
++      state = latest.current;
++    const x =
++      Number(held.has('KeyD') || held.has('ArrowRight')) -
++      Number(held.has('KeyA') || held.has('ArrowLeft')) +
++      state.movement.current.x;
++    const z =
++      Number(held.has('KeyS') || held.has('ArrowDown')) -
++      Number(held.has('KeyW') || held.has('ArrowUp')) +
++      state.movement.current.z;
++    direction.set(x, 0, z);
++    if (direction.lengthSq() > 1) direction.normalize();
++    direction
++      .applyAxisAngle(up, rotation.current.y)
++      .multiplyScalar((held.has('ShiftLeft') || held.has('ShiftRight') ? 5 : 2.7) * dt);
++    if (!isBlocked(camera.position.x + direction.x, camera.position.z, state.doorsOpen))
++      camera.position.x += direction.x;
++    if (!isBlocked(camera.position.x, camera.position.z + direction.z, state.doorsOpen))
++      camera.position.z += direction.z;
++    const air = jump.current;
++    if (air.height > 0 || air.velocity > 0) {
++      air.velocity -= 9.8 * dt;
++      air.height = Math.max(0, air.height + air.velocity * dt);
++      if (!air.height) air.velocity = 0;
++    }
++    camera.position.y = floorHeight(camera.position.x, camera.position.z) + 1.7 + air.height;
++    state.playerPosition.current.x = camera.position.x;
++    state.playerPosition.current.z = camera.position.z;
++    if (clock.elapsedTime > nextRay.current) {
++      nextRay.current = clock.elapsedTime + 0.12;
++      raycaster.setFromCamera(center, camera);
++      const hit = raycaster.intersectObjects(scene.children, true)[0];
++      let object: Object3D | null = hit?.object ?? null,
++        id: ObjectId | null = null;
++      while (object) {
++        if (object.userData.interactiveId) {
++          id = object.userData.interactiveId as ObjectId;
++          break;
++        }
++        object = object.parent;
++      }
++      if (id !== state.hovered) state.setHovered(id);
+     }
+   });
+-  
+-  return (
+-    <group ref={characterRef}>
+-      {/* Character visuals hidden for FPS view
+-      <mesh castShadow position={[0, 1, 0]}>
+-        <capsuleGeometry args={[0.3, 1, 8, 16]} />
+-        <meshStandardMaterial color="#4A5568" />
+-      </mesh>
+-      
+-      <mesh castShadow position={[0, 1.8, 0]}>
+-        <sphereGeometry args={[0.25, 16, 16]} />
+-        <meshStandardMaterial color="#4A5568" />
+-      </mesh>
+-      
+-      <mesh position={[0.1, 1.85, 0.2]}>
+-        <sphereGeometry args={[0.05, 8, 8]} />
+-        <meshStandardMaterial color="white" />
+-      </mesh>
+-      <mesh position={[-0.1, 1.85, 0.2]}>
+-        <sphereGeometry args={[0.05, 8, 8]} />
+-        <meshStandardMaterial color="white" />
+-      </mesh>
+-      */}
+-    </group>
+-  );
+-};
+\ No newline at end of file
++  return null;
++}
+diff --git a/src/components/DojoExperience.tsx b/src/components/DojoExperience.tsx
+index 46baae9..0dabbc6 100644
+--- a/src/components/DojoExperience.tsx
++++ b/src/components/DojoExperience.tsx
+@@ -1,90 +1,130 @@
+-import React from 'react';
+-import { Canvas, useThree } from '@react-three/fiber';
+-import { Sky, Environment } from '@react-three/drei';
++import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
++import { Canvas, useFrame, useThree } from '@react-three/fiber';
++import { OrbitControls } from '@react-three/drei';
++import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
++import { ACESFilmicToneMapping, SRGBColorSpace, Vector3 } from 'three';
+ import { Scene } from './Scene';
+ import { Character } from './Character';
+ import { Lighting } from './Lighting';
+-import { BoundaryVisualizer } from './scene/BoundaryVisualizer';
++import { useExperience } from '../experience/ExperienceContext';
++import { views, WORLD_RADIUS } from '../experience/config';
+ 
+-interface DojoExperienceProps {
+-  mouseSensitivity?: number;
+-  showBoundary?: boolean;
++class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
++  state = { failed: false };
++  static getDerivedStateFromError() {
++    return { failed: true };
++  }
++  render() {
++    return this.state.failed ? (
++      <div className="graphics-error">
++        <h2>The garden could not open.</h2>
++        <p>This experience needs WebGL. Try a browser with hardware acceleration enabled.</p>
++        <button onClick={() => window.location.reload()}>Try again</button>
++      </div>
++    ) : (
++      this.props.children
++    );
++  }
+ }
+-
+-export const DojoExperience: React.FC<DojoExperienceProps> = ({ 
+-  mouseSensitivity = 0.002,
+-  showBoundary = false
+-}) => {
+-  const [contextLost, setContextLost] = React.useState(false);
+-
+-  // Helper component to listen for context loss
+-  const ContextLossListener = () => {
+-    const { gl } = useThree();
+-    React.useEffect(() => {
+-      const handleContextLost = (event: Event) => {
+-        event.preventDefault();
+-        console.error("WebGL Context Lost!");
+-        setContextLost(true);
+-      };
+-      
+-      const canvas = gl.domElement;
+-      canvas.addEventListener('webglcontextlost', handleContextLost, false);
+-      
+-      return () => {
+-        canvas.removeEventListener('webglcontextlost', handleContextLost);
+-      };
+-    }, [gl]);
+-    return null;
+-  };
+-
++function CameraRig() {
++  const { mode, destination, viewRevision, blockedUI, reducedMotion, meditating } = useExperience();
++  const { camera, size } = useThree();
++  const controls = useRef<OrbitControlsImpl>(null),
++    transitioning = useRef(true);
++  const target = useMemo(() => new Vector3(), []);
++  const eye = useMemo(() => new Vector3(), []);
++  useEffect(() => {
++    if (mode !== 'orbit') return;
++    eye.set(...(meditating ? ([0, 1.5, 1.5] as [number, number, number]) : views[destination].eye));
++    target.set(
++      ...(meditating ? ([0, 2, -4] as [number, number, number]) : views[destination].target)
++    );
++    if (!meditating && destination === 'garden' && size.width < size.height)
++      eye.sub(target).multiplyScalar(1.35).add(target);
++    transitioning.current = true;
++  }, [destination, viewRevision, mode, eye, target, meditating, size.width, size.height]);
++  useFrame((_, delta) => {
++    if (mode !== 'orbit' || !controls.current || !transitioning.current) return;
++    const amount = reducedMotion ? 1 : 1 - Math.exp(-delta * 3.4);
++    camera.position.lerp(eye, amount);
++    controls.current.target.lerp(target, amount);
++    controls.current.update();
++    if (camera.position.distanceToSquared(eye) < 0.0005) transitioning.current = false;
++  });
++  return mode === 'orbit' ? (
++    <OrbitControls
++      ref={controls}
++      makeDefault
++      enabled={!blockedUI}
++      enablePan={false}
++      minDistance={2.5}
++      maxDistance={65}
++      minPolarAngle={0.15}
++      maxPolarAngle={Math.PI / 2 - 0.035}
++      enableDamping={!reducedMotion}
++      dampingFactor={0.07}
++      rotateSpeed={0.5}
++      onStart={() => {
++        transitioning.current = false;
++      }}
++    />
++  ) : null;
++}
++function ContextListener({ onLost }: { onLost: (value: boolean) => void }) {
++  const { gl } = useThree();
++  useEffect(() => {
++    const canvas = gl.domElement;
++    const lost = (event: Event) => {
++      event.preventDefault();
++      onLost(true);
++    };
++    canvas.addEventListener('webglcontextlost', lost);
++    return () => canvas.removeEventListener('webglcontextlost', lost);
++  }, [gl, onLost]);
++  return null;
++}
++export function DojoExperience() {
++  const { night, quality, hovered, mode, showBoundary } = useExperience();
++  const [contextLost, setContextLost] = useState(false);
+   return (
+-    <>
++    <div className={'scene-canvas ' + (hovered && mode === 'orbit' ? 'can-interact' : '')}>
++      <SceneErrorBoundary>
++        <Canvas
++          shadows
++          camera={{ position: [25, 18, 30], fov: 46, near: 0.08, far: 500 }}
++          dpr={[1, quality === 'high' ? 2 : 1.35]}
++          gl={{ antialias: true, powerPreference: 'high-performance' }}
++          onCreated={({ gl }) => {
++            gl.toneMapping = ACESFilmicToneMapping;
++            gl.toneMappingExposure = 1.05;
++            gl.outputColorSpace = SRGBColorSpace;
++          }}
++          fallback={
++            <div className="graphics-error">Your browser does not support the 3D view.</div>
++          }
++        >
++          <color attach="background" args={[night ? '#192f35' : '#c6cbb3']} />
++          <fog attach="fog" args={[night ? '#192f35' : '#c6cbb3', 48, 135]} />
++          <ContextListener onLost={setContextLost} />
++          <Scene />
++          <Lighting />
++          <CameraRig />
++          <Character />
++          {showBoundary && (
++            <mesh position={[0, 0.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
++              <ringGeometry args={[WORLD_RADIUS - 0.12, WORLD_RADIUS, 128]} />
++              <meshBasicMaterial color="#dfab6b" transparent opacity={0.75} />
++            </mesh>
++          )}
++        </Canvas>
++      </SceneErrorBoundary>
+       {contextLost && (
+-        <div style={{
+-          position: 'absolute',
+-          top: 0,
+-          left: 0,
+-          width: '100%',
+-          height: '100%',
+-          backgroundColor: 'rgba(0,0,0,0.85)',
+-          color: 'red',
+-          display: 'flex',
+-          flexDirection: 'column',
+-          alignItems: 'center',
+-          justifyContent: 'center',
+-          zIndex: 9999,
+-          fontSize: '2rem',
+-          fontWeight: 'bold'
+-        }}>
+-          <div>CRITICIAL ERROR: WebGL CONTEXT LOST</div>
+-          <div style={{fontSize: '1rem', color: 'white', marginTop: '1rem'}}>
+-            The GPU crashed or ran out of memory.
+-          </div>
++        <div className="graphics-error">
++          <h2>The 3D view paused.</h2>
++          <p>Reload to restore the garden. Balanced quality uses less graphics memory.</p>
++          <button onClick={() => window.location.reload()}>Reload garden</button>
+         </div>
+       )}
+-      <Canvas
+-        shadows
+-        camera={{ position: [0, 2, 5], fov: 60 }}
+-        className="w-full h-full"
+-      >
+-        <ContextLossListener />
+-        {/* Environment */}
+-        <Sky sunPosition={[100, 20, 100]} />
+-        <Environment preset="sunset" />
+-        
+-        {/* Scene */}
+-        <Scene />
+-        
+-        {/* Lighting */}
+-        <Lighting />
+-        
+-        {/* Character */}
+-        <Character mouseSensitivity={mouseSensitivity} />
+-        
+-        {/* Boundary Visualizer */}
+-        <BoundaryVisualizer visible={showBoundary} />
+-         
+-      </Canvas>
+-    </>
++    </div>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/Lighting.tsx b/src/components/Lighting.tsx
+index 3665d7b..16c21d2 100644
+--- a/src/components/Lighting.tsx
++++ b/src/components/Lighting.tsx
+@@ -1,62 +1,46 @@
+-import React, { useRef } from 'react';
+-import { useFrame } from '@react-three/fiber';
+-import * as THREE from 'three';
+-
+-export const Lighting: React.FC = () => {
+-  const directionalLightRef = useRef<THREE.DirectionalLight>(null);
+-  const timeOfDay = useRef(0.5); // 0: night, 0.5: day, 1: night
+-  const timeDirection = useRef(0.0001); // Speed of day/night cycle
+-  
+-  useFrame(() => {
+-    // Update time of day
+-    timeOfDay.current += timeDirection.current;
+-    
+-    // Loop time between 0 and 1
+-    if (timeOfDay.current >= 1 || timeOfDay.current <= 0) {
+-      timeDirection.current *= -1;
+-    }
+-    
+-    // Update directional light based on time of day
+-    if (directionalLightRef.current) {
+-      // Calculate sun position based on time of day (simplified circular path)
+-      const angle = timeOfDay.current * Math.PI;
+-      const height = Math.sin(angle) * 10;
+-      const distance = Math.cos(angle) * 10;
+-      
+-      directionalLightRef.current.position.set(distance, height + 5, -distance);
+-      
+-      // Adjust light intensity based on time
+-      const intensity = Math.max(0.1, Math.sin(angle));
+-      directionalLightRef.current.intensity = intensity * 2;
+-      
+-      // Update shadow camera
+-      directionalLightRef.current.shadow.camera.updateProjectionMatrix();
+-    }
+-  });
+-  
++import { useExperience } from '../experience/ExperienceContext';
++export function Lighting() {
++  const { night, quality } = useExperience();
+   return (
+     <>
+-      {/* Ambient light */}
+-      <ambientLight intensity={0.3} />
+-      
+-      {/* Main directional light (sun) */}
++      <hemisphereLight args={[night ? '#8aaab5' : '#dae4d8', '#4a4831', night ? 0.85 : 1.8]} />
+       <directionalLight
+-        ref={directionalLightRef}
+-        position={[10, 10, 10]}
+-        intensity={2}
++        key={quality}
++        position={[-15, 22, 12]}
++        color={night ? '#a7c1ee' : '#ffe0ab'}
++        intensity={night ? 0.8 : 3.2}
+         castShadow
+-        shadow-mapSize-width={2048}
+-        shadow-mapSize-height={2048}
+-        shadow-camera-far={50}
+-        shadow-camera-left={-20}
+-        shadow-camera-right={20}
+-        shadow-camera-top={20}
+-        shadow-camera-bottom={-20}
++        shadow-mapSize-width={quality === 'high' ? 2048 : 1024}
++        shadow-mapSize-height={quality === 'high' ? 2048 : 1024}
++        shadow-camera-left={-28}
++        shadow-camera-right={28}
++        shadow-camera-top={28}
++        shadow-camera-bottom={-28}
++        shadow-camera-far={90}
++        shadow-normalBias={0.045}
++        shadow-bias={-0.00015}
++      />
++      <pointLight
++        position={[0, 3.25, 1]}
++        intensity={night ? 22 : 12}
++        color="#ffd6a1"
++        distance={13}
++        decay={2}
++      />
++      <pointLight
++        position={[0, 2.4, -3.5]}
++        intensity={night ? 14 : 8}
++        color="#ffc27c"
++        distance={8}
++        decay={2}
++      />
++      <pointLight
++        position={[0, 3.2, 16]}
++        intensity={night ? 14 : 0}
++        color="#ffc683"
++        distance={8}
++        decay={2}
+       />
+-      
+-      {/* Fill lights */}
+-      <pointLight position={[-5, 2, -10]} intensity={0.2} />
+-      <pointLight position={[5, 2, -10]} intensity={0.2} />
+     </>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/Scene.tsx b/src/components/Scene.tsx
+index 5b6a4a9..28d1468 100644
+--- a/src/components/Scene.tsx
++++ b/src/components/Scene.tsx
+@@ -1,41 +1,36 @@
+-import React, { useRef } from 'react';
+-import { useFrame } from '@react-three/fiber';
++import { Sparkles } from '@react-three/drei';
+ import { Exterior } from './scene/Exterior';
+ import { Interior } from './scene/Interior';
+-
+-export const Scene: React.FC = () => {
+-  const groupRef = useRef<THREE.Group>(null);
+-  
+-  useFrame(({ clock }) => {
+-    // Subtle scene animation
+-    if (groupRef.current) {
+-      // Subtle breathing effect
+-      const t = clock.getElapsedTime();
+-      groupRef.current.position.y = Math.sin(t * 0.1) * 0.03;
+-    }
+-  });
+-  
++import { useExperience } from '../experience/ExperienceContext';
++export function Scene() {
++  const { night, reducedMotion } = useExperience();
+   return (
+-    <group ref={groupRef}>
+-      {/* Ground plane */}
+-      <mesh 
+-        rotation={[-Math.PI / 2, 0, 0]} 
+-        position={[0, -0.01, 0]} 
+-        receiveShadow
+-      >
+-        <planeGeometry args={[100, 100]} />
+-        <meshStandardMaterial 
+-          color="#4a5568" 
+-          roughness={1}
+-          metalness={0}
+-        />
++    <group>
++      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
++        <circleGeometry args={[24.8, 96]} />
++        <meshStandardMaterial color="#6d7959" roughness={1} />
++      </mesh>
++      <mesh position={[0, -0.6, 0]} receiveShadow>
++        <cylinderGeometry args={[24.8, 24.1, 1.05, 96]} />
++        <meshStandardMaterial color="#536049" roughness={1} />
++      </mesh>
++      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.14, 0]} receiveShadow>
++        <planeGeometry args={[800, 800]} />
++        <meshStandardMaterial color={night ? '#142927' : '#a7b09a'} roughness={1} />
+       </mesh>
+-      
+-      {/* Exterior elements */}
+       <Exterior />
+-      
+-      {/* Interior elements */}
+       <Interior />
++      {night && (
++        <Sparkles
++          count={45}
++          scale={[35, 5, 30]}
++          position={[0, 2, 2]}
++          color="#eff8af"
++          size={3}
++          speed={reducedMotion ? 0 : 0.25}
++          opacity={0.7}
++        />
++      )}
+     </group>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/UserInterface.tsx b/src/components/UserInterface.tsx
+index b6081e1..6b794e6 100644
+--- a/src/components/UserInterface.tsx
++++ b/src/components/UserInterface.tsx
+@@ -1,144 +1,366 @@
+-import React, { useState } from 'react';
+-import { Info, X, Volume2, VolumeX, Settings, Gamepad2, CircleDashed } from 'lucide-react';
+-import { ControlsGuide } from './ControlsGuide';
++import { useEffect, useRef, useState, type ReactNode } from 'react';
++import {
++  ArrowDown,
++  ArrowLeft,
++  ArrowRight,
++  ArrowUp,
++  Bell,
++  ChevronRight,
++  Compass,
++  DoorOpen,
++  Footprints,
++  HelpCircle,
++  Leaf,
++  Moon,
++  RotateCcw,
++  Sun,
++  Volume2,
++  VolumeX,
++  Waves,
++  X,
++} from 'lucide-react';
++import { useExperience } from '../experience/ExperienceContext';
++import { objectInfo, views, type Destination, type ObjectId } from '../experience/config';
+ 
+-interface UserInterfaceProps {
+-  sensitivity: number;
+-  setSensitivity: (value: number) => void;
+-  showBoundary: boolean;
+-  setShowBoundary: (value: boolean) => void;
++function Modal({
++  title,
++  onClose,
++  children,
++}: {
++  title: string;
++  onClose: () => void;
++  children: ReactNode;
++}) {
++  const dialog = useRef<HTMLDialogElement>(null);
++  const closeRef = useRef(onClose);
++  useEffect(() => {
++    closeRef.current = onClose;
++  });
++  useEffect(() => {
++    const previous = document.activeElement as HTMLElement | null;
++    const node = dialog.current;
++    node?.showModal();
++    const cancel = (event: Event) => {
++      event.preventDefault();
++      closeRef.current();
++    };
++    node?.addEventListener('cancel', cancel);
++    return () => {
++      node?.removeEventListener('cancel', cancel);
++      node?.close();
++      previous?.focus();
++    };
++  }, []);
++  return (
++    <dialog ref={dialog} className="panel" aria-labelledby="panel-title">
++      <button className="icon-button panel-close" aria-label="Close panel" onClick={onClose}>
++        <X size={20} />
++      </button>
++      <p className="eyebrow">A LITTLE DISCOVERY</p>
++      <h2 id="panel-title">{title}</h2>
++      {children}
++    </dialog>
++  );
+ }
+-
+-export const UserInterface: React.FC<UserInterfaceProps> = ({ 
+-  sensitivity, 
+-  setSensitivity,
+-  showBoundary, 
+-  setShowBoundary
+-}) => {
+-  const [showInfo, setShowInfo] = useState(false);
+-  const [showControls, setShowControls] = useState(false);
+-  const [showSettings, setShowSettings] = useState(false);
+-  const [muted, setMuted] = useState(false);
+-  
+-
++function TouchControls() {
++  const { movement, hovered, interact, blockedUI } = useExperience();
++  useEffect(() => {
++    const clear = () => {
++      movement.current = { x: 0, z: 0 };
++    };
++    window.addEventListener('blur', clear);
++    document.addEventListener('visibilitychange', clear);
++    return () => {
++      clear();
++      window.removeEventListener('blur', clear);
++      document.removeEventListener('visibilitychange', clear);
++    };
++  }, [movement]);
++  if (blockedUI) return null;
+   return (
+-    <>
+-      {/* Bottom Controls Bar */}
+-      <div className="absolute bottom-0 left-0 right-0 z-10 p-4 pointer-events-none">
+-        <div className="flex justify-between items-end max-w-7xl mx-auto">
+-          {/* Controls */}
+-          <div className="flex gap-2 pointer-events-auto">
+-            <button 
+-              onClick={() => setMuted(!muted)}
+-              className="w-10 h-10 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors"
+-            >
+-              {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+-            </button>
+-            <button 
+-              onClick={() => setShowBoundary(!showBoundary)}
+-              className={`w-10 h-10 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors ${showBoundary ? 'text-blue-400' : ''}`}
+-            >
+-              <CircleDashed size={20} />
+-            </button>
+-            <button 
+-              onClick={() => setShowInfo(!showInfo)}
+-              className="w-10 h-10 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors"
+-            >
+-              <Info size={20} />
+-            </button>
+-            <button 
+-              onClick={() => setShowControls(!showControls)}
+-              className="w-10 h-10 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors"
+-            >
+-              <Gamepad2 size={20} />
+-            </button>
+-            <button 
+-              onClick={() => setShowSettings(!showSettings)}
+-              className="w-10 h-10 bg-black/50 backdrop-blur-sm rounded-full flex items-center justify-center text-white hover:bg-black/70 transition-colors"
+-            >
+-              <Settings size={20} />
++    <div className="touch-controls">
++      <div className="direction-pad">
++        {[
++          { x: 0, z: -1, name: 'Move forward', Icon: ArrowUp },
++          { x: -1, z: 0, name: 'Move left', Icon: ArrowLeft },
++          { x: 0, z: 1, name: 'Move backward', Icon: ArrowDown },
++          { x: 1, z: 0, name: 'Move right', Icon: ArrowRight },
++        ].map(({ x, z, name, Icon }) => (
++          <button
++            key={name}
++            aria-label={name}
++            style={{ gridArea: z === -1 ? 'up' : x === -1 ? 'left' : z === 1 ? 'down' : 'right' }}
++            onPointerDown={(event) => {
++              event.preventDefault();
++              event.currentTarget.setPointerCapture(event.pointerId);
++              movement.current = { x, z };
++            }}
++            onPointerUp={() => {
++              movement.current = { x: 0, z: 0 };
++            }}
++            onPointerCancel={() => {
++              movement.current = { x: 0, z: 0 };
++            }}
++            onLostPointerCapture={() => {
++              movement.current = { x: 0, z: 0 };
++            }}
++          >
++            <Icon size={20} />
++          </button>
++        ))}
++      </div>
++      {hovered && (
++        <button className="touch-interact" onClick={() => interact(hovered)}>
++          {objectInfo[hovered].label}
++        </button>
++      )}
++    </div>
++  );
++}
++export function UserInterface() {
++  const state = useExperience();
++  const {
++    destination,
++    mode,
++    night,
++    sound,
++    hovered,
++    locked,
++    activeObject,
++    meditating,
++    showHelp,
++    doorsOpen,
++    reducedMotion,
++  } = state;
++  const [breath, setBreath] = useState(0);
++  useEffect(() => {
++    if (!meditating) return;
++    setBreath(0);
++    const timer = window.setInterval(() => setBreath((n) => (n + 1) % 8), 1000);
++    return () => window.clearInterval(timer);
++  }, [meditating]);
++  const close = () => {
++    state.setActiveObject(null);
++    state.setMeditating(false);
++    state.setShowHelp(false);
++  };
++  const actions: Record<Destination, { id: ObjectId; text: string; Icon: typeof Bell }[]> = {
++    garden: [
++      { id: 'bell', text: 'Ring the bell', Icon: Bell },
++      { id: 'doors', text: doorsOpen ? 'Close doors' : 'Open doors', Icon: DoorOpen },
++    ],
++    dojo: [
++      { id: 'scroll', text: 'Read the scroll', Icon: Leaf },
++      { id: 'cushion', text: 'Take a breath', Icon: Compass },
++      { id: 'doors', text: doorsOpen ? 'Close doors' : 'Open doors', Icon: DoorOpen },
++    ],
++    pond: [{ id: 'koi', text: 'Feed the koi', Icon: Waves }],
++    bamboo: [],
++  };
++  return (
++    <div className={'hud ' + (locked ? 'is-locked ' : '') + (reducedMotion ? 'reduce-motion' : '')}>
++      <header className="topbar">
++        <button
++          className="brand"
++          onClick={() => {
++            state.changeMode('orbit');
++            state.goTo('garden');
++          }}
++          aria-label="Return to the garden overview"
++        >
++          <span className="brand-seal" aria-hidden="true">
++            道
++          </span>
++          <span>
++            DOJO<small>INTERACTIVE GARDEN</small>
++          </span>
++        </button>
++        <div className="toolbar">
++          <button
++            className="icon-button"
++            aria-label={night ? 'Switch to daylight' : 'Switch to night'}
++            aria-pressed={night}
++            title={night ? 'Daylight' : 'Night'}
++            onClick={() => state.setNight(!night)}
++          >
++            {night ? <Moon size={19} /> : <Sun size={19} />}
++          </button>
++          <button
++            className="icon-button"
++            aria-label={sound ? 'Mute ambient sound' : 'Enable ambient sound'}
++            aria-pressed={sound}
++            title={sound ? 'Sound on' : 'Sound off'}
++            onClick={() => void state.toggleSound()}
++          >
++            {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
++          </button>
++          <button
++            className="icon-button"
++            aria-label="Open controls and settings"
++            title="Controls and settings"
++            onClick={() => {
++              state.releasePointer();
++              state.setShowHelp(true);
++            }}
++          >
++            <HelpCircle size={19} />
++          </button>
++        </div>
++      </header>
++      <section className="scene-caption" aria-live="polite">
++        <p className="eyebrow">{night ? 'AFTER THE SUN SETS' : 'A MOMENT, UNHURRIED'}</p>
++        <h1>{views[destination].title}</h1>
++        <p className="caption-copy">{views[destination].subtitle}</p>
++        <div className="scene-actions">
++          {actions[destination].map(({ id, text, Icon }) => (
++            <button key={id} onClick={() => state.interact(id)}>
++              <Icon size={16} />
++              {text}
+             </button>
+-          </div>
+-          
+-          {/* Instructions */}
+-          <div className="bg-black/50 backdrop-blur-sm text-white px-4 py-2 rounded-lg pointer-events-auto">
+-            <p>WASD to move | Mouse to look | Click to interact</p>
+-          </div>
++          ))}
++        </div>
++      </section>
++      {mode === 'walk' && (
++        <div className={'reticle ' + (hovered ? 'has-target' : '')} aria-hidden="true" />
++      )}
++      {hovered && !state.blockedUI && (
++        <div className="interaction-hint">
++          {mode === 'walk' ? <kbd>E</kbd> : <span className="hint-dot" />}
++          {objectInfo[hovered].label}
+         </div>
++      )}
++      <div className="activity-status" role="status">
++        {state.audioError ||
++          state.interactionNotice ||
++          (state.feedCount > 0 && destination === 'pond'
++            ? 'Food scattered. Watch the koi gather.'
++            : state.bellCount > 0 && destination === 'garden'
++              ? sound
++                ? 'The bell rings across the garden.'
++                : 'The bell sways. Enable sound to hear it.'
++              : '')}
+       </div>
+-      
+-      {/* Settings Panel - High Z-Index & Independent Layer */}
+-      {showSettings && (
+-         <div className="fixed inset-0 flex items-center justify-center p-4 bg-black/70 z-50 pointer-events-auto">
+-            <div className="bg-white rounded-xl max-w-md w-full p-6 relative shadow-2xl">
+-              <button 
+-                onClick={() => setShowSettings(false)}
+-                className="absolute top-4 right-4 p-2 text-gray-500 hover:text-red-600 hover:bg-gray-100 rounded-full transition-colors pointer-events-auto"
+-                aria-label="Close Settings"
++      <footer className="bottom-hud">
++        <div className="navigation-row">
++          <nav className="destinations" aria-label="Explore the garden">
++            {(Object.keys(views) as Destination[]).map((key, i) => (
++              <button
++                key={key}
++                aria-current={key === destination ? 'location' : undefined}
++                onClick={() => state.goTo(key)}
+               >
+-                <X size={24} />
++                <span className="view-number">0{i + 1}</span>
++                <span>
++                  {key === 'garden'
++                    ? 'Garden'
++                    : key === 'dojo'
++                      ? 'Dojo'
++                      : key === 'pond'
++                        ? 'Koi pond'
++                        : 'Bamboo'}
++                </span>
++                {key === destination && <ChevronRight size={15} />}
+               </button>
+-              <h2 className="text-2xl font-bold mb-4 text-gray-900">Settings</h2>
+-              
+-              <div className="mb-6">
+-                <label htmlFor="sensitivity" className="block text-sm font-medium text-gray-700 mb-2">
+-                  Mouse Sensitivity
+-                </label>
+-                <input
+-                  id="sensitivity"
+-                  type="range"
+-                  min="0.0005"
+-                  max="0.1"
+-                  step="0.0001"
+-                  value={sensitivity}
+-                  onChange={(e) => setSensitivity(parseFloat(e.target.value))}
+-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-black"
+-                />
+-                <div className="flex justify-between text-xs text-gray-500 mt-1">
+-                  <span>Slow</span>
+-                  <span>Fast</span>
+-                </div>
+-              </div>
+-            </div>
+-         </div>
++            ))}
++          </nav>
++          <button
++            className="mode-button"
++            onClick={() => state.changeMode(mode === 'orbit' ? 'walk' : 'orbit')}
++          >
++            {mode === 'orbit' ? <Footprints size={18} /> : <Compass size={18} />}
++            {mode === 'orbit' ? 'Walk inside' : 'Overview'}
++          </button>
++        </div>
++        <div className="help-line">
++          <span>
++            {mode === 'orbit'
++              ? 'Drag to look around · Scroll or pinch to zoom · Select an object'
++              : locked
++                ? 'WASD move · Shift run · Space jump · E interact · Esc release'
++                : 'Click the garden to walk · On touch, drag to look and use the arrows'}
++          </span>
++          <button onClick={() => state.goTo(destination)} aria-label="Reset camera view">
++            <RotateCcw size={14} />
++            Reset view
++          </button>
++        </div>
++      </footer>
++      {mode === 'walk' && <TouchControls />}
++      {showHelp && (
++        <Modal title="Make yourself at home." onClose={close}>
++          <p>
++            Explore from above, or switch to walking and follow the path through the doors. You can
++            use the destination buttons to visit each part of the garden.
++          </p>
++          <div className="control-list">
++            <span>Look around</span>
++            <strong>Drag / mouse</strong>
++            <span>Walk</span>
++            <strong>W A S D / arrows</strong>
++            <span>Interact nearby</span>
++            <strong>E / tap</strong>
++            <span>Run / jump</span>
++            <strong>Shift / Space</strong>
++            <span>Release mouse</span>
++            <strong>Esc</strong>
++          </div>
++          <label className="setting-label" htmlFor="sensitivity">
++            Mouse sensitivity
++          </label>
++          <input
++            id="sensitivity"
++            type="range"
++            min="0.0005"
++            max="0.006"
++            step="0.0001"
++            value={state.sensitivity}
++            onChange={(e) => state.setSensitivity(Number(e.target.value))}
++          />
++          <label className="setting-label" htmlFor="quality">
++            Graphics quality
++          </label>
++          <select
++            id="quality"
++            value={state.quality}
++            onChange={(e) => state.setQuality(e.target.value as 'balanced' | 'high')}
++          >
++            <option value="balanced">Balanced — recommended</option>
++            <option value="high">High — sharper shadows</option>
++          </select>
++          <label className="checkbox-setting">
++            <input
++              type="checkbox"
++              checked={reducedMotion}
++              onChange={(e) => state.setReducedMotion(e.target.checked)}
++            />
++            Reduce motion
++          </label>
++          <label className="checkbox-setting">
++            <input
++              type="checkbox"
++              checked={state.showBoundary}
++              onChange={(e) => state.setShowBoundary(e.target.checked)}
++            />
++            Show walking boundary
++          </label>
++        </Modal>
+       )}
+-
+-      {/* Info Panel - High Z-Index & Independent Layer */}
+-      {showInfo && (
+-        <div className="fixed inset-0 flex items-center justify-center p-4 bg-black/70 z-50 pointer-events-auto">
+-          <div className="bg-white rounded-xl max-w-2xl w-full p-6 relative shadow-2xl">
+-            <button 
+-              onClick={() => setShowInfo(false)}
+-              className="absolute top-4 right-4 p-2 text-gray-500 hover:text-red-600 hover:bg-gray-100 rounded-full transition-colors pointer-events-auto"
+-              aria-label="Close Info"
+-            >
+-              <X size={24} />
+-            </button>
+-            <h2 className="text-2xl font-bold mb-4 text-gray-900">About This Experience</h2>
+-            <div className="prose text-gray-800">
+-              <p>This is an immersive 3D Japanese dojo environment created with Three.js.</p>
+-              <h3 className="font-bold mt-4 mb-2">Controls</h3>
+-              <ul className="list-disc pl-5 space-y-1">
+-                <li><strong>W, A, S, D</strong> - Move around</li>
+-                <li><strong>Mouse</strong> - Look around</li>
+-                <li><strong>Click</strong> - Interact with objects</li>
+-                <li><strong>Shift</strong> - Run</li>
+-                <li><strong>Space</strong> - Jump</li>
+-              </ul>
+-              <h3 className="font-bold mt-4 mb-2">Features</h3>
+-              <ul className="list-disc pl-5 space-y-1">
+-                <li>Realistic dojo exterior and interior</li>
+-                <li>Day/night cycle with dynamic lighting</li>
+-                <li>Interactive elements</li>
+-                <li>Ambient sounds and music</li>
+-              </ul>
++      {activeObject && !showHelp && (
++        <Modal title={objectInfo[activeObject].title} onClose={close}>
++          <p>{objectInfo[activeObject].body}</p>
++          {meditating && (
++            <div className="breathing-session">
++              <div className={'breathing-orb ' + (breath < 4 ? 'inhale' : '')} />
++              <span aria-live="polite">{breath < 4 ? 'Breathe in' : 'Breathe out'}</span>
++              <small>At your own pace.</small>
+             </div>
+-          </div>
+-        </div>
++          )}
++          <button className="primary-button" onClick={close}>
++            {meditating ? 'Return to the garden' : 'Keep exploring'}
++            <ChevronRight size={16} />
++          </button>
++        </Modal>
+       )}
+-
+-      {/* Controls Guide */}
+-      {showControls && <ControlsGuide onClose={() => setShowControls(false)} />}
+-    </>
++    </div>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/scene/Exterior.tsx b/src/components/scene/Exterior.tsx
+index 0467f73..be26f3c 100644
+--- a/src/components/scene/Exterior.tsx
++++ b/src/components/scene/Exterior.tsx
+@@ -1,32 +1,18 @@
+-import React, { useRef } from 'react';
+-import { useFrame } from '@react-three/fiber';
+-import * as THREE from 'three';
+ import { DojoBuilding } from './exterior/DojoBuilding';
+ import { KoiPond } from './exterior/KoiPond';
+-import { Trees } from './exterior/Trees';
+-import { StonePath } from './exterior/StonePath';
+ import { BambooGrove } from './exterior/BambooGrove';
+-
+-export const Exterior: React.FC = () => {
+-  const groupRef = useRef<THREE.Group>(null);
+-  
+-  useFrame(() => {
+-    // Subtle ambient animation for exterior elements
+-    // Subtle ambient animation for exterior elements
+-
+-    
+-    if (groupRef.current) {
+-      // No animation for the main group
+-    }
+-  });
+-  
++import { ArrivalBell, GardenTrees, GroundDetails, Petals, ToriiGate } from './Garden';
++export function Exterior() {
+   return (
+-    <group ref={groupRef}>
+-      <DojoBuilding position={[0, 0, 0]} />
+-      <KoiPond position={[-13, 0, -5]} />
+-      <Trees />
+-      <StonePath position={[0, 0.01, 10]} rotation={[0, Math.PI, 0]} />
++    <group>
++      <DojoBuilding />
++      <KoiPond />
+       <BambooGrove />
++      <GardenTrees />
++      <GroundDetails />
++      <ArrivalBell />
++      <ToriiGate />
++      <Petals />
+     </group>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/scene/Garden.tsx b/src/components/scene/Garden.tsx
+new file mode 100644
+index 0000000..dcec93b
+--- /dev/null
++++ b/src/components/scene/Garden.tsx
+@@ -0,0 +1,292 @@
++import { useLayoutEffect, useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import { Color, Group, InstancedMesh, MathUtils, Object3D } from 'three';
++import { Box, Beam, Interactive, PaperLantern, palette, random } from './Primitives';
++import { useExperience } from '../../experience/ExperienceContext';
++import type { Vec3 } from '../../experience/config';
++
++type Instance = { position: Vec3; scale: Vec3; rotation?: Vec3; color: string };
++export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boolean }) {
++  const mesh = useRef<InstancedMesh>(null);
++  useLayoutEffect(() => {
++    if (!mesh.current) return;
++    const dummy = new Object3D();
++    data.forEach((item, i) => {
++      dummy.position.set(...item.position);
++      dummy.scale.set(...item.scale);
++      dummy.rotation.set(...(item.rotation ?? [0, 0, 0]));
++      dummy.updateMatrix();
++      mesh.current!.setMatrixAt(i, dummy.matrix);
++      mesh.current!.setColorAt(i, new Color(item.color));
++    });
++    mesh.current.instanceMatrix.needsUpdate = true;
++    if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
++    mesh.current.computeBoundingSphere();
++  }, [data]);
++  return (
++    <instancedMesh ref={mesh} args={[undefined, undefined, data.length]} castShadow receiveShadow>
++      {leaf ? <octahedronGeometry args={[1, 0]} /> : <icosahedronGeometry args={[1, 1]} />}
++      <meshStandardMaterial roughness={1} flatShading />
++    </instancedMesh>
++  );
++}
++const trees = [
++  { x: 10, z: 7, h: 5.2, pink: true },
++  { x: -8, z: -9, h: 6.2, pink: false },
++  { x: -17, z: -4, h: 5.7, pink: false },
++  { x: -16, z: 12, h: 4.5, pink: false },
++  { x: 7, z: -13, h: 6.8, pink: false },
++  { x: 17, z: 7, h: 5.8, pink: false },
++  { x: -2, z: -17, h: 7.5, pink: false },
++  { x: 15, z: -13, h: 7, pink: false },
++];
++export function GardenTrees() {
++  const crowns = useMemo<Instance[]>(
++    () =>
++      trees.flatMap((tree, t) =>
++        Array.from({ length: 14 }, (_, i) => {
++          const a = random(i + t * 22) * Math.PI * 2,
++            r = random(i + 120 + t * 21) * 2.1;
++          return {
++            position: [
++              tree.x + Math.cos(a) * r,
++              tree.h + random(i + 60) * 1.4 - r * 0.3,
++              tree.z + Math.sin(a) * r,
++            ],
++            scale: [1 + random(i) * 0.8, 0.65 + random(i + 30) * 0.7, 1 + random(i + 5) * 0.7],
++            color: tree.pink
++              ? ['#e9aeb6', '#d28e9f', '#f2c1c0'][i % 3]
++              : ['#3e6046', '#4f7450', '#67845b'][i % 3],
++          };
++        })
++      ),
++    []
++  );
++  return (
++    <group>
++      {trees.map((tree, i) => (
++        <group key={i} position={[tree.x, 0, tree.z]}>
++          <Beam from={[0, 0, 0]} to={[0.25, tree.h, 0.2]} radius={0.36} color="#514638" />
++          {[0, 1, 2, 3].map((j) => (
++            <Beam
++              key={j}
++              from={[0.1, tree.h * 0.48, 0]}
++              to={[Math.sin(j * 1.57) * 1.8, tree.h + 0.1, Math.cos(j * 1.57) * 1.8]}
++              radius={0.14}
++              color="#514638"
++            />
++          ))}
++        </group>
++      ))}
++      <Foliage data={crowns} />
++    </group>
++  );
++}
++export function Petals() {
++  const mesh = useRef<InstancedMesh>(null),
++    dummy = useMemo(() => new Object3D(), []);
++  const { reducedMotion } = useExperience();
++  useFrame(({ clock }) => {
++    if (!mesh.current) return;
++    const t = reducedMotion ? 0 : clock.elapsedTime;
++    for (let i = 0; i < 55; i++) {
++      const phase = t * (0.16 + random(i) * 0.13) + random(i + 3) * 7;
++      dummy.position.set(
++        9 + random(i + 1) * 6 + Math.sin(phase) * 0.5,
++        0.08 + (7 - (phase % 7)),
++        5 + random(i + 2) * 6 + Math.cos(phase) * 0.8
++      );
++      dummy.rotation.set(phase, i, phase * 0.7);
++      dummy.scale.set(0.07, 0.014, 0.035);
++      dummy.updateMatrix();
++      mesh.current.setMatrixAt(i, dummy.matrix);
++    }
++    mesh.current.instanceMatrix.needsUpdate = true;
++  });
++  return (
++    <instancedMesh ref={mesh} args={[undefined, undefined, 55]} frustumCulled={false}>
++      <octahedronGeometry args={[1, 0]} />
++      <meshStandardMaterial color="#efb7bd" side={2} />
++    </instancedMesh>
++  );
++}
++export function StoneLantern({ position }: { position: Vec3 }) {
++  const { night } = useExperience();
++  return (
++    <group position={position}>
++      <Box size={[0.72, 0.16, 0.72]} position={[0, 0.08, 0]} color="#747d6b" />
++      <Box size={[0.2, 0.8, 0.2]} position={[0, 0.5, 0]} color="#a4a794" />
++      <Box size={[0.58, 0.1, 0.58]} position={[0, 0.94, 0]} color="#939a86" />
++      <mesh position={[0, 1.16, 0]}>
++        <boxGeometry args={[0.32, 0.35, 0.32]} />
++        <meshStandardMaterial
++          color="#ead298"
++          emissive="#ffc05d"
++          emissiveIntensity={night ? 1.6 : 0.2}
++        />
++      </mesh>
++      {[-1, 1].flatMap((x) =>
++        [-1, 1].map((z) => (
++          <Box
++            key={x + ':' + z}
++            position={[x * 0.24, 1.17, z * 0.24]}
++            size={[0.07, 0.42, 0.07]}
++            color="#929982"
++          />
++        ))
++      )}
++      <mesh position={[0, 1.49, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
++        <coneGeometry args={[0.6, 0.35, 4]} />
++        <meshStandardMaterial color="#697860" />
++      </mesh>
++      <mesh position={[0, 1.73, 0]}>
++        <sphereGeometry args={[0.1, 8, 6]} />
++        <meshStandardMaterial color="#949c83" />
++      </mesh>
++    </group>
++  );
++}
++export function ArrivalBell() {
++  const bell = useRef<Group>(null),
++    amplitude = useRef(0),
++    lastRing = useRef(0),
++    phase = useRef(0);
++  const { bellCount, reducedMotion } = useExperience();
++  useFrame((_, delta) => {
++    if (bellCount !== lastRing.current) {
++      amplitude.current = 0.28;
++      phase.current = 0;
++      lastRing.current = bellCount;
++    }
++    amplitude.current = MathUtils.damp(amplitude.current, 0, 1.4, delta);
++    phase.current += delta * 10;
++    if (bell.current)
++      bell.current.rotation.z = reducedMotion ? 0 : Math.sin(phase.current) * amplitude.current;
++  });
++  return (
++    <Interactive id="bell" position={[3.5, 0, 7.65]}>
++      <Box size={[1.6, 0.13, 1.3]} position={[0, 0.06, 0]} color="#888c7d" />
++      {[-0.58, 0.58].map((x) => (
++        <Box key={x} position={[x, 1.35, 0]} size={[0.15, 2.6, 0.18]} />
++      ))}
++      <Box size={[1.6, 0.18, 0.28]} position={[0, 2.6, 0]} color={palette.cedar} />
++      <group ref={bell} position={[0, 2.5, 0]}>
++        <Beam from={[0, 0, 0]} to={[0, -0.36, 0]} radius={0.017} />
++        <mesh position={[0, -0.72, 0]} castShadow>
++          <cylinderGeometry args={[0.22, 0.42, 0.62, 24, 1, true]} />
++          <meshStandardMaterial color="#9c8950" metalness={0.75} roughness={0.38} side={2} />
++        </mesh>
++        <mesh position={[0, -0.42, 0]} scale={[1, 0.4, 1]}>
++          <sphereGeometry args={[0.22, 16, 8]} />
++          <meshStandardMaterial color="#9c8950" metalness={0.75} roughness={0.38} />
++        </mesh>
++        <mesh position={[0, -1.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
++          <torusGeometry args={[0.41, 0.035, 6, 24]} />
++          <meshStandardMaterial color="#75663c" metalness={0.6} />
++        </mesh>
++        <Beam from={[0, -0.65, 0]} to={[0, -1.55, 0]} radius={0.028} color="#d9c79a" />
++        <mesh position={[0, -1.6, 0]}>
++          <sphereGeometry args={[0.07, 8, 6]} />
++          <meshStandardMaterial color="#573f2d" />
++        </mesh>
++      </group>
++    </Interactive>
++  );
++}
++export function ToriiGate() {
++  return (
++    <group position={[0, 0, 16]}>
++      {[-2.15, 2.15].map((x) => (
++        <group key={x}>
++          <mesh position={[x, 2.1, 0]} rotation={[0, 0, x * 0.014]} castShadow>
++            <cylinderGeometry args={[0.16, 0.23, 4.2, 12]} />
++            <meshStandardMaterial color="#a34f36" />
++          </mesh>
++          <Box size={[0.54, 0.35, 0.54]} position={[x, 0.18, 0]} color="#444b43" />
++        </group>
++      ))}
++      <Box position={[0, 3.42, 0]} size={[5.25, 0.24, 0.25]} color="#b76141" />
++      <Box position={[0, 4.2, 0]} size={[5.95, 0.28, 0.48]} color="#ab5437" />
++      <Box position={[0, 4.39, 0]} size={[6.2, 0.14, 0.58]} color="#373c35" />
++      {[-1, 1].map((s) => (
++        <Box
++          key={s}
++          position={[s * 3.22, 4.5, 0]}
++          rotation={[0, 0, s * 0.25]}
++          size={[0.6, 0.14, 0.58]}
++          color="#373c35"
++        />
++      ))}
++      <Box position={[0, 3.83, 0.02]} size={[0.55, 0.85, 0.22]} color="#58462e" />
++      <PaperLantern position={[-1.4, 2.6, 0]} scale={0.8} />
++      <PaperLantern position={[1.4, 2.6, 0]} scale={0.8} />
++    </group>
++  );
++}
++export function GroundDetails() {
++  const grass = useMemo<Instance[]>(
++    () =>
++      Array.from({ length: 650 }, (_, i): Instance | null => {
++        const a = random(i) * Math.PI * 2,
++          r = 9 + random(i + 800) * 13;
++        const x = Math.cos(a) * r,
++          z = Math.sin(a) * r;
++        if ((Math.abs(x) < 3 && z > 6) || Math.hypot((x + 11) / 1.28, z - 3) < 4) return null;
++        return {
++          position: [x, 0.19, z] as Vec3,
++          scale: [0.12 + random(i + 12) * 0.25, 0.22 + random(i + 4) * 0.3, 0.12] as Vec3,
++          rotation: [0, a, 0.15] as Vec3,
++          color: ['#6c8054', '#82925e', '#4e6849'][i % 3],
++        };
++      }).filter((p): p is Instance => p !== null),
++    []
++  );
++  return (
++    <group>
++      <Foliage data={grass} leaf />
++      {Array.from({ length: 13 }, (_, i) => (
++        <mesh
++          key={i}
++          position={[Math.sin(i * 0.72) * 0.15, 0.065, 7.8 + i * 1.02]}
++          rotation={[0, Math.sin(i) * 0.06, 0]}
++          receiveShadow
++        >
++          <boxGeometry args={[2.35 + random(i) * 0.25, 0.1, 0.83]} />
++          <meshStandardMaterial color={i % 3 ? '#b8b6a1' : '#9d9f8e'} roughness={1} />
++        </mesh>
++      ))}
++      {Array.from({ length: 8 }, (_, i) => (
++        <Box
++          key={i}
++          position={[-2.7 - i * 0.85, 0.055, 8.8 - Math.sin(i * 0.25) * 1.3]}
++          rotation={[0, -i * 0.1, 0]}
++          size={[0.65, 0.09, 0.82]}
++          color="#b0b09a"
++        />
++      ))}
++      {[-1, 1].flatMap((s) =>
++        [9.2, 13.6, 19].map((z) => <StoneLantern key={s + ':' + z} position={[s * 3.1, 0, z]} />)
++      )}
++      {Array.from({ length: 15 }, (_, i) => (
++        <mesh
++          key={i}
++          position={[-20 + random(i) * 40, 0.2, -10 - random(i + 22) * 7]}
++          scale={[0.7 + random(i) * 0.8, 0.5, 0.8]}
++          castShadow
++        >
++          <dodecahedronGeometry args={[1, 0]} />
++          <meshStandardMaterial color="#808872" roughness={1} />
++        </mesh>
++      ))}
++      {[-1, 1].map((s) => (
++        <group key={s} position={[s * 14.5, 0, -15]}>
++          <Box position={[0, 0.68, 0]} size={[7, 0.09, 0.12]} color="#8e8058" />
++          <Box position={[0, 1.25, 0]} size={[7, 0.09, 0.12]} color="#8e8058" />
++          {[-3, -1.5, 0, 1.5, 3].map((x) => (
++            <Box key={x} position={[x, 0.8, 0]} size={[0.12, 1.6, 0.12]} color="#80764e" />
++          ))}
++        </group>
++      ))}
++    </group>
++  );
++}
+diff --git a/src/components/scene/Interior.tsx b/src/components/scene/Interior.tsx
+index 4310e28..bb8d507 100644
+--- a/src/components/scene/Interior.tsx
++++ b/src/components/scene/Interior.tsx
+@@ -1,20 +1,72 @@
+-import React from 'react';
++import { Box, Beam, Interactive, palette, PaperLantern, surfaceTexture } from './Primitives';
+ import { TatamiFloor } from './interior/TatamiFloor';
+-import { Kamidana } from './interior/Kamidana';
+-import { WeaponRack } from './interior/WeaponRack';
+-import { Scrolls } from './interior/Scrolls';
+-import { Zabuton } from './interior/Zabuton';
+-import { Lanterns } from './interior/Lanterns';
+ 
+-export const Interior: React.FC = () => {
++export function Interior() {
+   return (
+-    <group position={[0, 0, 0]}>
+-      <TatamiFloor position={[0, 0.01, 0]} />
+-      <Kamidana position={[0, 2, -5.5]} />
+-      <WeaponRack position={[5.9, 1.5, 0]} rotation={[0, Math.PI, 0]} />
+-      <Scrolls />
+-      <Zabuton />
+-      <Lanterns />
++    <group>
++      <TatamiFloor position={[0, 0.54, -0.25]} />
++      <Interactive id="scroll" position={[0, 2.35, -4.84]}>
++        <Box size={[1.75, 2.65, 0.04]} color="#4d645b" />
++        <mesh position={[0, 0, 0.03]}>
++          <planeGeometry args={[1.4, 2.3]} />
++          <meshStandardMaterial map={surfaceTexture('scroll')} roughness={1} />
++        </mesh>
++        {[-1.34, 1.34].map((y) => (
++          <Beam key={y} from={[-0.95, y, 0]} to={[0.95, y, 0]} radius={0.045} />
++        ))}
++      </Interactive>
++      <Box position={[0, 0.83, -4.1]} size={[3.5, 0.2, 0.85]} color={palette.cedar} />
++      {[-1.4, 1.4].map((x) => (
++        <Box key={x} position={[x, 0.65, -4.1]} size={[0.15, 0.4, 0.6]} />
++      ))}
++      {[-0.9, 0.9].map((x) => (
++        <group key={x} position={[x, 0.97, -4.1]}>
++          <mesh>
++            <cylinderGeometry args={[0.18, 0.09, 0.12, 16]} />
++            <meshStandardMaterial color="#a99b64" metalness={0.65} roughness={0.28} />
++          </mesh>
++          <mesh position={[0, 0.15, 0]}>
++            <cylinderGeometry args={[0.04, 0.045, 0.25, 12]} />
++            <meshStandardMaterial color="#eee0bf" />
++          </mesh>
++          <mesh position={[0, 0.32, 0]} scale={[0.65, 1.4, 0.65]}>
++            <sphereGeometry args={[0.055, 8, 8]} />
++            <meshBasicMaterial color="#ffc46b" />
++          </mesh>
++        </group>
++      ))}
++      <Interactive id="swords" position={[4.6, 1.4, -2]}>
++        {[-0.9, 0.9].map((x) => (
++          <Box key={x} position={[x, 0, 0]} size={[0.12, 1.6, 0.2]} />
++        ))}
++        {[-0.35, 0.35].map((y) => (
++          <group key={y} position={[0, y, 0.24]}>
++            <Box size={[2.3, 0.09, 0.1]} color="#ba8951" rotation={[0, 0, 0.04]} />
++            <Box position={[-0.9, 0, 0]} size={[0.45, 0.12, 0.13]} color="#302f2a" />
++            <mesh position={[-0.65, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
++              <cylinderGeometry args={[0.13, 0.13, 0.04, 12]} />
++              <meshStandardMaterial color="#a28a52" metalness={0.4} />
++            </mesh>
++          </group>
++        ))}
++      </Interactive>
++      {[-2.3, 2.3].flatMap((x) =>
++        [-1.8, 1.2].map((z) => (
++          <Interactive key={x + ':' + z} id="cushion" position={[x, 0.67, z]}>
++            <mesh castShadow scale={[1, 0.16, 1]}>
++              <sphereGeometry args={[0.72, 16, 8]} />
++              <meshStandardMaterial color="#435b61" roughness={1} />
++            </mesh>
++            <mesh position={[0, 0.14, 0]} scale={[1, 0.28, 1]} castShadow>
++              <sphereGeometry args={[0.43, 16, 8]} />
++              <meshStandardMaterial color="#35444a" roughness={1} />
++            </mesh>
++          </Interactive>
++        ))
++      )}
++      {[-3.5, 3.5].flatMap((x) =>
++        [-2.4, 2.4].map((z) => <PaperLantern key={x + ':' + z} position={[x, 3.12, z]} />)
++      )}
+     </group>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/scene/Primitives.tsx b/src/components/scene/Primitives.tsx
+new file mode 100644
+index 0000000..c48e7d7
+--- /dev/null
++++ b/src/components/scene/Primitives.tsx
+@@ -0,0 +1,150 @@
++import { useMemo, type ReactNode } from 'react';
++import { CanvasTexture, RepeatWrapping, SRGBColorSpace, Vector3, Quaternion } from 'three';
++import type { ThreeElements } from '@react-three/fiber';
++import { useExperience } from '../../experience/ExperienceContext';
++import type { ObjectId, Vec3 } from '../../experience/config';
++export const palette = {
++  wood: '#513225',
++  trim: '#302a25',
++  cedar: '#99704a',
++  paper: '#eee0b9',
++  roof: '#344747',
++  moss: '#53674c',
++  stone: '#8c9288',
++};
++export const random = (seed: number) => {
++  const n = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
++  return n - Math.floor(n);
++};
++export function Box({
++  size,
++  color = palette.wood,
++  ...props
++}: ThreeElements['mesh'] & { size: Vec3; color?: string }) {
++  return (
++    <mesh castShadow receiveShadow {...props}>
++      <boxGeometry args={size} />
++      <meshStandardMaterial color={color} roughness={0.86} />
++    </mesh>
++  );
++}
++export function Beam({
++  from,
++  to,
++  radius = 0.07,
++  color = palette.wood,
++}: {
++  from: Vec3;
++  to: Vec3;
++  radius?: number;
++  color?: string;
++}) {
++  const { midpoint, quaternion, length } = useMemo(() => {
++    const a = new Vector3(...from),
++      b = new Vector3(...to),
++      d = b.clone().sub(a);
++    return {
++      midpoint: a.add(b).multiplyScalar(0.5),
++      length: d.length(),
++      quaternion: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), d.normalize()),
++    };
++  }, [from, to]);
++  return (
++    <mesh position={midpoint} quaternion={quaternion} castShadow>
++      <cylinderGeometry args={[radius * 0.82, radius, length, 7]} />
++      <meshStandardMaterial color={color} roughness={0.92} />
++    </mesh>
++  );
++}
++export function Interactive({
++  id,
++  children,
++  ...props
++}: Omit<ThreeElements['group'], 'id'> & { id: ObjectId; children: ReactNode }) {
++  const { interact, setHovered, mode } = useExperience();
++  return (
++    <group
++      {...props}
++      userData={{ interactiveId: id }}
++      onPointerOver={(e) => {
++        e.stopPropagation();
++        if (mode === 'orbit') setHovered(id);
++      }}
++      onPointerOut={() => {
++        if (mode === 'orbit') setHovered(null);
++      }}
++      onClick={(e) => {
++        e.stopPropagation();
++        if (mode === 'orbit' && e.delta < 5) interact(id);
++      }}
++    >
++      {children}
++    </group>
++  );
++}
++const textureCache = new Map<string, CanvasTexture>();
++export function surfaceTexture(kind: 'wood' | 'tatami' | 'scroll'): CanvasTexture {
++  const cached = textureCache.get(kind);
++  if (cached) return cached;
++  const canvas = document.createElement('canvas');
++  canvas.width = 256;
++  canvas.height = kind === 'scroll' ? 512 : 256;
++  const ctx = canvas.getContext('2d')!;
++  ctx.fillStyle = kind === 'wood' ? '#bc946d' : kind === 'tatami' ? '#b7b181' : '#e8dbbb';
++  ctx.fillRect(0, 0, canvas.width, canvas.height);
++  if (kind === 'scroll') {
++    ctx.fillStyle = '#333a32';
++    ctx.textAlign = 'center';
++    ctx.font = '64px serif';
++    ['初', '心'].forEach((character, i) => ctx.fillText(character, 128, 205 + i * 100));
++    ctx.fillStyle = '#aa4b39';
++    ctx.fillRect(176, 352, 24, 24);
++    ctx.fillStyle = '#f0dbbe';
++    ctx.font = '16px serif';
++    ctx.fillText('道', 188, 370);
++  } else {
++    for (let i = 0; i < 180; i++) {
++      ctx.strokeStyle = `rgba(42,39,22,${0.03 + random(i) * 0.13})`;
++      ctx.lineWidth = kind === 'wood' ? 0.7 : 1;
++      const y = i * 1.6;
++      ctx.beginPath();
++      ctx.moveTo(0, y);
++      ctx.bezierCurveTo(80, y + random(i + 2) * 5, 170, y - random(i + 3) * 5, 256, y);
++      ctx.stroke();
++    }
++    if (kind === 'tatami')
++      for (let x = 0; x < 256; x += 4) {
++        ctx.fillStyle = 'rgba(236,226,159,.15)';
++        ctx.fillRect(x, 0, 1, 256);
++      }
++  }
++  const texture = new CanvasTexture(canvas);
++  texture.colorSpace = SRGBColorSpace;
++  texture.wrapS = texture.wrapT = RepeatWrapping;
++  textureCache.set(kind, texture);
++  return texture;
++}
++export function PaperLantern({ position, scale = 1 }: { position: Vec3; scale?: number }) {
++  const { night } = useExperience();
++  return (
++    <group position={position} scale={scale}>
++      <Beam from={[0, 0.3, 0]} to={[0, 0.9, 0]} radius={0.013} />
++      <mesh>
++        <sphereGeometry args={[0.29, 16, 12]} />
++        <meshStandardMaterial
++          color="#f9d09c"
++          emissive="#fa923c"
++          emissiveIntensity={night ? 1.1 : 0.3}
++          roughness={0.9}
++        />
++      </mesh>
++      {[-0.2, -0.1, 0, 0.1, 0.2].map((y) => (
++        <mesh key={y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
++          <torusGeometry args={[Math.sqrt(0.29 ** 2 - y ** 2), 0.007, 4, 20]} />
++          <meshStandardMaterial color="#9f6840" />
++        </mesh>
++      ))}
++      <Box position={[0, -0.3, 0]} size={[0.12, 0.05, 0.12]} color={palette.trim} />
++    </group>
++  );
++}
+diff --git a/src/components/scene/exterior/BambooGrove.tsx b/src/components/scene/exterior/BambooGrove.tsx
+index c70e1b8..9ff764b 100644
+--- a/src/components/scene/exterior/BambooGrove.tsx
++++ b/src/components/scene/exterior/BambooGrove.tsx
+@@ -1,101 +1,79 @@
+-import React, { useEffect } from 'react';
+-import { useGLTF, Clone } from '@react-three/drei';
+-
+-export const BambooGrove: React.FC = () => {
+-  // Load the glTF model
+-  const { scene } = useGLTF('/models/bamboo.glb');
+-
+-  useEffect(() => {
+-    // Log scene structure for debugging purposes
+-    console.log('Bamboo GLB Structure:', scene);
+-  }, [scene]);
++import { useLayoutEffect, useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import { Color, Group, InstancedMesh, Object3D } from 'three';
++import { Foliage } from '../Garden';
++import { random } from '../Primitives';
++import { useExperience } from '../../../experience/ExperienceContext';
++import type { Vec3 } from '../../../experience/config';
+ 
++// Lightweight instanced bamboo; the original GLB is retained in public/models.
++export function BambooGrove() {
++  const stems = useRef<InstancedMesh>(null),
++    nodes = useRef<InstancedMesh>(null),
++    grove = useRef<Group>(null);
++  const { reducedMotion } = useExperience();
++  const stalks = useMemo(
++    () =>
++      Array.from({ length: 70 }, (_, i) => ({
++        x: 8 + random(i) * 9,
++        z: -4 - random(i + 90) * 10,
++        h: 4 + random(i + 250) * 4,
++      })),
++    []
++  );
++  const leaves = useMemo(
++    () =>
++      stalks.flatMap((s, i) =>
++        Array.from({ length: 7 }, (_, j) => ({
++          position: [
++            s.x + Math.sin(i + j) * 0.65,
++            s.h * 0.65 + j * 0.22,
++            s.z + Math.cos(i + j) * 0.65,
++          ] as Vec3,
++          rotation: [j * 0.2, i + j, 0.4] as Vec3,
++          scale: [0.72, 0.065, 0.15] as Vec3,
++          color: ['#69905a', '#487447', '#87a36b'][j % 3],
++        }))
++      ),
++    [stalks]
++  );
++  useLayoutEffect(() => {
++    if (!stems.current || !nodes.current) return;
++    const d = new Object3D();
++    stalks.forEach((s, i) => {
++      d.position.set(s.x, s.h / 2, s.z);
++      d.scale.set(0.08, s.h, 0.08);
++      d.updateMatrix();
++      stems.current!.setMatrixAt(i, d.matrix);
++      stems.current!.setColorAt(i, new Color(i % 2 ? '#638454' : '#88a166'));
++      for (let j = 0; j < 7; j++) {
++        d.position.set(s.x, (s.h * (j + 0.5)) / 7, s.z);
++        d.scale.set(0.09, 0.027, 0.09);
++        d.updateMatrix();
++        nodes.current!.setMatrixAt(i * 7 + j, d.matrix);
++      }
++    });
++    for (const mesh of [stems.current, nodes.current]) {
++      mesh.instanceMatrix.needsUpdate = true;
++      mesh.computeBoundingSphere();
++    }
++    if (stems.current.instanceColor) stems.current.instanceColor.needsUpdate = true;
++  }, [stalks]);
++  useFrame(({ clock }) => {
++    if (grove.current)
++      grove.current.rotation.z = reducedMotion ? 0 : Math.sin(clock.elapsedTime * 0.55) * 0.002;
++  });
+   return (
+-    <group>
+-      {/* 
+-        --- BAMBOO 1 (The original one) ---
+-        Position: x=25, y=0, z=5
+-      */}
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 5]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} // rotated 90 degrees
+-      />
+-
+-      {/* 
+-        --- BAMBOO 2 (New Example) ---
+-        
+-        HOW TO CUSTOMIZE:
+-        
+-        1. object={scene} -> This keeps the model the same.
+-        
+-        2. position={[x, y, z]} 
+-           - x: Left/Right (Red axis)
+-           - y: Up/Down (Green axis) -> Keep 0 for ground level
+-           - z: Forward/Backward (Blue axis)
+-           Example: position={[28, 0, 5]} moves it 3 units to the right of the first one.
+-
+-        3. rotation={[x, y, z]}
+-           - We use "Math.PI" for rotations.
+-           - Math.PI = 180 degrees
+-           - Math.PI / 2 = 90 degrees
+-           Example: rotation={[0, 0, 0]} is default.
+-           
+-        4. scale={[x, y, z]}
+-           - 0.01 is the size we found works best.
+-           - [0.02, 0.02, 0.02] would be double size.
+-      */}
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 6]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      {/* <Clone 
+-        object={scene} 
+-        position={[25, 0, 7]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 8]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 9]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 10]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 11]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 12]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />
+-      <Clone 
+-        object={scene} 
+-        position={[25, 0, 13]} 
+-        scale={[0.01, 0.01, 0.01]} 
+-        rotation={[0, -Math.PI / 2, 0]} 
+-      />   */}
+-      
+-      {/* COPY & PASTE the block above to add more trees! Change position numbers. */}
++    <group ref={grove}>
++      <instancedMesh ref={stems} args={[undefined, undefined, stalks.length]} castShadow>
++        <cylinderGeometry args={[0.8, 1, 1, 6]} />
++        <meshStandardMaterial roughness={0.9} />
++      </instancedMesh>
++      <instancedMesh ref={nodes} args={[undefined, undefined, stalks.length * 7]}>
++        <cylinderGeometry args={[1, 1, 1, 6]} />
++        <meshStandardMaterial color="#b2bb85" roughness={1} />
++      </instancedMesh>
++      <Foliage data={leaves} leaf />
+     </group>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/scene/exterior/DojoBuilding.tsx b/src/components/scene/exterior/DojoBuilding.tsx
+index 198cc84..e73216f 100644
+--- a/src/components/scene/exterior/DojoBuilding.tsx
++++ b/src/components/scene/exterior/DojoBuilding.tsx
+@@ -1,84 +1,157 @@
+-import { useRef } from 'react';
+-import * as THREE from 'three';
+-import { useTexture } from '@react-three/drei';
++import { useMemo, useRef } from 'react';
++import { useFrame } from '@react-three/fiber';
++import { Group, MathUtils, Shape } from 'three';
++import { useExperience } from '../../../experience/ExperienceContext';
++import { Box, Interactive, palette, PaperLantern, surfaceTexture } from '../Primitives';
++import type { Vec3 } from '../../../experience/config';
+ 
+-interface DojoBuildingProps {
+-  position?: [number, number, number];
++function Shoji() {
++  return (
++    <group>
++      <Box size={[1.94, 3.05, 0.085]} color={palette.paper} />
++      {[-0.97, 0.97].map((x) => (
++        <Box key={x} position={[x, 0, 0.055]} size={[0.07, 3.12, 0.09]} />
++      ))}
++      {[-1.52, -0.8, 0, 0.8, 1.52].map((y) => (
++        <Box key={y} position={[0, y, 0.055]} size={[1.94, 0.045, 0.1]} />
++      ))}
++      {[-0.5, 0, 0.5].map((x) => (
++        <Box key={x} position={[x, 0, 0.055]} size={[0.03, 3.05, 0.055]} color={palette.cedar} />
++      ))}
++    </group>
++  );
+ }
+-
+-export const DojoBuilding: React.FC<DojoBuildingProps> = ({ position = [0, 0, 0] }) => {
+-  const buildingRef = useRef<THREE.Group>(null);
+-  
+-  // Create wood texture
+-  // Create wood texture
+-  const woodTexture = useTexture('https://images.pexels.com/photos/129733/pexels-photo-129733.jpeg');
+-  woodTexture.wrapS = THREE.RepeatWrapping;
+-  woodTexture.wrapT = THREE.RepeatWrapping;
+-  woodTexture.repeat.set(4, 4);
+-  
+-  // Create roof texture
+-  const roofTexture = useTexture('https://images.pexels.com/photos/220182/pexels-photo-220182.jpeg');
+-  roofTexture.wrapS = THREE.RepeatWrapping;
+-  roofTexture.wrapT = THREE.RepeatWrapping;
+-  roofTexture.repeat.set(8, 8);
+-  
++function Gable({ z }: { z: number }) {
++  const shape = useMemo(
++    () => new Shape().moveTo(-6.25, 3.8).lineTo(0, 6.25).lineTo(6.25, 3.8).closePath(),
++    []
++  );
+   return (
+-    <group ref={buildingRef} position={position}>
+-      {/* Main structure */}
+-      <mesh position={[0, 1.5, 0]} castShadow receiveShadow>
+-        <boxGeometry args={[12, 3, 12]} />
+-        <meshStandardMaterial 
+-          map={woodTexture}
+-          roughness={0.8}
+-          metalness={0.1}
+-          side={THREE.DoubleSide}
+-        />
++    <group>
++      <mesh position={[0, 0, z]} castShadow receiveShadow>
++        <shapeGeometry args={[shape]} />
++        <meshStandardMaterial color="#b4a88b" roughness={1} side={2} />
+       </mesh>
+-      
+-      {/* Roof */}
+-      <group position={[0, 2.99, 0]}>
+-        {/* Roof base */}
+-        <mesh position={[0, 0.5, 0]} castShadow>
+-          <boxGeometry args={[14, 1, 14]} />
+-          <meshStandardMaterial 
+-            map={roofTexture}
+-            color="#5D4037"
+-            roughness={0.7}
+-            metalness={0.1}
+-          />
++      <Box position={[0, 4.98, z + Math.sign(z) * 0.02]} size={[0.15, 2.4, 0.17]} />
++      <Box position={[0, 4.3, z + Math.sign(z) * 0.02]} size={[9.5, 0.14, 0.17]} />
++    </group>
++  );
++}
++export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
++  const { doorsOpen, reducedMotion } = useExperience();
++  const left = useRef<Group>(null),
++    right = useRef<Group>(null);
++  useFrame((_, delta) => {
++    if (!left.current || !right.current) return;
++    const target = doorsOpen ? 2.92 : 0.99;
++    left.current.position.x = reducedMotion
++      ? -target
++      : MathUtils.damp(left.current.position.x, -target, 7, delta);
++    right.current.position.x = -left.current.position.x;
++  });
++  return (
++    <group position={position}>
++      <Box position={[0, 0.12, 0]} size={[13.4, 0.24, 11.3]} color="#6b7168" />
++      <Box position={[0, 0.36, 0]} size={[13.1, 0.27, 11.1]} color={palette.trim} />
++      {Array.from({ length: 32 }, (_, i) => (
++        <mesh key={i} position={[-6.33 + i * 0.41, 0.49, 0]} receiveShadow>
++          <boxGeometry args={[0.39, 0.055, 11]} />
++          <meshStandardMaterial map={surfaceTexture('wood')} color="#926c47" roughness={0.9} />
+         </mesh>
+-        
+-        {/* Roof top (sloped) */}
+-        <mesh position={[0, 2, 0]} rotation={[0, Math.PI/4, 0]} castShadow>
+-          <coneGeometry args={[10, 3, 4]} />
+-          <meshStandardMaterial 
+-            map={roofTexture}
+-            color="#4E342E"
+-            roughness={0.7}
+-            metalness={0.1}
++      ))}
++      <Box position={[0, 0.15, 6.85]} size={[4.6, 0.28, 1.3]} color="#919487" />
++      <Box position={[0, 0.35, 6.12]} size={[4.6, 0.26, 0.65]} color="#acaa99" />
++      {/* Separate walls leave a real entrance and a hollow room. */}
++      <Box position={[0, 2.08, -5]} size={[12, 3.14, 0.18]} color="#b4a88b" />
++      {[-6, 6].map((x) => (
++        <group key={x} position={[x, 2.07, 0]} rotation={[0, Math.PI / 2, 0]}>
++          <Box size={[10, 3.1, 0.14]} color="#c7b997" />
++          {[-3.95, -1.98, 0, 1.98, 3.95].map((n) => (
++            <group key={n} position={[n, 0, x < 0 ? -0.1 : 0.1]}>
++              <Shoji />
++            </group>
++          ))}
++        </group>
++      ))}
++      {[-5.94, -4, -2, 2, 4, 5.94].map((x) => (
++        <Box key={x} position={[x, 2.15, 5.02]} size={[0.17, 3.35, 0.2]} />
++      ))}
++      {[-5, -3, 3, 5].map((x) => (
++        <group key={x} position={[x, 2.06, 5]}>
++          <Shoji />
++        </group>
++      ))}
++      <Interactive id="doors">
++        <group ref={left} position={[-2.92, 2.06, 5.17]}>
++          <Shoji />
++          <Box position={[0.72, -0.1, 0.13]} size={[0.055, 0.3, 0.06]} color={palette.trim} />
++        </group>
++        <group ref={right} position={[2.92, 2.06, 5.17]}>
++          <Shoji />
++          <Box position={[-0.72, -0.1, 0.13]} size={[0.055, 0.3, 0.06]} color={palette.trim} />
++        </group>
++      </Interactive>
++      {[-6, 6].flatMap((x) =>
++        [-5, 0, 5].map((z) => (
++          <Box key={x + ':' + z} position={[x, 2.14, z]} size={[0.24, 3.35, 0.24]} />
++        ))
++      )}
++      {[-5.12, 5.12].map((z) => (
++        <Box key={z} position={[0, 3.7, z]} size={[13, 0.32, 0.35]} />
++      ))}
++      {[-6.15, 6.15].map((x) => (
++        <Box key={x} position={[x, 3.7, 0]} size={[0.35, 0.32, 11]} />
++      ))}
++      <Gable z={5} />
++      <Gable z={-5} />
++      {/* Gabled roof: raised eaves, ridge caps and narrow standing seams. */}
++      {[-1, 1].map((side) => (
++        <group key={side}>
++          <Box
++            position={[side * 3.32, 5.18, 0]}
++            rotation={[0, 0, -side * 0.32]}
++            size={[7.1, 0.23, 12.5]}
++            color={palette.roof}
+           />
+-        </mesh>
+-      </group>
+-      
+-      {/* Front entrance */}
+-      <mesh position={[0, 1.5, 6.01]} receiveShadow>
+-        <boxGeometry args={[4, 2.5, 0.1]} />
+-        <meshStandardMaterial 
+-          color="#2D2522"
+-          roughness={0.8}
+-          metalness={0.1}
+-        />
+-      </mesh>
+-      
+-      {/* Steps */}
+-      <mesh position={[0, 0.1, 7.01]} receiveShadow>
+-        <boxGeometry args={[4, 0.2, 2]} />
+-        <meshStandardMaterial 
+-          color="#8D6E63"
+-          roughness={0.8}
+-          metalness={0.1}
++          <Box
++            position={[side * 6.9, 4.23, 0]}
++            rotation={[0, 0, side * 0.12]}
++            size={[1, 0.22, 12.7]}
++            color="#405251"
++          />
++          {Array.from({ length: 33 }, (_, i) => (
++            <Box
++              key={i}
++              position={[side * 3.32, 5.31, -6.15 + i * 0.385]}
++              rotation={[0, 0, -side * 0.32]}
++              size={[7.12, 0.045, 0.045]}
++              color="#60706a"
++            />
++          ))}
++          {[-6.32, 6.32].map((z) => (
++            <Box
++              key={z}
++              position={[side * 3.3, 5.1, z]}
++              rotation={[0, 0, -side * 0.32]}
++              size={[7.1, 0.22, 0.16]}
++              color={palette.trim}
++            />
++          ))}
++        </group>
++      ))}
++      <Box position={[0, 6.38, 0]} size={[0.28, 0.3, 12.9]} color="#53645e" />
++      {[-6.5, 6.5].map((z) => (
++        <Box
++          key={z}
++          position={[0, 6.55, z]}
++          rotation={[0.35, 0, 0]}
++          size={[0.33, 0.55, 0.3]}
++          color={palette.trim}
+         />
+-      </mesh>
++      ))}
++      {[-4.8, 4.8].map((x) => (
++        <PaperLantern key={x} position={[x, 3.1, 5.65]} scale={1.2} />
++      ))}
+     </group>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/scene/exterior/KoiPond.tsx b/src/components/scene/exterior/KoiPond.tsx
+index d777c1a..f9ce68f 100644
+--- a/src/components/scene/exterior/KoiPond.tsx
++++ b/src/components/scene/exterior/KoiPond.tsx
+@@ -1,121 +1,146 @@
+-import React, { useRef } from 'react';
++import { useRef } from 'react';
+ import { useFrame } from '@react-three/fiber';
+-import * as THREE from 'three';
+-import { useTexture } from '@react-three/drei';
++import { Group, MathUtils, Mesh, MeshStandardMaterial } from 'three';
++import { useExperience } from '../../../experience/ExperienceContext';
++import { Interactive, random } from '../Primitives';
++import { POND } from '../../../experience/config';
++import type { Vec3 } from '../../../experience/config';
+ 
+-interface KoiPondProps {
+-  position?: [number, number, number];
++function Fish({ index }: { index: number }) {
++  const ref = useRef<Group>(null),
++    tail = useRef<Group>(null);
++  const { feedCount, reducedMotion } = useExperience();
++  const feedingUntil = useRef(0),
++    lastFeed = useRef(0),
++    phase = useRef(index * 1.23);
++  useFrame(({ clock }, delta) => {
++    if (!ref.current) return;
++    const time = clock.elapsedTime;
++    if (lastFeed.current !== feedCount) {
++      lastFeed.current = feedCount;
++      feedingUntil.current = time + 7;
++    }
++    if (!reducedMotion) phase.current += delta * (0.35 + index * 0.025);
++    const feeding = time < feedingUntil.current;
++    const radius = feeding ? 0.4 + index * 0.13 : 1.6 + index * 0.21;
++    const x = Math.sin(phase.current) * radius + (feeding ? 1.5 : 0);
++    const z = Math.cos(phase.current) * radius * 0.68;
++    const dx = x - ref.current.position.x,
++      dz = z - ref.current.position.z;
++    if (dx * dx + dz * dz > 0.00001) ref.current.rotation.y = Math.atan2(dx, dz);
++    ref.current.position.x = MathUtils.damp(ref.current.position.x, x, 2, delta);
++    ref.current.position.z = MathUtils.damp(ref.current.position.z, z, 2, delta);
++    if (tail.current && !reducedMotion) tail.current.rotation.y = Math.sin(time * 8 + index) * 0.38;
++  });
++  return (
++    <group
++      ref={ref}
++      position={[Math.sin(index) * 2, 0.095, Math.cos(index)]}
++      scale={0.8 + index * 0.045}
++    >
++      <mesh scale={[0.14, 0.09, 0.42]}>
++        <sphereGeometry args={[1, 12, 8]} />
++        <meshStandardMaterial color={index % 2 ? '#eee4cd' : '#d67845'} roughness={0.45} />
++      </mesh>
++      <mesh position={[0, 0.072, 0.12]} scale={[0.1, 0.025, 0.15]}>
++        <sphereGeometry args={[1, 8, 6]} />
++        <meshStandardMaterial color={index % 2 ? '#ba5533' : '#f6dfb6'} />
++      </mesh>
++      <group ref={tail} position={[0, 0, -0.36]}>
++        <mesh rotation={[Math.PI / 2, 0, 0]} scale={[0.18, 0.28, 0.025]}>
++          <coneGeometry args={[1, 1, 3]} />
++          <meshStandardMaterial color="#ce8b62" />
++        </mesh>
++      </group>
++      {[-1, 1].map((side) => (
++        <mesh
++          key={side}
++          position={[side * 0.13, 0, 0.06]}
++          rotation={[0, 0, side * 0.25]}
++          scale={[0.14, 0.015, 0.15]}
++        >
++          <sphereGeometry args={[1, 6, 4]} />
++          <meshStandardMaterial color="#d2ac78" />
++        </mesh>
++      ))}
++    </group>
++  );
+ }
+-
+-export const KoiPond: React.FC<KoiPondProps> = ({ position = [0, 0, 0] }) => {
+-  const waterRef = useRef<THREE.Mesh>(null);
+-  const koiFishRef = useRef<THREE.Group>(null);
+-  
+-  // Create water texture
+-  // Create water texture
+-  const waterTexture = useTexture('https://images.pexels.com/photos/1426718/pexels-photo-1426718.jpeg');
+-  waterTexture.wrapS = THREE.RepeatWrapping;
+-  waterTexture.wrapT = THREE.RepeatWrapping;
+-  waterTexture.repeat.set(3, 3);
+-  
++function Ripple({ index }: { index: number }) {
++  const ref = useRef<Mesh>(null);
++  const { reducedMotion } = useExperience();
+   useFrame(({ clock }) => {
+-    // Animate water ripples
+-    if (waterRef.current) {
+-      const time = clock.getElapsedTime();
+-      (waterRef.current.material as THREE.MeshStandardMaterial).displacementScale = 0.05 + Math.sin(time) * 0.01;
+-      waterTexture.offset.set(Math.sin(time * 0.05) * 0.01, Math.cos(time * 0.05) * 0.01);
+-    }
+-    
+-    // Animate koi fish
+-    if (koiFishRef.current) {
+-      koiFishRef.current.children.forEach((fish, i) => {
+-        const time = clock.getElapsedTime() * 0.5 + i;
+-        const radius = 1 + i * 0.3;
+-        fish.position.x = Math.sin(time) * radius;
+-        fish.position.z = Math.cos(time) * radius;
+-        fish.rotation.y = Math.atan2(Math.cos(time), -Math.sin(time));
+-      });
+-    }
++    if (!ref.current) return;
++    const t = reducedMotion ? 0.5 : (clock.elapsedTime * 0.18 + index / 5) % 1;
++    ref.current.scale.setScalar(0.3 + t * 2.8);
++    (ref.current.material as MeshStandardMaterial).opacity = (1 - t) * 0.2;
+   });
+-  
+-  interface RockData {
+-    i: number;
+-    position: [number, number, number];
+-    scale: number;
+-    rotation: [number, number, number];
+-  }
+-
+-  const [rocksData] = React.useState<RockData[]>(() => 
+-    [...Array(7)].map((_, i) => {
+-      const angle = (i / 7) * Math.PI * 2;
+-      const radius = 4.5;
+-      const x = Math.cos(angle) * radius;
+-      const z = Math.sin(angle) * radius;
+-      const scale = 0.2 + Math.random() * 0.3;
+-      const rotation = [Math.random(), Math.random(), Math.random()] as [number, number, number];
+-      return { i, position: [x, 0.2, z] as [number, number, number], scale, rotation };
+-    })
++  return (
++    <mesh ref={ref} position={[0.5, 0.17 + index * 0.0002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
++      <ringGeometry args={[0.97, 1, 48]} />
++      <meshStandardMaterial color="#c7e3ce" transparent opacity={0.2} depthWrite={false} />
++    </mesh>
+   );
+-
++}
++export function KoiPond({ position = [POND.x, 0, POND.z] }: { position?: Vec3 }) {
+   return (
+-    <group position={position}>
+-      {/* Pond edge */}
+-      <mesh position={[0, 0.1, 0]} receiveShadow>
+-        <cylinderGeometry args={[5, 5, 0.2, 32]} />
+-        <meshStandardMaterial 
+-          color="#7D7D7D"
+-          roughness={0.9}
+-          metalness={0}
+-        />
++    <Interactive id="koi" position={position}>
++      <mesh position={[0, -0.07, 0]} scale={[1.28, 1, 1]} receiveShadow>
++        <cylinderGeometry args={[3.25, 3.5, 0.2, 48]} />
++        <meshStandardMaterial color="#313f38" />
++      </mesh>
++      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} scale={[1.28, 1, 1]}>
++        <circleGeometry args={[3.18, 48]} />
++        <meshStandardMaterial color="#407f78" roughness={0.3} metalness={0.2} />
+       </mesh>
+-      
+-      {/* Water surface */}
+-      <mesh ref={waterRef} position={[0, 0.15, 0]} rotation={[-Math.PI/2, 0, 0]}>
+-        <circleGeometry args={[4.8, 32]} />
+-        <meshStandardMaterial 
+-          color="#0288D1"
++      {Array.from({ length: 6 }, (_, i) => (
++        <Fish key={i} index={i} />
++      ))}
++      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.16, 0]} scale={[1.28, 1, 1]}>
++        <circleGeometry args={[3.18, 48]} />
++        <meshStandardMaterial
++          color="#74b3a4"
+           transparent
+-          opacity={0.8}
+-          roughness={0.2}
+-          metalness={0.3}
+-          map={waterTexture}
+-          displacementMap={waterTexture}
+-          displacementScale={0.05}
++          opacity={0.18}
++          roughness={0.15}
++          metalness={0.35}
++          depthWrite={false}
+         />
+       </mesh>
+-      
+-      {/* Koi fish */}
+-      <group ref={koiFishRef} position={[0, 0.2, 0]}>
+-        {[...Array(5)].map((_, i) => (
+-          <mesh key={i} position={[0, 0, 0]} castShadow>
+-            <coneGeometry args={[0.2, 0.6, 8]} />
+-            <meshStandardMaterial 
+-              color={i % 2 === 0 ? "#FF5722" : "#FFFFFF"}
+-              roughness={0.8}
+-              metalness={0.2}
+-            />
+-          </mesh>
+-        ))}
+-      </group>
+-      
+-      {/* Decorative rocks */}
+-      {rocksData.map(({ i, position, scale, rotation }) => (
+-          <mesh 
+-            key={i} 
+-            position={position} 
+-            rotation={rotation}
+-            scale={[scale, scale, scale]}
++      {Array.from({ length: 5 }, (_, i) => (
++        <Ripple key={i} index={i} />
++      ))}
++      {Array.from({ length: 24 }, (_, i) => {
++        const a = (i / 24) * Math.PI * 2,
++          s = 0.35 + random(i) * 0.24;
++        return (
++          <mesh
++            key={i}
++            position={[Math.cos(a) * 4.12, 0.13, Math.sin(a) * 3.24]}
++            scale={[s * 1.4, s * 0.7, s]}
++            rotation={[random(i), i, 0]}
+             castShadow
+             receiveShadow
+           >
+             <dodecahedronGeometry args={[1, 0]} />
+-            <meshStandardMaterial 
+-              color="#616161"
+-              roughness={0.9}
+-              metalness={0.1}
+-            />
++            <meshStandardMaterial color={i % 3 ? '#858b7c' : '#616d59'} flatShading roughness={1} />
+           </mesh>
+-        ))}
+-    </group>
++        );
++      })}
++      {[-1, 1].map((side, i) => (
++        <group key={side} position={[-1.6, 0.19, side * 1.5]}>
++          <mesh rotation={[-Math.PI / 2, 0, 0]}>
++            <circleGeometry args={[0.35 + i * 0.12, 16, 0.2, Math.PI * 1.85]} />
++            <meshStandardMaterial color="#658950" side={2} />
++          </mesh>
++          {i === 0 && (
++            <mesh position={[0, 0.08, 0]} scale={[1, 0.6, 1]}>
++              <icosahedronGeometry args={[0.12, 0]} />
++              <meshStandardMaterial color="#efb5bb" />
++            </mesh>
++          )}
++        </group>
++      ))}
++    </Interactive>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/components/scene/interior/TatamiFloor.tsx b/src/components/scene/interior/TatamiFloor.tsx
+index 99d7b74..77cea5c 100644
+--- a/src/components/scene/interior/TatamiFloor.tsx
++++ b/src/components/scene/interior/TatamiFloor.tsx
+@@ -1,68 +1,31 @@
+-import React from 'react';
+-import * as THREE from 'three';
+-import { useTexture } from '@react-three/drei';
+-
+-interface TatamiFloorProps {
+-  position?: [number, number, number];
+-}
+-
+-export const TatamiFloor: React.FC<TatamiFloorProps> = ({ position = [0, 0, 0] }) => {
+-  // Create tatami texture
+-  const tatamiTexture = useTexture('https://images.pexels.com/photos/4946965/pexels-photo-4946965.jpeg');
+-  tatamiTexture.wrapS = THREE.RepeatWrapping;
+-  tatamiTexture.wrapT = THREE.RepeatWrapping;
+-  tatamiTexture.repeat.set(1, 1);
+-  
+-  // Standard tatami mat dimensions (90cm x 180cm)
+-  const tatamiWidth = 1.8;
+-  const tatamiHeight = 0.05;
+-  const tatamiLength = 0.9;
+-  
+-  // 6x6 layout of tatami mats
+-  const rows = 6;
+-  const cols = 6;
+-  const totalWidth = cols * tatamiLength;
+-  const totalLength = rows * tatamiWidth;
+-  
+-  // Create tatami mat pattern (traditional 6x6)
+-  const tatami = [];
+-  
+-  for (let row = 0; row < rows; row++) {
+-    for (let col = 0; col < cols; col++) {
+-      const isVertical = (row + col) % 2 === 0;
+-      const width = isVertical ? tatamiLength : tatamiWidth;
+-      const length = isVertical ? tatamiWidth : tatamiLength;
+-      
+-      const x = col * tatamiLength - totalWidth / 2 + tatamiLength / 2;
+-      const z = row * tatamiWidth - totalLength / 2 + tatamiWidth / 2;
+-      
+-      tatami.push({
+-        position: [x, 0, z] as [number, number, number],
+-        rotation: [0, isVertical ? 0 : Math.PI / 2, 0] as [number, number, number],
+-        width,
+-        length
+-      });
+-    }
+-  }
+-  
++import { Box, surfaceTexture } from '../Primitives';
++import type { Vec3 } from '../../../experience/config';
++export function TatamiFloor({ position = [0, 0, 0] }: { position?: Vec3 }) {
+   return (
+     <group position={position}>
+-      {tatami.map((mat, i) => (
+-        <mesh 
+-          key={i} 
+-          position={mat.position} 
+-          rotation={mat.rotation}
+-          receiveShadow
+-        >
+-          <boxGeometry args={[mat.width, tatamiHeight, mat.length]} />
+-          <meshStandardMaterial 
+-            map={tatamiTexture}
+-            color="#D7CFA0"
+-            roughness={0.8}
+-            metalness={0}
+-          />
+-        </mesh>
+-      ))}
++      {Array.from({ length: 5 }, (_, row) =>
++        Array.from({ length: 5 }, (_, col) => (
++          <group key={row + ':' + col} position={[-4 + col * 2, 0, -3.6 + row * 1.8]}>
++            <mesh receiveShadow>
++              <boxGeometry args={[1.96, 0.045, 1.76]} />
++              <meshStandardMaterial
++                map={surfaceTexture('tatami')}
++                color={(row + col) % 2 ? '#b1b289' : '#c4bc94'}
++                roughness={1}
++              />
++            </mesh>
++            {[-0.86, 0.86].map((z) => (
++              <Box
++                key={z}
++                position={[0, 0.026, z]}
++                size={[1.96, 0.013, 0.045]}
++                color="#49594a"
++                castShadow={false}
++              />
++            ))}
++          </group>
++        ))
++      )}
+     </group>
+   );
+-};
+\ No newline at end of file
++}
+diff --git a/src/experience/ExperienceContext.tsx b/src/experience/ExperienceContext.tsx
+new file mode 100644
+index 0000000..553015b
+--- /dev/null
++++ b/src/experience/ExperienceContext.tsx
+@@ -0,0 +1,146 @@
++import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
++import { disposeAudio, enableSound, ringBell } from './audio';
++import type { Destination, ObjectId } from './config';
++function useExperienceState() {
++  const [mode, setMode] = useState<'orbit' | 'walk'>('orbit');
++  const [destination, setDestination] = useState<Destination>('garden');
++  const [viewRevision, setViewRevision] = useState(0);
++  const [night, setNight] = useState(false),
++    [sound, setSound] = useState(false);
++  const [audioError, setAudioError] = useState('');
++  const [interactionNotice, setInteractionNotice] = useState('');
++  const [doorsOpen, setDoorsOpen] = useState(true);
++  const [bellCount, setBellCount] = useState(0),
++    [feedCount, setFeedCount] = useState(0);
++  const [activeObject, setActiveObject] = useState<ObjectId | null>(null);
++  const [hovered, setHovered] = useState<ObjectId | null>(null);
++  const [meditating, setMeditating] = useState(false);
++  const [sensitivity, setSensitivity] = useState(0.002);
++  const [showBoundary, setShowBoundary] = useState(false),
++    [showHelp, setShowHelp] = useState(false);
++  const [quality, setQuality] = useState<'balanced' | 'high'>('balanced');
++  const [reducedMotion, setReducedMotion] = useState(
++    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
++  );
++  const [locked, setLocked] = useState(false);
++  const movement = useRef({ x: 0, z: 0 });
++  const playerPosition = useRef({ x: 0, z: 19 });
++  const soundBusy = useRef(false);
++  useEffect(() => () => disposeAudio(), []);
++  const releasePointer = () => {
++    if (document.pointerLockElement) document.exitPointerLock();
++  };
++  function goTo(view: Destination) {
++    releasePointer();
++    setDestination(view);
++    setViewRevision((n) => n + 1);
++    setActiveObject(null);
++    setMeditating(false);
++    setHovered(null);
++    setInteractionNotice('');
++    movement.current = { x: 0, z: 0 };
++    if (view === 'dojo') setDoorsOpen(true);
++  }
++  function changeMode(value: 'orbit' | 'walk') {
++    releasePointer();
++    setMode(value);
++    goTo(destination);
++  }
++  function interact(id: ObjectId) {
++    if (id === 'doors') {
++      const player = playerPosition.current;
++      if (
++        doorsOpen &&
++        mode === 'walk' &&
++        Math.abs(player.x) < 2.3 &&
++        Math.abs(player.z - 5.1) < 0.65
++      ) {
++        setInteractionNotice('Step away from the doorway before closing the doors.');
++        return;
++      }
++      setInteractionNotice('');
++      setDoorsOpen((v) => !v);
++      return;
++    }
++    if (id === 'bell') {
++      setBellCount((n) => n + 1);
++      ringBell();
++      return;
++    }
++    if (id === 'koi') {
++      setFeedCount((n) => n + 1);
++      return;
++    }
++    releasePointer();
++    if (id === 'cushion') {
++      setMode('orbit');
++      setDestination('dojo');
++      setViewRevision((n) => n + 1);
++      setMeditating(true);
++    }
++    setActiveObject(id);
++  }
++  async function toggleSound() {
++    if (soundBusy.current) return;
++    soundBusy.current = true;
++    try {
++      await enableSound(!sound);
++      setSound(!sound);
++      setAudioError('');
++    } catch {
++      setAudioError('Sound could not start. Try the sound button again.');
++    } finally {
++      soundBusy.current = false;
++    }
++  }
++  const blockedUI = showHelp || activeObject !== null || meditating;
++  return {
++    mode,
++    changeMode,
++    destination,
++    goTo,
++    viewRevision,
++    night,
++    setNight,
++    sound,
++    toggleSound,
++    audioError,
++    doorsOpen,
++    bellCount,
++    feedCount,
++    activeObject,
++    setActiveObject,
++    hovered,
++    setHovered,
++    meditating,
++    setMeditating,
++    sensitivity,
++    setSensitivity,
++    showBoundary,
++    setShowBoundary,
++    showHelp,
++    setShowHelp,
++    quality,
++    setQuality,
++    reducedMotion,
++    setReducedMotion,
++    locked,
++    setLocked,
++    movement,
++    playerPosition,
++    interactionNotice,
++    interact,
++    blockedUI,
++    releasePointer,
++  };
++}
++const ExperienceContext = createContext<ReturnType<typeof useExperienceState> | null>(null);
++export function ExperienceProvider({ children }: { children: ReactNode }) {
++  const value = useExperienceState();
++  return <ExperienceContext.Provider value={value}>{children}</ExperienceContext.Provider>;
++}
++export function useExperience() {
++  const context = useContext(ExperienceContext);
++  if (!context) throw new Error('ExperienceProvider is required.');
++  return context;
++}
+diff --git a/src/experience/audio.ts b/src/experience/audio.ts
+new file mode 100644
+index 0000000..e1e929d
+--- /dev/null
++++ b/src/experience/audio.ts
+@@ -0,0 +1,57 @@
++let context: AudioContext | null = null;
++let ambience: AudioBufferSourceNode | null = null;
++let master: GainNode | null = null;
++export async function enableSound(enabled: boolean): Promise<void> {
++  if (!enabled) {
++    if (context) await context.suspend();
++    return;
++  }
++  if (!context || context.state === 'closed') {
++    context = new AudioContext();
++    master = context.createGain();
++    master.gain.value = 0.32;
++    master.connect(context.destination);
++    const buffer = context.createBuffer(1, context.sampleRate * 4, context.sampleRate);
++    const samples = buffer.getChannelData(0);
++    let last = 0;
++    for (let i = 0; i < samples.length; i++) {
++      last = (last + (Math.random() * 2 - 1) * 0.018) / 1.025;
++      samples[i] = last * 0.5;
++    }
++    ambience = context.createBufferSource();
++    ambience.buffer = buffer;
++    ambience.loop = true;
++    const filter = context.createBiquadFilter();
++    filter.type = 'lowpass';
++    filter.frequency.value = 650;
++    ambience.connect(filter).connect(master);
++    ambience.start();
++  }
++  await context.resume();
++}
++export function ringBell() {
++  if (!context || !master || context.state !== 'running') return;
++  const now = context.currentTime;
++  [220, 447, 611, 903].forEach((frequency, i) => {
++    const oscillator = context!.createOscillator(),
++      envelope = context!.createGain();
++    oscillator.frequency.value = frequency;
++    envelope.gain.setValueAtTime(0.001, now);
++    envelope.gain.exponentialRampToValueAtTime(0.35 / (i + 1), now + 0.012);
++    envelope.gain.exponentialRampToValueAtTime(0.001, now + 4);
++    oscillator.connect(envelope).connect(master!);
++    oscillator.onended = () => {
++      oscillator.disconnect();
++      envelope.disconnect();
++    };
++    oscillator.start();
++    oscillator.stop(now + 4.1);
++  });
++}
++export function disposeAudio() {
++  ambience?.stop();
++  void context?.close();
++  ambience = null;
++  master = null;
++  context = null;
++}
+diff --git a/src/experience/config.ts b/src/experience/config.ts
+new file mode 100644
+index 0000000..07525ae
+--- /dev/null
++++ b/src/experience/config.ts
+@@ -0,0 +1,94 @@
++export type Destination = 'garden' | 'dojo' | 'pond' | 'bamboo';
++export type ObjectId = 'doors' | 'bell' | 'scroll' | 'cushion' | 'koi' | 'swords';
++export type Vec3 = [number, number, number];
++
++// Camera views and visitor-facing content, separate from the 3D models.
++export const views: Record<
++  Destination,
++  { title: string; subtitle: string; eye: Vec3; target: Vec3; spawn: Vec3 }
++> = {
++  garden: {
++    title: 'The garden',
++    subtitle: 'Follow the stone path. Find a little stillness.',
++    eye: [25, 18, 30],
++    target: [0, 1, 1],
++    spawn: [0, 1.7, 19],
++  },
++  dojo: {
++    title: 'Inside the dojo',
++    subtitle: 'A place for practice, patience, and possibility.',
++    eye: [0, 3.2, 10],
++    target: [0, 1.9, -2],
++    spawn: [0, 2.22, 3.7],
++  },
++  pond: {
++    title: 'The koi pond',
++    subtitle: 'Watch the water. Feed the koi.',
++    eye: [-18, 9, 13],
++    target: [-11, 0, 3],
++    spawn: [-6.4, 1.7, 8.3],
++  },
++  bamboo: {
++    title: 'The bamboo grove',
++    subtitle: 'Slow down beneath the canopy.',
++    eye: [20, 7, -3],
++    target: [12, 2, -8],
++    spawn: [10, 1.7, -3],
++  },
++};
++export const objectInfo: Record<ObjectId, { title: string; label: string; body: string }> = {
++  doors: {
++    title: 'Shoji doors',
++    label: 'Slide the doors',
++    body: 'The timber frames slide apart to reveal the practice hall. Step inside from the stone path.',
++  },
++  bell: {
++    title: 'A moment of arrival',
++    label: 'Ring the bell',
++    body: 'A small pause before entering. Enable sound to hear the bell ring out across the garden.',
++  },
++  scroll: {
++    title: 'Begin, then keep going.',
++    label: 'Read the scroll',
++    body: 'This dojo began as an experiment in building a place on the web. The scroll is also a place for your own story: edit this content to introduce yourself, your work, or what you are learning.',
++  },
++  cushion: {
++    title: 'Take a quiet minute',
++    label: 'Sit and breathe',
++    body: 'Follow the circle for a gentle breathing rhythm. You can leave at any time.',
++  },
++  koi: {
++    title: 'The koi gather',
++    label: 'Feed the koi',
++    body: 'The fish swim toward the feeding spot, then return to their usual paths. Watch their tails and the ripples on the surface.',
++  },
++  swords: {
++    title: 'Practice, with intention',
++    label: 'Inspect the bokken',
++    body: 'Wooden practice swords rest on a timber rack. Each object here is built from editable 3D geometry, so you can change the shape, material, and placement in the source.',
++  },
++};
++export const WORLD_RADIUS = 23;
++export const POND = { x: -11, z: 3, rx: 4.1, rz: 3.2 };
++// Wall collision, rather than a solid bounding box for the whole building.
++export function isBlocked(x: number, z: number, doorsOpen: boolean): boolean {
++  const r = 0.28;
++  if (Math.hypot(x, z) > WORLD_RADIUS - r) return true;
++  if (((x - POND.x) / (POND.rx + r)) ** 2 + ((z - POND.z) / (POND.rz + r)) ** 2 < 1) return true;
++  const inBox = (x1: number, x2: number, z1: number, z2: number) =>
++    x > x1 - r && x < x2 + r && z > z1 - r && z < z2 + r;
++  return (
++    inBox(-6.2, -5.8, -5.2, 5.2) ||
++    inBox(5.8, 6.2, -5.2, 5.2) ||
++    inBox(-6.2, 6.2, -5.2, -4.8) ||
++    inBox(-6, -2, 4.85, 5.15) ||
++    inBox(2, 6, 4.85, 5.15) ||
++    (!doorsOpen && inBox(-2, 2, 4.85, 5.15)) ||
++    inBox(2.8, 4.2, 7, 8.3)
++  );
++}
++export function floorHeight(x: number, z: number): number {
++  if (Math.abs(x) < 6.7 && z > -5.6 && z < 5.9) return 0.52;
++  if (Math.abs(x) < 2.3 && z >= 5.9 && z < 7.5) return Math.max(0, ((7.5 - z) / 1.6) * 0.52);
++  return 0;
++}
+diff --git a/src/index.css b/src/index.css
+index f1d8c73..36a2aac 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1 +1,658 @@
+-@import "tailwindcss";
++@import 'tailwindcss';
++
++:root {
++  font-family: Arial, Helvetica, sans-serif;
++  color: #f3ead9;
++  background: #172c2b;
++  font-synthesis: none;
++  text-rendering: optimizeLegibility;
++  -webkit-font-smoothing: antialiased;
++}
++* {
++  box-sizing: border-box;
++}
++body {
++  margin: 0;
++}
++button,
++input,
++select {
++  font: inherit;
++}
++button {
++  cursor: pointer;
++}
++button:focus-visible,
++input:focus-visible,
++select:focus-visible {
++  outline: 2px solid #edc992;
++  outline-offset: 5px;
++}
++button {
++  color: inherit;
++}
++button:disabled {
++  cursor: default;
++}
++.experience {
++  position: relative;
++  height: 100svh;
++  min-height: 320px;
++  width: 100%;
++  overflow: hidden;
++}
++.scene-canvas {
++  position: absolute;
++  inset: 0;
++}
++.scene-canvas canvas {
++  touch-action: none;
++}
++.can-interact canvas {
++  cursor: pointer;
++}
++.hud {
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  background: linear-gradient(
++    180deg,
++    rgba(16, 30, 27, 0.4),
++    transparent 22%,
++    transparent 68%,
++    rgba(13, 27, 24, 0.64)
++  );
++  z-index: 2;
++}
++.hud button,
++.hud input,
++.hud select,
++.hud dialog {
++  pointer-events: auto;
++}
++.topbar {
++  position: absolute;
++  top: max(28px, env(safe-area-inset-top));
++  left: 36px;
++  right: 36px;
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  gap: 20px;
++}
++.brand {
++  background: none;
++  border: 0;
++  display: flex;
++  gap: 13px;
++  align-items: center;
++  text-align: left;
++  padding: 0;
++  font-size: 22px;
++  letter-spacing: 0.28em;
++  font-weight: 500;
++  text-shadow: 0 1px 8px #172e2959;
++}
++.brand small {
++  font-size: 12px;
++  letter-spacing: 0.2em;
++  display: block;
++  margin-top: 8px;
++  font-weight: 400;
++}
++.brand-seal {
++  font-family: serif;
++  font-size: 28px;
++  background: #a95239cc;
++  border: 1px solid #d4a08196;
++  width: 45px;
++  height: 48px;
++  display: grid;
++  place-items: center;
++  padding-left: 0.25em;
++}
++.toolbar {
++  display: flex;
++  gap: 8px;
++}
++.icon-button {
++  background: rgba(30, 46, 39, 0.6);
++  border: 1px solid #e0e4c92e;
++  border-radius: 50%;
++  width: 42px;
++  height: 42px;
++  display: grid;
++  place-items: center;
++  backdrop-filter: blur(12px);
++  transition: background 0.2s;
++}
++.icon-button:hover {
++  background: #40574add;
++}
++.scene-caption {
++  position: absolute;
++  top: 128px;
++  left: 38px;
++  max-width: 370px;
++  text-shadow: 0 2px 15px #15241d80;
++}
++.eyebrow {
++  font-size: 12px;
++  letter-spacing: 0.23em;
++  font-weight: 500;
++  margin: 0 0 14px;
++  color: #e8cd9e;
++}
++.scene-caption h1 {
++  font-family: Georgia, 'Times New Roman', serif;
++  font-size: clamp(30px, 3.5vw, 50px);
++  font-weight: 400;
++  line-height: 1.15;
++  margin: 0 0 13px;
++  letter-spacing: -0.03em;
++}
++.caption-copy {
++  font-size: 14px;
++  line-height: 1.7;
++  max-width: 285px;
++  margin: 0;
++  color: #f0ebdd;
++}
++.scene-actions {
++  display: flex;
++  flex-wrap: wrap;
++  gap: 8px;
++  margin-top: 21px;
++}
++.scene-actions button {
++  display: flex;
++  gap: 7px;
++  align-items: center;
++  background: #243d32c9;
++  border: 1px solid #d3d6b840;
++  border-radius: 4px;
++  padding: 10px 12px;
++  font-size: 13px;
++  backdrop-filter: blur(8px);
++}
++.scene-actions button:hover {
++  background: #426046;
++}
++.bottom-hud {
++  position: absolute;
++  bottom: max(23px, env(safe-area-inset-bottom));
++  left: 36px;
++  right: 36px;
++}
++.navigation-row {
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  gap: 22px;
++}
++.destinations {
++  display: flex;
++  background: #172e29d9;
++  border: 1px solid #dedcc82b;
++  backdrop-filter: blur(16px);
++  border-radius: 7px;
++  overflow: hidden;
++  pointer-events: auto;
++}
++.destinations button {
++  border: 0;
++  border-right: 1px solid #b7c0a721;
++  background: transparent;
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  padding: 18px 22px;
++  min-height: 58px;
++  font-size: 14px;
++  white-space: nowrap;
++}
++.destinations button:last-child {
++  border-right: 0;
++}
++.destinations button[aria-current] {
++  background: #e3d6b8;
++  color: #283e32;
++}
++.destinations button:hover:not([aria-current]) {
++  background: #b5c4a11a;
++}
++.view-number {
++  font-size: 12px;
++  opacity: 0.58;
++  font-variant-numeric: tabular-nums;
++}
++.mode-button {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  background: #eee0bf;
++  border: 1px solid #f5eacb;
++  border-radius: 5px;
++  color: #263d30;
++  padding: 17px 22px;
++  font-size: 14px;
++  font-weight: 600;
++  white-space: nowrap;
++  box-shadow: 0 5px 20px #11201821;
++}
++.mode-button:hover {
++  background: #fff0d1;
++}
++.help-line {
++  display: flex;
++  justify-content: space-between;
++  gap: 20px;
++  align-items: center;
++  margin-top: 15px;
++  font-size: 12px;
++  color: #e2e5d2;
++}
++.help-line button {
++  display: flex;
++  align-items: center;
++  gap: 7px;
++  background: none;
++  border: 0;
++  padding: 3px 0;
++  font-size: 12px;
++  color: #e2e5d2;
++}
++.reticle {
++  position: absolute;
++  left: 50%;
++  top: 50%;
++  width: 5px;
++  height: 5px;
++  border-radius: 50%;
++  background: #fff;
++  transform: translate(-50%, -50%);
++  box-shadow: 0 0 4px #000;
++}
++.reticle.has-target {
++  width: 12px;
++  height: 12px;
++  background: none;
++  border: 2px solid #f4d190;
++}
++.interaction-hint {
++  position: absolute;
++  left: 50%;
++  top: 56%;
++  transform: translateX(-50%);
++  background: #172d26e8;
++  border: 1px solid #b5c1a54a;
++  padding: 9px 15px;
++  display: flex;
++  gap: 10px;
++  align-items: center;
++  border-radius: 4px;
++  font-size: 14px;
++  white-space: nowrap;
++}
++.interaction-hint kbd {
++  font: inherit;
++  font-size: 12px;
++  background: #e4d8b9;
++  color: #284131;
++  padding: 2px 5px;
++  border-radius: 3px;
++}
++.hint-dot {
++  width: 5px;
++  height: 5px;
++  border-radius: 50%;
++  background: #e5c487;
++}
++.activity-status {
++  position: absolute;
++  bottom: 142px;
++  right: 38px;
++  font-size: 12px;
++  color: #fff0ce;
++  max-width: 330px;
++  text-align: right;
++  text-shadow: 0 1px 6px #000;
++}
++.panel {
++  position: fixed;
++  margin: auto;
++  max-width: 480px;
++  width: calc(100% - 32px);
++  max-height: calc(100svh - 36px);
++  overflow: auto;
++  background: #24392ff5;
++  color: #efe8d8;
++  border: 1px solid #c1c5a745;
++  border-radius: 12px;
++  padding: 36px;
++  box-shadow: 0 24px 80px #0005;
++  pointer-events: auto;
++}
++.panel::backdrop {
++  background: #12221dc2;
++  backdrop-filter: blur(9px);
++}
++.panel-close {
++  position: absolute;
++  right: 16px;
++  top: 16px;
++  width: 32px;
++  height: 32px;
++}
++.panel .eyebrow {
++  margin-top: 8px;
++}
++.panel h2 {
++  font:
++    400 32px/1.2 Georgia,
++    serif;
++  margin: 16px 0 20px;
++  max-width: 330px;
++}
++.panel p:not(.eyebrow) {
++  font-size: 16px;
++  line-height: 1.75;
++  color: #d5dac8;
++}
++.control-list {
++  display: grid;
++  grid-template-columns: 1fr 1fr;
++  gap: 12px 20px;
++  font-size: 14px;
++  border-top: 1px solid #b5c1a72b;
++  border-bottom: 1px solid #b5c1a72b;
++  padding: 20px 0;
++  margin: 20px 0;
++}
++.control-list strong {
++  text-align: right;
++  font-weight: 400;
++  color: #ebd6ae;
++}
++.setting-label {
++  display: block;
++  font-size: 14px;
++  margin: 20px 0 12px;
++}
++.panel input[type='range'] {
++  width: 100%;
++  accent-color: #d6b783;
++}
++.panel select {
++  background: #1e3027;
++  border: 1px solid #b5c1a752;
++  color: #e9e3d2;
++  padding: 11px;
++  width: 100%;
++  border-radius: 4px;
++  font-size: 14px;
++}
++.checkbox-setting {
++  display: flex;
++  align-items: center;
++  gap: 12px;
++  margin-top: 20px;
++  font-size: 14px;
++}
++.checkbox-setting input {
++  accent-color: #d6b783;
++  width: 17px;
++  height: 17px;
++}
++.primary-button {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  width: 100%;
++  margin-top: 25px;
++  padding: 14px 18px;
++  background: #e5d2ab;
++  color: #263c30;
++  border: 0;
++  border-radius: 4px;
++  font-size: 14px;
++}
++.breathing-session {
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  gap: 12px;
++  padding: 30px 0 12px;
++  overflow: hidden;
++}
++.breathing-orb {
++  width: 85px;
++  height: 85px;
++  border: 1px solid #d2bf86;
++  border-radius: 50%;
++  background: radial-gradient(circle, #9fae7444, transparent);
++  box-shadow: 0 0 0 12px #a2b4830c;
++  transform: scale(0.7);
++  transition: transform 4s ease-in-out;
++  margin: 20px;
++}
++.breathing-orb.inhale {
++  transform: scale(1.2);
++}
++.breathing-session small {
++  font-size: 12px;
++  color: #b6c2ac;
++}
++.reduce-motion * {
++  transition: none !important;
++  animation: none !important;
++}
++.graphics-error {
++  position: absolute;
++  inset: 0;
++  z-index: 5;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  text-align: center;
++  background: #21392f;
++  padding: 30px;
++  gap: 15px;
++}
++.graphics-error p {
++  max-width: 430px;
++  line-height: 1.6;
++}
++.graphics-error button {
++  padding: 12px 22px;
++  border: 0;
++  border-radius: 4px;
++  background: #e5d2ab;
++  color: #263c30;
++}
++.touch-controls {
++  display: none;
++  position: absolute;
++  left: 22px;
++  right: 22px;
++  bottom: 160px;
++  align-items: end;
++  justify-content: space-between;
++}
++.direction-pad {
++  display: grid;
++  grid-template-areas: '. up .' 'left down right';
++  gap: 6px;
++}
++.direction-pad button,
++.touch-interact {
++  pointer-events: auto;
++  touch-action: none;
++  background: #17382ac9;
++  border: 1px solid #d2d6b749;
++  border-radius: 7px;
++  width: 44px;
++  height: 44px;
++  display: grid;
++  place-items: center;
++}
++.touch-interact {
++  width: auto;
++  padding: 0 14px;
++  font-size: 13px;
++}
++.is-locked .scene-caption,
++.is-locked .topbar,
++.is-locked .navigation-row {
++  opacity: 0.18;
++}
++.is-locked .scene-caption {
++  visibility: hidden;
++}
++@media (pointer: coarse) {
++  .touch-controls {
++    display: flex;
++  }
++}
++@media (max-width: 900px) {
++  .destinations button {
++    padding: 16px 14px;
++    gap: 8px;
++  }
++  .mode-button {
++    padding: 17px 15px;
++  }
++  .scene-caption {
++    max-width: 290px;
++  }
++}
++@media (max-width: 650px) {
++  .experience {
++    min-height: 320px;
++  }
++  .topbar {
++    top: max(20px, env(safe-area-inset-top));
++    left: 20px;
++    right: 20px;
++  }
++  .brand {
++    font-size: 18px;
++    gap: 10px;
++  }
++  .brand small {
++    font-size: 12px;
++    letter-spacing: 0.12em;
++  }
++  .brand-seal {
++    width: 37px;
++    height: 40px;
++    font-size: 24px;
++  }
++  .toolbar {
++    gap: 5px;
++  }
++  .icon-button {
++    width: 36px;
++    height: 36px;
++  }
++  .scene-caption {
++    top: 100px;
++    left: 21px;
++    max-width: 270px;
++  }
++  .scene-caption .eyebrow {
++    font-size: 12px;
++  }
++  .scene-caption h1 {
++    font-size: 32px;
++  }
++  .caption-copy {
++    font-size: 13px;
++    max-width: 235px;
++  }
++  .scene-actions {
++    gap: 6px;
++    margin-top: 14px;
++  }
++  .scene-actions button {
++    font-size: 12px;
++    padding: 8px 10px;
++  }
++  .bottom-hud {
++    left: 16px;
++    right: 16px;
++    bottom: max(16px, env(safe-area-inset-bottom));
++  }
++  .navigation-row {
++    flex-wrap: wrap;
++    gap: 9px;
++  }
++  .destinations {
++    width: 100%;
++  }
++  .destinations button {
++    flex: 1;
++    justify-content: center;
++    padding: 12px 7px;
++    font-size: 12px;
++    min-height: 43px;
++    gap: 6px;
++  }
++  .destinations button svg {
++    display: none;
++  }
++  .view-number {
++    font-size: 12px;
++  }
++  .mode-button {
++    font-size: 13px;
++    padding: 10px 15px;
++    min-height: 40px;
++    width: 100%;
++    justify-content: center;
++  }
++  .help-line {
++    margin-top: 10px;
++    font-size: 12px;
++    line-height: 1.5;
++    gap: 8px;
++  }
++  .help-line button {
++    font-size: 12px;
++    flex-shrink: 0;
++  }
++  .activity-status {
++    right: 20px;
++    bottom: 170px;
++    font-size: 12px;
++    max-width: 210px;
++  }
++  .interaction-hint {
++    top: 58%;
++    font-size: 13px;
++  }
++  .panel {
++    padding: 28px;
++  }
++  .panel h2 {
++    font-size: 28px;
++  }
++  .touch-controls {
++    bottom: 185px;
++  }
++}
++@media (max-height: 650px) and (min-width: 651px) {
++  .scene-caption {
++    top: 110px;
++  }
++  .scene-caption h1 {
++    font-size: 32px;
++  }
++  .caption-copy {
++    display: none;
++  }
++  .scene-actions {
++    margin-top: 12px;
++  }
++}
+diff --git a/tests/navigation.mjs b/tests/navigation.mjs
+new file mode 100644
+index 0000000..0373439
+--- /dev/null
++++ b/tests/navigation.mjs
+@@ -0,0 +1,57 @@
++import assert from 'node:assert/strict';
++import { readFile } from 'node:fs/promises';
++import ts from 'typescript';
++
++// Exercise visitor routes and collisions without adding a test framework.
++const source = await readFile(new URL('../src/experience/config.ts', import.meta.url), 'utf8');
++const { outputText } = ts.transpileModule(source, {
++  compilerOptions: { module: ts.ModuleKind.ES2020, target: ts.ScriptTarget.ES2020 },
++});
++const { views, isBlocked, floorHeight, WORLD_RADIUS } = await import(
++  'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
++);
++let checked = 0;
++function check(name, run) {
++  run();
++  checked++;
++  console.log('PASS ' + name);
++}
++check('Every destination spawns on walkable ground', () => {
++  for (const [name, { spawn }] of Object.entries(views)) {
++    assert.equal(isBlocked(spawn[0], spawn[2], true), false, name);
++    assert.ok(Math.abs(spawn[1] - floorHeight(spawn[0], spawn[2]) - 1.7) < 0.001, name);
++  }
++});
++check('Open doors allow the full garden-to-interior route', () => {
++  for (let z = 19; z >= -3; z -= 0.1) assert.equal(isBlocked(0, z, true), false, 'z=' + z);
++});
++check('Closed doors block entry', () => assert.equal(isBlocked(0, 5, false), true));
++check('Side and back walls block crossing', () => {
++  for (const [x, z] of [
++    [6, 0],
++    [-6, 0],
++    [0, -5],
++    [-4, 5],
++    [4, 5],
++  ])
++    assert.equal(isBlocked(x, z, true), true);
++});
++check('Pond collision follows the visible elliptical shore', () => {
++  assert.equal(isBlocked(-11, 3, true), true);
++  assert.equal(isBlocked(-7, 3, true), true);
++  assert.equal(isBlocked(-11, 6.8, true), false);
++});
++check('Both sides of a wall remain accessible', () => {
++  assert.equal(isBlocked(5.4, 0, true), false);
++  assert.equal(isBlocked(6.7, 0, true), false);
++});
++check('World edge includes the player radius', () => {
++  assert.equal(isBlocked(WORLD_RADIUS, 0, true), true);
++  assert.equal(isBlocked(WORLD_RADIUS - 0.5, 0, true), false);
++});
++check('Entrance ramp meets the porch without an abrupt full-height step', () => {
++  assert.equal(floorHeight(0, 7.5), 0);
++  assert.ok(floorHeight(0, 6.7) > 0 && floorHeight(0, 6.7) < 0.52);
++  assert.equal(floorHeight(0, 5.8), 0.52);
++});
++console.log(checked + ' navigation checks passed.');

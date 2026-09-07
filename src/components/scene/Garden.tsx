@@ -1,0 +1,292 @@
+import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { Color, Group, InstancedMesh, MathUtils, Object3D } from 'three';
+import { Box, Beam, Interactive, PaperLantern, palette, random } from './Primitives';
+import { useExperience } from '../../experience/ExperienceContext';
+import type { Vec3 } from '../../experience/config';
+
+type Instance = { position: Vec3; scale: Vec3; rotation?: Vec3; color: string };
+export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boolean }) {
+  const mesh = useRef<InstancedMesh>(null);
+  useLayoutEffect(() => {
+    if (!mesh.current) return;
+    const dummy = new Object3D();
+    data.forEach((item, i) => {
+      dummy.position.set(...item.position);
+      dummy.scale.set(...item.scale);
+      dummy.rotation.set(...(item.rotation ?? [0, 0, 0]));
+      dummy.updateMatrix();
+      mesh.current!.setMatrixAt(i, dummy.matrix);
+      mesh.current!.setColorAt(i, new Color(item.color));
+    });
+    mesh.current.instanceMatrix.needsUpdate = true;
+    if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
+    mesh.current.computeBoundingSphere();
+  }, [data]);
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, data.length]} castShadow receiveShadow>
+      {leaf ? <octahedronGeometry args={[1, 0]} /> : <icosahedronGeometry args={[1, 1]} />}
+      <meshStandardMaterial roughness={1} flatShading />
+    </instancedMesh>
+  );
+}
+const trees = [
+  { x: 10, z: 7, h: 5.2, pink: true },
+  { x: -8, z: -9, h: 6.2, pink: false },
+  { x: -17, z: -4, h: 5.7, pink: false },
+  { x: -16, z: 12, h: 4.5, pink: false },
+  { x: 7, z: -13, h: 6.8, pink: false },
+  { x: 17, z: 7, h: 5.8, pink: false },
+  { x: -2, z: -17, h: 7.5, pink: false },
+  { x: 15, z: -13, h: 7, pink: false },
+];
+export function GardenTrees() {
+  const crowns = useMemo<Instance[]>(
+    () =>
+      trees.flatMap((tree, t) =>
+        Array.from({ length: 14 }, (_, i) => {
+          const a = random(i + t * 22) * Math.PI * 2,
+            r = random(i + 120 + t * 21) * 2.1;
+          return {
+            position: [
+              tree.x + Math.cos(a) * r,
+              tree.h + random(i + 60) * 1.4 - r * 0.3,
+              tree.z + Math.sin(a) * r,
+            ],
+            scale: [1 + random(i) * 0.8, 0.65 + random(i + 30) * 0.7, 1 + random(i + 5) * 0.7],
+            color: tree.pink
+              ? ['#e9aeb6', '#d28e9f', '#f2c1c0'][i % 3]
+              : ['#3e6046', '#4f7450', '#67845b'][i % 3],
+          };
+        })
+      ),
+    []
+  );
+  return (
+    <group>
+      {trees.map((tree, i) => (
+        <group key={i} position={[tree.x, 0, tree.z]}>
+          <Beam from={[0, 0, 0]} to={[0.25, tree.h, 0.2]} radius={0.36} color="#514638" />
+          {[0, 1, 2, 3].map((j) => (
+            <Beam
+              key={j}
+              from={[0.1, tree.h * 0.48, 0]}
+              to={[Math.sin(j * 1.57) * 1.8, tree.h + 0.1, Math.cos(j * 1.57) * 1.8]}
+              radius={0.14}
+              color="#514638"
+            />
+          ))}
+        </group>
+      ))}
+      <Foliage data={crowns} />
+    </group>
+  );
+}
+export function Petals() {
+  const mesh = useRef<InstancedMesh>(null),
+    dummy = useMemo(() => new Object3D(), []);
+  const { reducedMotion } = useExperience();
+  useFrame(({ clock }) => {
+    if (!mesh.current) return;
+    const t = reducedMotion ? 0 : clock.elapsedTime;
+    for (let i = 0; i < 55; i++) {
+      const phase = t * (0.16 + random(i) * 0.13) + random(i + 3) * 7;
+      dummy.position.set(
+        9 + random(i + 1) * 6 + Math.sin(phase) * 0.5,
+        0.08 + (7 - (phase % 7)),
+        5 + random(i + 2) * 6 + Math.cos(phase) * 0.8
+      );
+      dummy.rotation.set(phase, i, phase * 0.7);
+      dummy.scale.set(0.07, 0.014, 0.035);
+      dummy.updateMatrix();
+      mesh.current.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.current.instanceMatrix.needsUpdate = true;
+  });
+  return (
+    <instancedMesh ref={mesh} args={[undefined, undefined, 55]} frustumCulled={false}>
+      <octahedronGeometry args={[1, 0]} />
+      <meshStandardMaterial color="#efb7bd" side={2} />
+    </instancedMesh>
+  );
+}
+export function StoneLantern({ position }: { position: Vec3 }) {
+  const { night } = useExperience();
+  return (
+    <group position={position}>
+      <Box size={[0.72, 0.16, 0.72]} position={[0, 0.08, 0]} color="#747d6b" />
+      <Box size={[0.2, 0.8, 0.2]} position={[0, 0.5, 0]} color="#a4a794" />
+      <Box size={[0.58, 0.1, 0.58]} position={[0, 0.94, 0]} color="#939a86" />
+      <mesh position={[0, 1.16, 0]}>
+        <boxGeometry args={[0.32, 0.35, 0.32]} />
+        <meshStandardMaterial
+          color="#ead298"
+          emissive="#ffc05d"
+          emissiveIntensity={night ? 1.6 : 0.2}
+        />
+      </mesh>
+      {[-1, 1].flatMap((x) =>
+        [-1, 1].map((z) => (
+          <Box
+            key={x + ':' + z}
+            position={[x * 0.24, 1.17, z * 0.24]}
+            size={[0.07, 0.42, 0.07]}
+            color="#929982"
+          />
+        ))
+      )}
+      <mesh position={[0, 1.49, 0]} rotation={[0, Math.PI / 4, 0]} castShadow>
+        <coneGeometry args={[0.6, 0.35, 4]} />
+        <meshStandardMaterial color="#697860" />
+      </mesh>
+      <mesh position={[0, 1.73, 0]}>
+        <sphereGeometry args={[0.1, 8, 6]} />
+        <meshStandardMaterial color="#949c83" />
+      </mesh>
+    </group>
+  );
+}
+export function ArrivalBell() {
+  const bell = useRef<Group>(null),
+    amplitude = useRef(0),
+    lastRing = useRef(0),
+    phase = useRef(0);
+  const { bellCount, reducedMotion } = useExperience();
+  useFrame((_, delta) => {
+    if (bellCount !== lastRing.current) {
+      amplitude.current = 0.28;
+      phase.current = 0;
+      lastRing.current = bellCount;
+    }
+    amplitude.current = MathUtils.damp(amplitude.current, 0, 1.4, delta);
+    phase.current += delta * 10;
+    if (bell.current)
+      bell.current.rotation.z = reducedMotion ? 0 : Math.sin(phase.current) * amplitude.current;
+  });
+  return (
+    <Interactive id="bell" position={[3.5, 0, 7.65]}>
+      <Box size={[1.6, 0.13, 1.3]} position={[0, 0.06, 0]} color="#888c7d" />
+      {[-0.58, 0.58].map((x) => (
+        <Box key={x} position={[x, 1.35, 0]} size={[0.15, 2.6, 0.18]} />
+      ))}
+      <Box size={[1.6, 0.18, 0.28]} position={[0, 2.6, 0]} color={palette.cedar} />
+      <group ref={bell} position={[0, 2.5, 0]}>
+        <Beam from={[0, 0, 0]} to={[0, -0.36, 0]} radius={0.017} />
+        <mesh position={[0, -0.72, 0]} castShadow>
+          <cylinderGeometry args={[0.22, 0.42, 0.62, 24, 1, true]} />
+          <meshStandardMaterial color="#9c8950" metalness={0.75} roughness={0.38} side={2} />
+        </mesh>
+        <mesh position={[0, -0.42, 0]} scale={[1, 0.4, 1]}>
+          <sphereGeometry args={[0.22, 16, 8]} />
+          <meshStandardMaterial color="#9c8950" metalness={0.75} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, -1.01, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.41, 0.035, 6, 24]} />
+          <meshStandardMaterial color="#75663c" metalness={0.6} />
+        </mesh>
+        <Beam from={[0, -0.65, 0]} to={[0, -1.55, 0]} radius={0.028} color="#d9c79a" />
+        <mesh position={[0, -1.6, 0]}>
+          <sphereGeometry args={[0.07, 8, 6]} />
+          <meshStandardMaterial color="#573f2d" />
+        </mesh>
+      </group>
+    </Interactive>
+  );
+}
+export function ToriiGate() {
+  return (
+    <group position={[0, 0, 16]}>
+      {[-2.15, 2.15].map((x) => (
+        <group key={x}>
+          <mesh position={[x, 2.1, 0]} rotation={[0, 0, x * 0.014]} castShadow>
+            <cylinderGeometry args={[0.16, 0.23, 4.2, 12]} />
+            <meshStandardMaterial color="#a34f36" />
+          </mesh>
+          <Box size={[0.54, 0.35, 0.54]} position={[x, 0.18, 0]} color="#444b43" />
+        </group>
+      ))}
+      <Box position={[0, 3.42, 0]} size={[5.25, 0.24, 0.25]} color="#b76141" />
+      <Box position={[0, 4.2, 0]} size={[5.95, 0.28, 0.48]} color="#ab5437" />
+      <Box position={[0, 4.39, 0]} size={[6.2, 0.14, 0.58]} color="#373c35" />
+      {[-1, 1].map((s) => (
+        <Box
+          key={s}
+          position={[s * 3.22, 4.5, 0]}
+          rotation={[0, 0, s * 0.25]}
+          size={[0.6, 0.14, 0.58]}
+          color="#373c35"
+        />
+      ))}
+      <Box position={[0, 3.83, 0.02]} size={[0.55, 0.85, 0.22]} color="#58462e" />
+      <PaperLantern position={[-1.4, 2.6, 0]} scale={0.8} />
+      <PaperLantern position={[1.4, 2.6, 0]} scale={0.8} />
+    </group>
+  );
+}
+export function GroundDetails() {
+  const grass = useMemo<Instance[]>(
+    () =>
+      Array.from({ length: 650 }, (_, i): Instance | null => {
+        const a = random(i) * Math.PI * 2,
+          r = 9 + random(i + 800) * 13;
+        const x = Math.cos(a) * r,
+          z = Math.sin(a) * r;
+        if ((Math.abs(x) < 3 && z > 6) || Math.hypot((x + 11) / 1.28, z - 3) < 4) return null;
+        return {
+          position: [x, 0.19, z] as Vec3,
+          scale: [0.12 + random(i + 12) * 0.25, 0.22 + random(i + 4) * 0.3, 0.12] as Vec3,
+          rotation: [0, a, 0.15] as Vec3,
+          color: ['#6c8054', '#82925e', '#4e6849'][i % 3],
+        };
+      }).filter((p): p is Instance => p !== null),
+    []
+  );
+  return (
+    <group>
+      <Foliage data={grass} leaf />
+      {Array.from({ length: 13 }, (_, i) => (
+        <mesh
+          key={i}
+          position={[Math.sin(i * 0.72) * 0.15, 0.065, 7.8 + i * 1.02]}
+          rotation={[0, Math.sin(i) * 0.06, 0]}
+          receiveShadow
+        >
+          <boxGeometry args={[2.35 + random(i) * 0.25, 0.1, 0.83]} />
+          <meshStandardMaterial color={i % 3 ? '#b8b6a1' : '#9d9f8e'} roughness={1} />
+        </mesh>
+      ))}
+      {Array.from({ length: 8 }, (_, i) => (
+        <Box
+          key={i}
+          position={[-2.7 - i * 0.85, 0.055, 8.8 - Math.sin(i * 0.25) * 1.3]}
+          rotation={[0, -i * 0.1, 0]}
+          size={[0.65, 0.09, 0.82]}
+          color="#b0b09a"
+        />
+      ))}
+      {[-1, 1].flatMap((s) =>
+        [9.2, 13.6, 19].map((z) => <StoneLantern key={s + ':' + z} position={[s * 3.1, 0, z]} />)
+      )}
+      {Array.from({ length: 15 }, (_, i) => (
+        <mesh
+          key={i}
+          position={[-20 + random(i) * 40, 0.2, -10 - random(i + 22) * 7]}
+          scale={[0.7 + random(i) * 0.8, 0.5, 0.8]}
+          castShadow
+        >
+          <dodecahedronGeometry args={[1, 0]} />
+          <meshStandardMaterial color="#808872" roughness={1} />
+        </mesh>
+      ))}
+      {[-1, 1].map((s) => (
+        <group key={s} position={[s * 14.5, 0, -15]}>
+          <Box position={[0, 0.68, 0]} size={[7, 0.09, 0.12]} color="#8e8058" />
+          <Box position={[0, 1.25, 0]} size={[7, 0.09, 0.12]} color="#8e8058" />
+          {[-3, -1.5, 0, 1.5, 3].map((x) => (
+            <Box key={x} position={[x, 0.8, 0]} size={[0.12, 1.6, 0.12]} color="#80764e" />
+          ))}
+        </group>
+      ))}
+    </group>
+  );
+}

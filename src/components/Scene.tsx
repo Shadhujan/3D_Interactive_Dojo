@@ -1,41 +1,36 @@
-import React, { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { Sparkles } from '@react-three/drei';
 import { Exterior } from './scene/Exterior';
 import { Interior } from './scene/Interior';
-
-export const Scene: React.FC = () => {
-  const groupRef = useRef<THREE.Group>(null);
-  
-  useFrame(({ clock }) => {
-    // Subtle scene animation
-    if (groupRef.current) {
-      // Subtle breathing effect
-      const t = clock.getElapsedTime();
-      groupRef.current.position.y = Math.sin(t * 0.1) * 0.03;
-    }
-  });
-  
+import { useExperience } from '../experience/ExperienceContext';
+export function Scene() {
+  const { night, reducedMotion } = useExperience();
   return (
-    <group ref={groupRef}>
-      {/* Ground plane */}
-      <mesh 
-        rotation={[-Math.PI / 2, 0, 0]} 
-        position={[0, -0.01, 0]} 
-        receiveShadow
-      >
-        <planeGeometry args={[100, 100]} />
-        <meshStandardMaterial 
-          color="#4a5568" 
-          roughness={1}
-          metalness={0}
-        />
+    <group>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
+        <circleGeometry args={[24.8, 96]} />
+        <meshStandardMaterial color="#6d7959" roughness={1} />
       </mesh>
-      
-      {/* Exterior elements */}
+      <mesh position={[0, -0.6, 0]} receiveShadow>
+        <cylinderGeometry args={[24.8, 24.1, 1.05, 96]} />
+        <meshStandardMaterial color="#536049" roughness={1} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.14, 0]} receiveShadow>
+        <planeGeometry args={[800, 800]} />
+        <meshStandardMaterial color={night ? '#142927' : '#a7b09a'} roughness={1} />
+      </mesh>
       <Exterior />
-      
-      {/* Interior elements */}
       <Interior />
+      {night && (
+        <Sparkles
+          count={45}
+          scale={[35, 5, 30]}
+          position={[0, 2, 2]}
+          color="#eff8af"
+          size={3}
+          speed={reducedMotion ? 0 : 0.25}
+          opacity={0.7}
+        />
+      )}
     </group>
   );
-};
+}
