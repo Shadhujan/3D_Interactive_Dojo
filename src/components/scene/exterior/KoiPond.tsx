@@ -1,11 +1,11 @@
-import { useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Group, MathUtils, Mesh, MeshStandardMaterial } from 'three';
+import { Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { useExperience } from '../../../experience/useExperience';
 import { Interactive } from '../Primitives';
 import { random } from '../surfaces';
 import { POND } from '../../../experience/config';
-import type { Vec3 } from '../../../experience/config';
+import { createPondBasinGeometry } from '../landscapeGeometry';
 
 function Fish({ index }: { index: number }) {
   const ref = useRef<Group>(null),
@@ -31,12 +31,13 @@ function Fish({ index }: { index: number }) {
     if (dx * dx + dz * dz > 0.00001) ref.current.rotation.y = Math.atan2(dx, dz);
     ref.current.position.x = MathUtils.damp(ref.current.position.x, x, 2, delta);
     ref.current.position.z = MathUtils.damp(ref.current.position.z, z, 2, delta);
+    ref.current.position.y = POND.fishY + (reducedMotion ? 0 : Math.sin(time * 0.6 + index) * 0.035);
     if (tail.current && !reducedMotion) tail.current.rotation.y = Math.sin(time * 8 + index) * 0.38;
   });
   return (
     <group
       ref={ref}
-      position={[Math.sin(index) * 2, 0.095, Math.cos(index)]}
+      position={[Math.sin(index) * 2, POND.fishY, Math.cos(index)]}
       scale={0.8 + index * 0.045}
     >
       <mesh scale={[0.14, 0.09, 0.42]}>
@@ -73,41 +74,75 @@ function Ripple({ index }: { index: number }) {
   useFrame(({ clock }) => {
     if (!ref.current) return;
     const t = reducedMotion ? 0.5 : (clock.elapsedTime * 0.18 + index / 5) % 1;
-    ref.current.scale.setScalar(0.3 + t * 2.8);
-    (ref.current.material as MeshStandardMaterial).opacity = (1 - t) * 0.2;
+    const radius = 0.3 + t * 2.3;
+    ref.current.scale.set(radius, radius * 0.74, 1);
+    (ref.current.material as MeshBasicMaterial).opacity = (1 - t) * 0.12;
   });
   return (
-    <mesh ref={ref} position={[0.5, 0.17 + index * 0.0002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+    <mesh ref={ref} position={[0.5, POND.waterY + 0.015 + index * 0.004, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
       <ringGeometry args={[0.97, 1, 48]} />
-      <meshStandardMaterial color="#c7e3ce" transparent opacity={0.2} depthWrite={false} />
+      <meshBasicMaterial color="#c7e3ce" transparent opacity={0.12} depthWrite={false} />
     </mesh>
   );
 }
-export function KoiPond({ position = [POND.x, 0, POND.z] }: { position?: Vec3 }) {
+function WaterSurface() {
+  const { reducedMotion, night } = useExperience();
+  const time = useRef({ value: 0 });
+  const addWaves = useCallback((shader: Parameters<MeshStandardMaterial['onBeforeCompile']>[0]) => {
+    shader.uniforms.uPondTime = time.current;
+    shader.vertexShader = 'varying vec2 vPondCoord;\n' + shader.vertexShader;
+    shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
+      #include <begin_vertex>
+      vPondCoord = position.xy * 4.0;
+    `);
+    shader.fragmentShader = 'uniform float uPondTime;\nvarying vec2 vPondCoord;\n' + shader.fragmentShader;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', `
+      #include <normal_fragment_begin>
+      float wx = cos(vPondCoord.x * 2.0 + uPondTime * 0.8) * 0.05;
+      float wz = cos(vPondCoord.y * 2.7 - uPondTime * 0.55) * 0.04;
+      normal = normalize(mat3(viewMatrix) * vec3(wx, 1.0, wz));
+    `);
+  }, []);
+  useFrame(({ clock }) => { time.current.value = reducedMotion ? 0 : clock.elapsedTime; });
   return (
-    <Interactive id="koi" position={position}>
-      <mesh position={[0, -0.07, 0]} scale={[1.28, 1, 1]} receiveShadow>
-        <cylinderGeometry args={[3.25, 3.5, 0.2, 48]} />
-        <meshStandardMaterial color="#313f38" />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, POND.waterY, 0]} scale={[POND.rx * 0.975, POND.rz * 0.975, 1]} renderOrder={1}>
+      <circleGeometry args={[1, 96]} />
+      <meshPhysicalMaterial
+        color={night ? '#4b8888' : '#76b9b0'}
+        transparent
+        opacity={0.3}
+        roughness={0.24}
+        metalness={0}
+        clearcoat={0.65}
+        clearcoatRoughness={0.22}
+        depthWrite={false}
+        onBeforeCompile={addWaves}
+      />
+    </mesh>
+  );
+}
+
+export function KoiPond() {
+  const basin = useMemo(() => createPondBasinGeometry(), []);
+  useEffect(() => () => basin.dispose(), [basin]);
+  return (
+    <Interactive id="koi" position={[POND.x, 0, POND.z]}>
+      <mesh geometry={basin} receiveShadow>
+        <meshStandardMaterial color="#6a8376" roughness={1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]} scale={[1.28, 1, 1]}>
-        <circleGeometry args={[3.18, 48]} />
-        <meshStandardMaterial color="#407f78" roughness={0.3} metalness={0.2} />
-      </mesh>
+      {Array.from({ length: 28 }, (_, i) => {
+        const angle = random(i + 40) * Math.PI * 2, radius = Math.sqrt(random(i + 22)) * 0.61;
+        return (
+          <mesh key={i} position={[Math.cos(angle) * POND.rx * radius, POND.bedY + 0.035, Math.sin(angle) * POND.rz * radius]} scale={[0.09 + random(i) * 0.1, 0.05, 0.1]}>
+            <icosahedronGeometry args={[1, 1]} />
+            <meshStandardMaterial color={i % 2 ? '#8c947d' : '#596e64'} roughness={1} />
+          </mesh>
+        );
+      })}
       {Array.from({ length: 6 }, (_, i) => (
         <Fish key={i} index={i} />
       ))}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.16, 0]} scale={[1.28, 1, 1]}>
-        <circleGeometry args={[3.18, 48]} />
-        <meshStandardMaterial
-          color="#74b3a4"
-          transparent
-          opacity={0.18}
-          roughness={0.15}
-          metalness={0.35}
-          depthWrite={false}
-        />
-      </mesh>
+      <WaterSurface />
       {Array.from({ length: 5 }, (_, i) => (
         <Ripple key={i} index={i} />
       ))}
@@ -129,7 +164,7 @@ export function KoiPond({ position = [POND.x, 0, POND.z] }: { position?: Vec3 })
         );
       })}
       {[-1, 1].map((side, i) => (
-        <group key={side} position={[-1.6, 0.19, side * 1.5]}>
+        <group key={side} position={[-1.6, POND.waterY + 0.028, side * 1.5]}>
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <circleGeometry args={[0.35 + i * 0.12, 16, 0.2, Math.PI * 1.85]} />
             <meshStandardMaterial color="#658950" side={2} />

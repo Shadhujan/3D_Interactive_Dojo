@@ -8,6 +8,20 @@ This is a substantial visual and interaction pass. Dependencies and package-lock
 
 No GitHub commits, pushes, or live deployments were made. The archive contains the updated source and a separate patch under `upgrade/`.
 
+## Landscape patch: deeper pond, blade grass, and expanded grounds
+
+`dojo-pond-grass-expanded-garden.patch` applies after `dojo-lint-ambience-night-sky.patch`. It contains only source, documentation, and test changes. Existing models and package-lock.json are unchanged.
+
+The dark streaks were caused by coplanar geometry: the old pond cylinder's top was `-0.07 + 0.2 / 2 = 0.03`, exactly the height of the opaque water circle. Both surfaces are replaced. The terrain now has an elliptical opening; the island sidewall has no top cap; the basin slopes down to -1.25; fish swim around -0.52; and the single transparent surface is at -0.14. Pebbles and lily pads provide visible depth cues. Water normals and separate ripple rings animate gently. This is stylized transparent water, without scene refraction or a reflection render pass.
+
+The walkable radius increases from 23 to 36, approximately 2.45 times the area. The ground radius, camera framing, zoom limit, fog distance, and shadow coverage expand with it. A lantern trail leads to an interactive Tea garden with benches, a table, teapot, cups, and a breathing session. Furniture collision and clear trail routes are included. Original decorative objects still do not all have physics colliders.
+
+The old octahedral grass instances are replaced by 2,400/4,600 instanced tufts in Balanced/High quality. Each tuft has five thin curved blades, totaling 48,000/92,000 grass triangles in one instanced mesh. Root-to-tip color, patchy placement, and wind add variation. Grass does not cast individual shadows, which limits cost and avoids the previous large triangular grass shadows. Reduced motion freezes grass and water animation.
+
+Validation: full ESLint with zero warnings; TypeScript and production build; 12 navigation checks; seven existing audio checks; six new geometry checks. The geometry checks raycast the pond opening and basin to confirm no ground spans the water and the bed has upward-facing triangles. They also check submerged fish clearance, distinct height layers, finite geometry, and grass ribbon dimensions. The patch is checked against the exact previous patch result. Browser rendering, shader appearance, audio, and device frame rate have not been tested here.
+
+Try the pond close up and from above; feed the koi; walk the trail into Tea garden; use Sit and breathe; toggle Night, High/Balanced quality, and reduced motion. On a phone, scroll the destination row to reach Tea garden.
+
 ## Follow-up: lint fixes, nearby ambience, and night sky
 
 `dojo-lint-ambience-night-sky.patch` applies to the last delivered ZIP that includes the bonsai. It contains code and documentation changes only. No GLB, image, audio file, dependency, or lockfile update is required.
@@ -38,7 +52,7 @@ Visual appearance, mouse capture, audio playback, touch gestures, GPU performanc
 
 Please try the following on desktop and an actual phone:
 
-1. Rotate/zoom the overview and visit all four destinations.
+1. Rotate/zoom the overview and visit all five destinations.
 2. Walk from the gate into the hall. Close/open the doors, then try passing through a wall or into the pond.
 3. Ring the bell with sound off and on. Mute again.
 4. Feed the koi and watch them gather, then return to their paths.

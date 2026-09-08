@@ -74,9 +74,9 @@ function useExperienceState() {
       return;
     }
     releasePointer();
-    if (id === 'cushion') {
+    if (id === 'cushion' || id === 'bench') {
       setMode('orbit');
-      setDestination('dojo');
+      setDestination(id === 'bench' ? 'retreat' : 'dojo');
       setViewRevision((n) => n + 1);
       setMeditating(true);
     }

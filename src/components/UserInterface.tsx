@@ -166,6 +166,7 @@ export function UserInterface() {
     ],
     pond: [{ id: 'koi', text: 'Feed the koi', Icon: Waves }],
     bamboo: [],
+    retreat: [{ id: 'bench', text: 'Sit and breathe', Icon: Leaf }],
   };
   return (
     <div className={'hud ' + (locked ? 'is-locked ' : '') + (reducedMotion ? 'reduce-motion' : '')}>
@@ -261,13 +262,7 @@ export function UserInterface() {
               >
                 <span className="view-number">0{i + 1}</span>
                 <span>
-                  {key === 'garden'
-                    ? 'Garden'
-                    : key === 'dojo'
-                      ? 'Dojo'
-                      : key === 'pond'
-                        ? 'Koi pond'
-                        : 'Bamboo'}
+                  {views[key].label}
                 </span>
                 {key === destination && <ChevronRight size={15} />}
               </button>
@@ -339,7 +334,7 @@ export function UserInterface() {
             onChange={(e) => state.setQuality(e.target.value as 'balanced' | 'high')}
           >
             <option value="balanced">Balanced — recommended</option>
-            <option value="high">High — sharper shadows</option>
+            <option value="high">High — denser grass and sharper shadows</option>
           </select>
           <label className="checkbox-setting">
             <input

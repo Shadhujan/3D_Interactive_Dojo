@@ -19,6 +19,7 @@ npm run preview
 npm run typecheck
 npm run check:navigation
 npm run check:ambience
+npm run check:landscape
 ```
 
 The production output is in `dist/`. The build now includes TypeScript checking.
@@ -28,7 +29,7 @@ The production output is in `dist/`. The build now includes TypeScript checking.
 - **Overview:** drag to rotate, scroll or pinch to zoom.
 - **Walk inside:** click the garden to capture the mouse. WASD or arrow keys move, Shift runs, Space jumps, E interacts with a nearby object. Esc releases the mouse.
 - **Touch:** choose Walk inside, drag the scene to look, and hold the on-screen arrows to move. Use the nearby interaction button.
-- **Destinations:** Garden, Dojo, Koi pond, and Bamboo reposition the camera. Reset view returns to the current destination.
+- **Destinations:** Garden, Dojo, Koi pond, Bamboo, and Tea garden reposition the camera. Reset view returns to the current destination. On small screens, scroll the destination row sideways.
 - **Objects:** slide the doors, ring the bell, feed the fish, read the scroll, inspect the swords, turn the bonsai pot, and sit on a cushion.
 - **Settings:** day/night, ambient sound, sensitivity, quality, reduced motion, and boundary display.
 
@@ -42,6 +43,12 @@ The original solid building has been replaced with separate walls, a raised porc
 
 The garden includes a torii gate, stepping stones, stone lanterns, a cherry tree with falling petals, instanced foliage and bamboo, and an elliptical koi pond with modeled fish and fading ripples. Fish gather for seven seconds when fed.
 
+The pond now sits inside a real opening in the terrain, with sloped banks, an underwater stone bed, submerged fish, and a single transparent water surface. The old base and opaque water circle occupied exactly the same height, causing the dark radial streaks. Those overlapping surfaces have been removed.
+
+The walkable radius is now 36 units (previously 23), giving about 2.45 times the walkable area. Follow the stone trail beyond the pond to the Tea garden, or use its destination button. Benches, a tea table, lanterns, and a breathing interaction make it a place to explore. More trees frame the extended grounds.
+
+Grass now uses five thin, curved blades per tuft, with varied height and color, darker roots, lighter tips, and gentle wind movement. Balanced quality draws 2,400 tufts; High draws 4,600. Grass stays off the main paths, pond, dojo, and tea garden. Reduced motion freezes the wind.
+
 Movement uses horizontal heading, consistent pointer sensitivity, wall sliding, jump gravity, and shared floor/collision data. Keyboard movement clears when focus is lost or a dialog opens. Doors cannot close on the player standing in their opening.
 
 ## Make it your own
@@ -53,6 +60,9 @@ Movement uses horizontal heading, consistent pointer sensitivity, wall sliding, 
 | Trees, gate, bell, paths and garden lanterns | `src/components/scene/Garden.tsx`                      |
 | Bamboo density and height                    | `src/components/scene/exterior/BambooGrove.tsx`        |
 | Fish, pond and ripples                       | `src/components/scene/exterior/KoiPond.tsx`            |
+| Terrain opening, basin and grass geometry   | `src/components/scene/landscapeGeometry.ts`           |
+| Grass density, variation and wind           | `src/components/scene/Grass.tsx`                       |
+| Extended trail, benches and tea table       | `src/components/scene/TeaGarden.tsx`                   |
 | Bonsai geometry, foliage, pot and stand      | `scripts/build-bonsai.mjs`                             |
 | Bonsai loading and close-up viewer          | `src/components/scene/exterior/Bonsai.tsx`             |
 | Scroll, swords, cushions and offering table  | `src/components/scene/Interior.tsx`                    |
@@ -68,7 +78,7 @@ The new scene uses code-built geometry and local procedural surface textures. No
 
 For example, change the main timber colour in `palette.wood`, change the scroll's title/body in `objectInfo.scroll`, or change the garden viewpoint in `views.garden`.
 
-If you change building or pond dimensions, update the matching collision definitions in `config.ts` and run the navigation checks.
+World size, pond depth, tea garden position, trail points, collisions, and grass exclusion areas are in `src/experience/config.ts`. If you change them, run the navigation and landscape checks. Keep the pond floor below the fish and the fish below the water. The island sidewall must remain open-ended so its cap does not fill the pond opening.
 
 ## Your bonsai asset
 

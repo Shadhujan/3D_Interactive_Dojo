@@ -14,16 +14,22 @@ export const random = (seed: number) => {
   return n - Math.floor(n);
 };
 const textureCache = new Map<string, CanvasTexture>();
-export function surfaceTexture(kind: 'wood' | 'tatami' | 'scroll'): CanvasTexture {
+export function surfaceTexture(kind: 'wood' | 'tatami' | 'scroll' | 'ground'): CanvasTexture {
   const cached = textureCache.get(kind);
   if (cached) return cached;
   const canvas = document.createElement('canvas');
   canvas.width = 256;
   canvas.height = kind === 'scroll' ? 512 : 256;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = kind === 'wood' ? '#bc946d' : kind === 'tatami' ? '#b7b181' : '#e8dbbb';
+  ctx.fillStyle = kind === 'ground' ? '#728859' : kind === 'wood' ? '#bc946d' : kind === 'tatami' ? '#b7b181' : '#e8dbbb';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (kind === 'scroll') {
+  if (kind === 'ground') {
+    for (let i = 0; i < 5000; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(36,66,29,.055)' : 'rgba(189,201,124,.07)';
+      const size = 1 + random(i + 24) * 8;
+      ctx.fillRect(random(i) * 256, random(i + 5) * 256, size, size * 0.45);
+    }
+  } else if (kind === 'scroll') {
     ctx.fillStyle = '#333a32';
     ctx.textAlign = 'center';
     ctx.font = '64px serif';
@@ -52,6 +58,7 @@ export function surfaceTexture(kind: 'wood' | 'tatami' | 'scroll'): CanvasTextur
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = texture.wrapT = RepeatWrapping;
+  if (kind === 'ground') texture.repeat.set(0.14, 0.14);
   textureCache.set(kind, texture);
   return texture;
 }

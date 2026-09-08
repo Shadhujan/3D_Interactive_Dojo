@@ -2,6 +2,7 @@ import { DojoBuilding } from './exterior/DojoBuilding';
 import { KoiPond } from './exterior/KoiPond';
 import { BambooGrove } from './exterior/BambooGrove';
 import { Bonsai } from './exterior/Bonsai';
+import { TeaGarden } from './TeaGarden';
 import { ArrivalBell, GardenTrees, GroundDetails, Petals, ToriiGate } from './Garden';
 export function Exterior() {
   return (
@@ -13,6 +14,7 @@ export function Exterior() {
       <GroundDetails />
       <ArrivalBell />
       <Bonsai />
+      <TeaGarden />
       <ToriiGate />
       <Petals />
     </group>

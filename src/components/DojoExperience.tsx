@@ -37,13 +37,12 @@ function CameraRig() {
   const eye = useMemo(() => new Vector3(), []);
   useEffect(() => {
     if (mode !== 'orbit') return;
-    eye.set(...(meditating ? ([0, 1.5, 1.5] as [number, number, number]) : views[destination].eye));
-    target.set(
-      ...(meditating ? ([0, 2, -4] as [number, number, number]) : views[destination].target)
-    );
+    const rest = meditating ? views[destination].rest : undefined;
+    eye.set(...(rest?.eye ?? views[destination].eye));
+    target.set(...(rest?.target ?? views[destination].target));
     if (gardenNight && !meditating) {
-      eye.set(25, 11, 30);
-      target.set(0, 5, 1);
+      eye.set(35, 13, 43);
+      target.set(-3, 5, 2);
     }
     if (!meditating && destination === 'garden' && size.width < size.height)
       eye.sub(target).multiplyScalar(1.35).add(target);
@@ -64,7 +63,7 @@ function CameraRig() {
       enabled={!blockedUI}
       enablePan={false}
       minDistance={2.5}
-      maxDistance={65}
+      maxDistance={100}
       minPolarAngle={0.15}
       maxPolarAngle={Math.PI / 2 - 0.035}
       enableDamping={!reducedMotion}
@@ -97,7 +96,7 @@ export function DojoExperience() {
       <SceneErrorBoundary>
         <Canvas
           shadows
-          camera={{ position: [25, 18, 30], fov: 46, near: 0.08, far: 500 }}
+          camera={{ position: views.garden.eye, fov: 46, near: 0.08, far: 500 }}
           dpr={[1, quality === 'high' ? 2 : 1.35]}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {
@@ -110,7 +109,7 @@ export function DojoExperience() {
           }
         >
           <color attach="background" args={[night ? '#192f35' : '#c6cbb3']} />
-          <fog attach="fog" args={[night ? '#192f35' : '#c6cbb3', 48, 135]} />
+          <fog attach="fog" args={[night ? '#192f35' : '#c6cbb3', 68, 160]} />
           <ContextListener onLost={setContextLost} />
           <Scene />
           <Lighting />

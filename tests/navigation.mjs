@@ -7,7 +7,7 @@ const source = await readFile(new URL('../src/experience/config.ts', import.meta
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ES2020, target: ts.ScriptTarget.ES2020 },
 });
-const { views, isBlocked, floorHeight, WORLD_RADIUS } = await import(
+const { views, isBlocked, floorHeight, WORLD_RADIUS, TRAIL, RETREAT, isGrassArea } = await import(
   'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64')
 );
 let checked = 0;
@@ -59,5 +59,26 @@ check('Entrance ramp meets the porch without an abrupt full-height step', () => 
   assert.equal(floorHeight(0, 7.5), 0);
   assert.ok(floorHeight(0, 6.7) > 0 && floorHeight(0, 6.7) < 0.52);
   assert.equal(floorHeight(0, 5.8), 0.52);
+});
+check('The complete new trail remains walkable and clear of grass', () => {
+  for (let i = 1; i < TRAIL.length; i++) {
+    const [ax, az] = TRAIL[i - 1], [bx, bz] = TRAIL[i];
+    for (let step = 0; step <= 80; step++) {
+      const t = step / 80, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
+      assert.equal(isBlocked(x, z, true), false, `trail ${x}, ${z}`);
+      assert.equal(isGrassArea(x, z), false, `grass on trail ${x}, ${z}`);
+    }
+  }
+});
+check('The extended area is accessible beyond the old boundary', () => {
+  assert.equal(isBlocked(29, 0, true), false);
+  assert.equal(isBlocked(-28, 15, true), false);
+  assert.ok(WORLD_RADIUS > 23);
+});
+check('Tea furniture has collision and its entrance stays open', () => {
+  assert.equal(isBlocked(RETREAT.x, RETREAT.z, true), true);
+  assert.equal(isBlocked(RETREAT.x, RETREAT.z + 2.8, true), true);
+  assert.equal(isBlocked(RETREAT.x - 2.8, RETREAT.z, true), true);
+  assert.equal(isBlocked(RETREAT.x + 3, RETREAT.z + 1, true), false);
 });
 console.log(checked + ' navigation checks passed.');

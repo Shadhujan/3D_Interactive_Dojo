@@ -4,7 +4,8 @@ import { Color, Group, InstancedMesh, MathUtils, Object3D } from 'three';
 import { Box, Beam, Interactive, PaperLantern } from './Primitives';
 import { palette, random } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
-import { SAKURA, type Vec3 } from '../../experience/config';
+import { RETREAT, SAKURA, WORLD_RADIUS, type Vec3 } from '../../experience/config';
+import { Grass } from './Grass';
 
 type Instance = { position: Vec3; scale: Vec3; rotation?: Vec3; color: string };
 export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boolean }) {
@@ -31,7 +32,7 @@ export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boole
     </instancedMesh>
   );
 }
-const trees = [
+const trees: { x: number; z: number; h: number; pink: boolean; outer?: boolean }[] = [
   { ...SAKURA, pink: true },
   { x: -8, z: -9, h: 6.2, pink: false },
   { x: -17, z: -4, h: 5.7, pink: false },
@@ -40,12 +41,17 @@ const trees = [
   { x: 17, z: 7, h: 5.8, pink: false },
   { x: -2, z: -17, h: 7.5, pink: false },
   { x: 15, z: -13, h: 7, pink: false },
+  ...Array.from({ length: 20 }, (_, i) => {
+    const angle = i / 20 * Math.PI * 2;
+    const radius = WORLD_RADIUS - 2.8 + random(i + 51) * 1.2;
+    return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius, h: 4.8 + random(i + 63) * 2.4, pink: i % 7 === 2, outer: true };
+  }).filter(tree => Math.hypot(tree.x - RETREAT.x, tree.z - RETREAT.z) > 6),
 ];
 export function GardenTrees() {
   const crowns = useMemo<Instance[]>(
     () =>
       trees.flatMap((tree, t) =>
-        Array.from({ length: 14 }, (_, i) => {
+        Array.from({ length: tree.outer ? 9 : 14 }, (_, i) => {
           const a = random(i + t * 22) * Math.PI * 2,
             r = random(i + 120 + t * 21) * 2.1;
           return {
@@ -68,7 +74,7 @@ export function GardenTrees() {
       {trees.map((tree, i) => (
         <group key={i} position={[tree.x, 0, tree.z]}>
           <Beam from={[0, 0, 0]} to={[0.25, tree.h, 0.2]} radius={0.36} color="#514638" />
-          {[0, 1, 2, 3].map((j) => (
+          {(tree.outer ? [0, 2] : [0, 1, 2, 3]).map((j) => (
             <Beam
               key={j}
               from={[0.1, tree.h * 0.48, 0]}
@@ -225,26 +231,9 @@ export function ToriiGate() {
   );
 }
 export function GroundDetails() {
-  const grass = useMemo<Instance[]>(
-    () =>
-      Array.from({ length: 650 }, (_, i): Instance | null => {
-        const a = random(i) * Math.PI * 2,
-          r = 9 + random(i + 800) * 13;
-        const x = Math.cos(a) * r,
-          z = Math.sin(a) * r;
-        if ((Math.abs(x) < 3 && z > 6) || Math.hypot((x + 11) / 1.28, z - 3) < 4) return null;
-        return {
-          position: [x, 0.19, z] as Vec3,
-          scale: [0.12 + random(i + 12) * 0.25, 0.22 + random(i + 4) * 0.3, 0.12] as Vec3,
-          rotation: [0, a, 0.15] as Vec3,
-          color: ['#6c8054', '#82925e', '#4e6849'][i % 3],
-        };
-      }).filter((p): p is Instance => p !== null),
-    []
-  );
   return (
     <group>
-      <Foliage data={grass} leaf />
+      <Grass />
       {Array.from({ length: 13 }, (_, i) => (
         <mesh
           key={i}

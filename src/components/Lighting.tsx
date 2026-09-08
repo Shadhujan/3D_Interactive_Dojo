@@ -1,4 +1,5 @@
 import { useExperience } from '../experience/useExperience';
+import { WORLD_RADIUS } from '../experience/config';
 export function Lighting() {
   const { night, quality } = useExperience();
   return (
@@ -6,17 +7,17 @@ export function Lighting() {
       <hemisphereLight args={[night ? '#8aaab5' : '#dae4d8', '#4a4831', night ? 0.85 : 1.8]} />
       <directionalLight
         key={quality}
-        position={night ? [-18, 22, -20] : [-15, 22, 12]}
+        position={night ? [-45, 55, -50] : [-37.5, 55, 30]}
         color={night ? '#a7c1ee' : '#ffe0ab'}
         intensity={night ? 0.8 : 3.2}
         castShadow
         shadow-mapSize-width={quality === 'high' ? 2048 : 1024}
         shadow-mapSize-height={quality === 'high' ? 2048 : 1024}
-        shadow-camera-left={-28}
-        shadow-camera-right={28}
-        shadow-camera-top={28}
-        shadow-camera-bottom={-28}
-        shadow-camera-far={90}
+        shadow-camera-left={-WORLD_RADIUS - 4}
+        shadow-camera-right={WORLD_RADIUS + 4}
+        shadow-camera-top={WORLD_RADIUS + 4}
+        shadow-camera-bottom={-WORLD_RADIUS - 4}
+        shadow-camera-far={170}
         shadow-normalBias={0.045}
         shadow-bias={-0.00015}
       />
