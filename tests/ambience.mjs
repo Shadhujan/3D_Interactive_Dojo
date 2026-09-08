@@ -13,7 +13,7 @@ async function moduleUrl(path, dependencies = {}) {
   return 'data:text/javascript;base64,' + Buffer.from(outputText).toString('base64');
 }
 const configUrl = await moduleUrl('../src/experience/config.ts');
-const { POND, SAKURA } = await import(configUrl);
+const { POND, SAKURA, RETREAT, STREAM, streamZ } = await import(configUrl);
 const audio = await import(await moduleUrl('../src/experience/audio.ts', { './config': configUrl }));
 
 let checked = 0;
@@ -23,9 +23,9 @@ async function check(name, run) {
   checked++;
 }
 await check('Each location has its own sound; distant parts of the garden are quiet', () => {
-  assert.deepEqual(audio.ambientLevelsAt(SAKURA.x, SAKURA.z), { wind: 1, water: 0 });
-  assert.deepEqual(audio.ambientLevelsAt(POND.x, POND.z), { wind: 0, water: 1 });
-  assert.deepEqual(audio.ambientLevelsAt(0, -20), { wind: 0, water: 0 });
+  assert.deepEqual(audio.ambientLevelsAt(SAKURA.x, SAKURA.z), { wind: 1, water: 0, flute: 0 });
+  assert.deepEqual(audio.ambientLevelsAt(POND.x, POND.z), { wind: 0, water: 1, flute: 0 });
+  assert.deepEqual(audio.ambientLevelsAt(0, -20), { wind: 0, water: 0, flute: 0 });
 });
 await check('Sounds fade continuously as the visitor moves away', () => {
   for (const [name, origin] of [['wind', SAKURA], ['water', POND]]) {
@@ -54,6 +54,7 @@ class Param {
 class Node {
   gain = new Param();
   frequency = new Param();
+  playbackRate = new Param();
   connected = [];
   starts = 0;
   stops = 0;
@@ -87,7 +88,7 @@ class TestAudioContext {
 }
 globalThis.AudioContext = TestAudioContext;
 
-await check('Audio is created only when enabled, with two reusable loops', async () => {
+await check('Audio is created only when enabled, with four reusable loops', async () => {
   audio.updateAmbience(10, 7);
   audio.ringBell();
   await audio.enableSound(false);
@@ -95,7 +96,7 @@ await check('Audio is created only when enabled, with two reusable loops', async
   await audio.enableSound(true);
   await audio.enableSound(true);
   assert.equal(contexts.length, 1);
-  assert.equal(contexts[0].sources.length, 2);
+  assert.equal(contexts[0].sources.length, 4);
   for (const source of contexts[0].sources) {
     assert.equal(source.loop, true);
     assert.equal(source.starts, 1);
@@ -131,7 +132,43 @@ await check('Mute stops playback and bell creation; unmute reuses the same conte
   audio.ringBell();
   assert.equal(ctx.oscillators.length, 4);
 });
-await check('Unmount releases both loops and allows a fresh mount', async () => {
+
+await check('Theme volume is global and flute fades toward the tea garden', () => {
+  const [, , , theme, flute] = contexts[0].gains;
+  audio.updateAmbience(RETREAT.x, RETREAT.z, 0.2, 0.7);
+  assert.equal(theme.gain.targets.at(-1).value, 0.2);
+  assert.equal(flute.gain.targets.at(-1).value, 0.7);
+  audio.updateAmbience(0, -20, 0.2, 0.7);
+  assert.equal(theme.gain.targets.at(-1).value, 0.2);
+  assert.equal(flute.gain.targets.at(-1).value, 0);
+  audio.updateAmbience(RETREAT.x, RETREAT.z, 0, 0);
+  assert.equal(theme.gain.targets.at(-1).value, 0);
+  assert.equal(flute.gain.targets.at(-1).value, 0);
+});
+await check('The new stream has audible water on both banks', () => {
+  for (const x of [STREAM.startX + 1, STREAM.endX - 1])
+    for (const side of [-1, 1]) assert.ok(audio.ambientLevelsAt(x, streamZ(x) + side * 1.4).water > 0.95);
+});
+await check('Door reversal replaces its sound and muting cancels pending effects', async () => {
+  const ctx = contexts[0];
+  audio.slideDoors(true);
+  const opening = ctx.sources.at(-1);
+  audio.slideDoors(false);
+  const closing = ctx.sources.at(-1);
+  assert.equal(opening.stops, 1);
+  assert.equal(opening.buffer, closing.buffer);
+  assert.notEqual(opening.playbackRate.value, closing.playbackRate.value);
+  audio.pourTeaSound();
+  const pour = ctx.sources.at(-1);
+  await audio.enableSound(false);
+  assert.equal(closing.stops, 1);
+  assert.equal(pour.stops, 1);
+  const count = ctx.sources.length;
+  audio.slideDoors(true); audio.pourTeaSound();
+  assert.equal(ctx.sources.length, count);
+  await audio.enableSound(true);
+});
+await check('Unmount releases all loops and allows a fresh mount', async () => {
   const ctx = contexts[0];
   audio.disposeAudio();
   audio.disposeAudio();
@@ -142,7 +179,7 @@ await check('Unmount releases both loops and allows a fresh mount', async () => 
   }
   await audio.enableSound(true);
   assert.equal(contexts.length, 2);
-  assert.equal(contexts[1].sources.length, 2);
+  assert.equal(contexts[1].sources.length, 4);
   audio.disposeAudio();
 });
 console.log(checked + ' ambience checks passed.');

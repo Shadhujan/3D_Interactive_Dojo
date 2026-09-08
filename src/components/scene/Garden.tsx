@@ -27,8 +27,8 @@ export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boole
   }, [data]);
   return (
     <instancedMesh ref={mesh} args={[undefined, undefined, data.length]} castShadow receiveShadow>
-      {leaf ? <octahedronGeometry args={[1, 0]} /> : <icosahedronGeometry args={[1, 1]} />}
-      <meshStandardMaterial roughness={1} flatShading />
+      {leaf ? <octahedronGeometry args={[1, 0]} /> : <icosahedronGeometry args={[1, 2]} />}
+      <meshStandardMaterial roughness={1} flatShading={leaf} />
     </instancedMesh>
   );
 }
@@ -36,7 +36,7 @@ const trees: { x: number; z: number; h: number; pink: boolean; outer?: boolean }
   { ...SAKURA, pink: true },
   { x: -8, z: -9, h: 6.2, pink: false },
   { x: -17, z: -4, h: 5.7, pink: false },
-  { x: -16, z: 12, h: 4.5, pink: false },
+  { x: -18, z: 13.5, h: 4.5, pink: false },
   { x: 7, z: -13, h: 6.8, pink: false },
   { x: 17, z: 7, h: 5.8, pink: false },
   { x: -2, z: -17, h: 7.5, pink: false },
@@ -51,18 +51,19 @@ export function GardenTrees() {
   const crowns = useMemo<Instance[]>(
     () =>
       trees.flatMap((tree, t) =>
-        Array.from({ length: tree.outer ? 9 : 14 }, (_, i) => {
+        Array.from({ length: tree.outer ? 18 : 30 }, (_, i) => {
           const a = random(i + t * 22) * Math.PI * 2,
-            r = random(i + 120 + t * 21) * 2.1;
+            r = Math.sqrt(random(i + 120 + t * 21)) * 2.8;
           return {
             position: [
               tree.x + Math.cos(a) * r,
-              tree.h + random(i + 60) * 1.4 - r * 0.3,
+              tree.h + random(i + 60) * 0.9 - r * 0.26,
               tree.z + Math.sin(a) * r,
             ],
-            scale: [1 + random(i) * 0.8, 0.65 + random(i + 30) * 0.7, 1 + random(i + 5) * 0.7],
+            rotation: [random(i) * 0.4, i * 2.4, random(i + 5) * 0.3],
+            scale: [0.6 + random(i) * 0.65, 0.35 + random(i + 30) * 0.5, 0.65 + random(i + 5) * 0.55],
             color: tree.pink
-              ? ['#e9aeb6', '#d28e9f', '#f2c1c0'][i % 3]
+              ? ['#edb9bf', '#d69aa9', '#f5cdd0'][i % 3]
               : ['#3e6046', '#4f7450', '#67845b'][i % 3],
           };
         })
@@ -73,12 +74,13 @@ export function GardenTrees() {
     <group>
       {trees.map((tree, i) => (
         <group key={i} position={[tree.x, 0, tree.z]}>
-          <Beam from={[0, 0, 0]} to={[0.25, tree.h, 0.2]} radius={0.36} color="#514638" />
+          <Beam from={[0, 0, 0]} to={[0.23, tree.h * 0.52, -0.18]} radius={0.29} color="#514638" />
+          <Beam from={[0.23, tree.h * 0.52, -0.18]} to={[0.52, tree.h, 0.26]} radius={0.19} color="#655440" />
           {(tree.outer ? [0, 2] : [0, 1, 2, 3]).map((j) => (
             <Beam
               key={j}
-              from={[0.1, tree.h * 0.48, 0]}
-              to={[Math.sin(j * 1.57) * 1.8, tree.h + 0.1, Math.cos(j * 1.57) * 1.8]}
+              from={[0.1, tree.h * 0.62, 0]}
+              to={[Math.sin(j * 1.57) * 1.8, tree.h - 0.2, Math.cos(j * 1.57) * 1.8]}
               radius={0.14}
               color="#514638"
             />

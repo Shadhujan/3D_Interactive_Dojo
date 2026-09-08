@@ -63,7 +63,7 @@ export function Interactive({
       }}
       onClick={(e) => {
         e.stopPropagation();
-        if (mode === 'orbit' && e.delta < 5) interact(id);
+        if (mode === 'orbit' && e.delta < 5) interact(id, e.point);
       }}
     >
       {children}

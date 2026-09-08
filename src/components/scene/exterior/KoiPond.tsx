@@ -4,31 +4,28 @@ import { Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 
 import { useExperience } from '../../../experience/useExperience';
 import { Interactive } from '../Primitives';
 import { random } from '../surfaces';
+import { koiTarget } from '../../../experience/rituals';
 import { POND } from '../../../experience/config';
 import { createPondBasinGeometry } from '../landscapeGeometry';
 
 function Fish({ index }: { index: number }) {
   const ref = useRef<Group>(null),
     tail = useRef<Group>(null);
-  const { feedCount, reducedMotion } = useExperience();
-  const feedingUntil = useRef(0),
-    lastFeed = useRef(0),
-    phase = useRef(index * 1.23);
+  const { feed, reducedMotion } = useExperience();
+  const phase = useRef(index * 1.23);
   useFrame(({ clock }, delta) => {
     if (!ref.current) return;
     const time = clock.elapsedTime;
-    if (lastFeed.current !== feedCount) {
-      lastFeed.current = feedCount;
-      feedingUntil.current = time + 7;
-    }
-    if (!reducedMotion) phase.current += delta * (0.35 + index * 0.025);
-    const feeding = time < feedingUntil.current;
-    const radius = feeding ? 0.4 + index * 0.13 : 1.6 + index * 0.21;
-    const x = Math.sin(phase.current) * radius + (feeding ? 1.5 : 0);
-    const z = Math.cos(phase.current) * radius * 0.68;
+    if (!reducedMotion) phase.current += Math.min(delta, 0.05);
+    const now = performance.now() / 1000;
+    const activeFeed = feed && now - feed.at < 5.5 ? feed : null;
+    const { x, z } = koiTarget(index, activeFeed ? (reducedMotion ? activeFeed.at : now) : phase.current, activeFeed);
     const dx = x - ref.current.position.x,
       dz = z - ref.current.position.z;
-    if (dx * dx + dz * dz > 0.00001) ref.current.rotation.y = Math.atan2(dx, dz);
+    if (dx * dx + dz * dz > 0.00001) {
+      const yaw = Math.atan2(dx, dz);
+      ref.current.rotation.y += Math.atan2(Math.sin(yaw - ref.current.rotation.y), Math.cos(yaw - ref.current.rotation.y)) * (reducedMotion ? 1 : 1 - Math.exp(-delta * 5));
+    }
     ref.current.position.x = MathUtils.damp(ref.current.position.x, x, 2, delta);
     ref.current.position.z = MathUtils.damp(ref.current.position.z, z, 2, delta);
     ref.current.position.y = POND.fishY + (reducedMotion ? 0 : Math.sin(time * 0.6 + index) * 0.035);
@@ -143,6 +140,7 @@ export function KoiPond() {
         <Fish key={i} index={i} />
       ))}
       <WaterSurface />
+      <FishFood />
       {Array.from({ length: 5 }, (_, i) => (
         <Ripple key={i} index={i} />
       ))}
@@ -179,4 +177,27 @@ export function KoiPond() {
       ))}
     </Interactive>
   );
+}
+
+function FishFood() {
+  const { feed, reducedMotion } = useExperience();
+  const root = useRef<Group>(null);
+  useFrame(() => {
+    if (!root.current) return;
+    const age = feed ? performance.now() / 1000 - feed.at : Infinity;
+    root.current.visible = age < 5.5;
+    if (!feed || age >= 5.5) return;
+    root.current.position.set(feed.x, POND.waterY + 0.04, feed.z);
+    root.current.children.forEach((child, i) => {
+      const spread = reducedMotion ? 1 : Math.min(1, age * 2.2);
+      child.position.set(Math.sin(i * 2.4) * (0.2 + i * 0.025) * spread, reducedMotion ? 0 : Math.max(0, 1 - age * 3) * (0.5 + i * 0.01), Math.cos(i * 2.4) * (0.2 + i * 0.025) * spread);
+      child.scale.setScalar(Math.max(0.001, Math.min(1, (5.5 - age) * 0.8)));
+    });
+  });
+  return <group ref={root} visible={false}>
+    {Array.from({ length: 18 }, (_, i) => <mesh key={i} renderOrder={3}>
+      <sphereGeometry args={[0.035, 6, 4]} />
+      <meshBasicMaterial color="#ecc482" />
+    </mesh>)}
+  </group>;
 }

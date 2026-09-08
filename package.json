@@ -12,7 +12,8 @@
     "check:navigation": "node tests/navigation.mjs",
     "check:ambience": "node tests/ambience.mjs",
     "check:landscape": "node tests/landscape.mjs",
-    "asset:bonsai": "node scripts/build-bonsai.mjs"
+    "asset:bonsai": "node scripts/build-bonsai.mjs",
+    "check:living-garden": "node tests/living-garden.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

@@ -1,5 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, Path, Shape, ShapeGeometry } from 'three';
-import { GROUND_RADIUS, GROUND_Y, POND } from '../../experience/config';
+import { GROUND_RADIUS, GROUND_Y, POND, STREAM, streamZ } from '../../experience/config';
 
 export function createGroundGeometry() {
   const outline = new Shape();
@@ -8,6 +8,15 @@ export function createGroundGeometry() {
   // The ground's local Y becomes negative world Z after its -90 degree rotation.
   opening.absellipse(POND.x, -POND.z, POND.rx, POND.rz, 0, Math.PI * 2, true, 0);
   outline.holes.push(opening);
+  const channel = new Path();
+  for (let side = 0; side < 2; side++) for (let i = 0; i <= 64; i++) {
+    const t = side === 0 ? i / 64 : 1 - i / 64;
+    const x = STREAM.startX + (STREAM.endX - STREAM.startX) * t;
+    const z = streamZ(x) + (side === 0 ? -1 : 1) * STREAM.halfWidth;
+    if (side === 0 && i === 0) channel.moveTo(x, -z); else channel.lineTo(x, -z);
+  }
+  channel.closePath();
+  outline.holes.push(channel);
   return new ShapeGeometry(outline, 96);
 }
 
@@ -70,5 +79,28 @@ export function createGrassTuftGeometry() {
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
+  return geometry;
+}
+
+export function createStreamGeometry(water = false) {
+  const positions: number[] = [], indices: number[] = [];
+  const rows = water ? [[-0.7, STREAM.waterY], [0.7, STREAM.waterY]] : [[-STREAM.halfWidth, GROUND_Y], [-0.5, STREAM.bedY], [0.5, STREAM.bedY], [STREAM.halfWidth, GROUND_Y]];
+  for (let i = 0; i <= 64; i++) {
+    const x = STREAM.startX + (STREAM.endX - STREAM.startX) * i / 64;
+    for (const [offset, y] of rows) positions.push(x, y, streamZ(x) + offset);
+  }
+  for (let i = 0; i < 64; i++) for (let row = 0; row < rows.length - 1; row++) {
+    const a = i * rows.length + row, b = a + rows.length;
+    indices.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  if (!water) for (const i of [0, 64]) {
+    const x = i === 0 ? STREAM.startX : STREAM.endX, z = streamZ(x), a = positions.length / 3;
+    positions.push(x, GROUND_Y, z - STREAM.halfWidth, x, GROUND_Y, z + STREAM.halfWidth, x, STREAM.bedY, z - 0.5, x, STREAM.bedY, z + 0.5);
+    if (i === 0) indices.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    else indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices); geometry.computeVertexNormals();
   return geometry;
 }

@@ -51,7 +51,7 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
     right.current.position.x = -left.current.position.x;
   });
   return (
-    <group position={position}>
+    <group position={position} userData={{ cameraObstacle: true }}>
       <Box position={[0, 0.12, 0]} size={[13.4, 0.24, 11.3]} color="#6b7168" />
       <Box position={[0, 0.36, 0]} size={[13.1, 0.27, 11.1]} color={palette.trim} />
       {Array.from({ length: 32 }, (_, i) => (

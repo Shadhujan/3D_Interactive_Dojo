@@ -28,7 +28,7 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 function CameraRig() {
-  const { mode, destination, viewRevision, blockedUI, reducedMotion, meditating, night } = useExperience();
+  const { mode, destination, viewRevision, blockedUI, reducedMotion, meditating, night, seat } = useExperience();
   const gardenNight = night && destination === 'garden';
   const { camera, size } = useThree();
   const controls = useRef<OrbitControlsImpl>(null),
@@ -36,10 +36,15 @@ function CameraRig() {
   const target = useMemo(() => new Vector3(), []);
   const eye = useMemo(() => new Vector3(), []);
   useEffect(() => {
-    if (mode !== 'orbit') return;
+    if (mode !== 'orbit' && !meditating) return;
     const rest = meditating ? views[destination].rest : undefined;
     eye.set(...(rest?.eye ?? views[destination].eye));
     target.set(...(rest?.target ?? views[destination].target));
+    if (meditating && seat) {
+      const y = seat.kind === 'cushion' ? 0.52 : 0;
+      target.set(seat.x, y + 1.05, seat.z);
+      eye.set(seat.x + Math.sin(seat.yaw + 0.65) * 3.3, y + 2, seat.z + Math.cos(seat.yaw + 0.65) * 3.3);
+    }
     if (gardenNight && !meditating) {
       eye.set(35, 13, 43);
       target.set(-3, 5, 2);
@@ -47,16 +52,16 @@ function CameraRig() {
     if (!meditating && destination === 'garden' && size.width < size.height)
       eye.sub(target).multiplyScalar(1.35).add(target);
     transitioning.current = true;
-  }, [destination, viewRevision, mode, eye, target, meditating, gardenNight, size.width, size.height]);
+  }, [destination, viewRevision, mode, eye, target, meditating, gardenNight, size.width, size.height, seat]);
   useFrame((_, delta) => {
-    if (mode !== 'orbit' || !controls.current || !transitioning.current) return;
+    if ((mode !== 'orbit' && !meditating) || !controls.current || !transitioning.current) return;
     const amount = reducedMotion ? 1 : 1 - Math.exp(-delta * 3.4);
     camera.position.lerp(eye, amount);
     controls.current.target.lerp(target, amount);
     controls.current.update();
     if (camera.position.distanceToSquared(eye) < 0.0005) transitioning.current = false;
   });
-  return mode === 'orbit' ? (
+  return mode === 'orbit' || meditating ? (
     <OrbitControls
       ref={controls}
       makeDefault

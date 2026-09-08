@@ -1,5 +1,5 @@
 export type Destination = 'garden' | 'dojo' | 'pond' | 'bamboo' | 'retreat';
-export type ObjectId = 'doors' | 'bell' | 'scroll' | 'cushion' | 'koi' | 'swords' | 'bonsai' | 'bench';
+export type ObjectId = 'doors' | 'bell' | 'scroll' | 'cushion' | 'koi' | 'swords' | 'bonsai' | 'bench' | 'tea';
 export type Vec3 = [number, number, number];
 
 export const WORLD_RADIUS = 36;
@@ -10,7 +10,17 @@ export const POND = { x: -11, z: 3, rx: 4.1, rz: 3.2, waterY: -0.14, bedY: -1.25
 export const SAKURA = { x: 10, z: 7, h: 5.2 };
 export const BONSAI = { x: -3.6, z: 7.35, radius: 0.67 };
 export const RETREAT = { x: -22, z: 16, radius: 4.3 };
-export const TRAIL: [number, number][] = [[-8.8, 7.5], [-13, 9], [-16, 12.5], [-18, 16], [-21, 17]];
+export const STREAM = { startX: -22, endX: -8.5, halfWidth: 0.85, waterY: -0.16, bedY: -0.65 };
+export const BRIDGE = { x: -14.5, z: 10.75, halfLength: 2.3, halfWidth: 1.3 };
+export function streamZ(x: number) { return BRIDGE.z + Math.sin((x - BRIDGE.x) * 0.3) * 0.7; }
+export function bridgeHeight(z: number) {
+  const t = Math.min(1, Math.abs(z - BRIDGE.z) / BRIDGE.halfLength);
+  return 0.06 + 0.5 * Math.cos(t * Math.PI / 2);
+}
+export function onBridge(x: number, z: number) {
+  return Math.abs(x - BRIDGE.x) < BRIDGE.halfWidth - 0.28 && Math.abs(z - BRIDGE.z) <= BRIDGE.halfLength + 1e-8;
+}
+export const TRAIL: [number, number][] = [[-8.8, 7.5], [-13, 8.2], [-14.5, 8.3], [-14.5, 13.2], [-18, 16], [-21, 17]];
 
 // Camera views and visitor-facing content, separate from the 3D models.
 export const views: Record<
@@ -97,6 +107,11 @@ export const objectInfo: Record<ObjectId, { title: string; label: string; body: 
     label: 'Inspect the bonsai',
     body: 'A twisting trunk, exposed roots, and layers of green above a moss-covered pot. Turn the pot to discover its shape from another angle.',
   },
+  tea: {
+    title: 'Tea, slowly.',
+    label: 'Pour some tea',
+    body: 'Lift the pot and pour a warm cup. The benches are a separate place to sit and breathe.',
+  },
   bench: {
     title: 'Stay a little longer.',
     label: 'Sit in the tea garden',
@@ -121,6 +136,7 @@ export function isGrassArea(x: number, z: number): boolean {
   if (Math.abs(x) < 2.15 && z > 6 && z < 23) return false;
   if (((x - POND.x) / (POND.rx + 0.7)) ** 2 + ((z - POND.z) / (POND.rz + 0.7)) ** 2 < 1) return false;
   if (Math.hypot(x - RETREAT.x, z - RETREAT.z) < RETREAT.radius + 0.6) return false;
+  if (x > STREAM.startX - 0.7 && x < STREAM.endX + 0.7 && Math.abs(z - streamZ(x)) < STREAM.halfWidth + 0.8) return false;
   if (distanceToTrail(x, z) < 1.1) return false;
   if (x > -10 && x < -1.8 && z > 7 && z < 9.7) return false;
   if (Math.hypot(x - BONSAI.x, z - BONSAI.z) < 1.1 || Math.hypot(x - 3.5, z - 7.65) < 1.2) return false;
@@ -130,6 +146,8 @@ export function isGrassArea(x: number, z: number): boolean {
 export function isBlocked(x: number, z: number, doorsOpen: boolean): boolean {
   const r = 0.28;
   if (Math.hypot(x, z) > WORLD_RADIUS - r) return true;
+  if (x > STREAM.startX - r && x < STREAM.endX + r && Math.abs(z - streamZ(x)) < STREAM.halfWidth + r && !onBridge(x, z)) return true;
+  if (Math.abs(z - BRIDGE.z) < BRIDGE.halfLength && Math.abs(x - BRIDGE.x) > BRIDGE.halfWidth - r && Math.abs(x - BRIDGE.x) < BRIDGE.halfWidth + r) return true;
   if (Math.hypot(x - BONSAI.x, z - BONSAI.z) < BONSAI.radius + r) return true;
   if (Math.hypot(x - RETREAT.x, z - RETREAT.z) < 0.65 + r) return true;
   if (((x - POND.x) / (POND.rx + r)) ** 2 + ((z - POND.z) / (POND.rz + r)) ** 2 < 1) return true;
@@ -148,6 +166,7 @@ export function isBlocked(x: number, z: number, doorsOpen: boolean): boolean {
   );
 }
 export function floorHeight(x: number, z: number): number {
+  if (onBridge(x, z)) return bridgeHeight(z);
   if (Math.abs(x) < 6.7 && z > -5.6 && z < 5.9) return 0.52;
   if (Math.abs(x) < 2.3 && z >= 5.9 && z < 7.5) return Math.max(0, ((7.5 - z) / 1.6) * 0.52);
   return 0;

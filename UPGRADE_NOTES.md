@@ -1,5 +1,25 @@
 # Upgrade notes
 
+## Follow-up: living garden and interactions
+
+`dojo-living-garden-interactions.patch` applies **after** `dojo-pond-grass-expanded-garden.patch`. It contains code and documentation only, with no new packages, lockfile changes, GLBs, images, or audio downloads.
+
+- Koi feeding uses a new event and visible food for every drop. Clicked positions are clamped to the deep region. Each fish has a separate target; another feed is accepted immediately. Status messages now expire, removing the stale bell/feeding text.
+- Teapot/table and bench interactions are separate. Pouring animates the pot, a liquid stream, cup fill, and steam. A 4.8-second busy state explains an unfinished pour. Benches/cushions show a seated visitor with a side panel instead of obscuring the garden with the old modal.
+- Opening/closing doors plays a short synthesized scrape and wooden stop. Reversing the door replaces its previous scrape. Muting cancels pending effects, including delayed pouring sounds.
+- A 48-second quiet theme and sparse breathy flute phrases use local Web Audio buffers. The theme is global; flute uses tea-garden proximity. Each has a volume slider. All sound remains opt-in. These are synthesized approximations, not sampled Japanese instruments or a licensed music track.
+- Tree crowns use smaller irregular clusters with smooth normals and bent trunks. A stream cutout has separate bed/bank/water heights. The arched bridge shares its height profile with walking collision; the trail and grass masks are updated together.
+- An optional guided walk visits five stops and waits for Continue at each. Pause/Resume and Leave guide are available; manual movement cancels guidance. Arrival releases the pointer so the controls are visible.
+- First/third person share one visitor position, so V changes the camera without teleporting. The lightweight code-built character has articulated walking/sitting poses. The follow camera checks dojo/bridge geometry; decorations still do not all have camera or player collision. A future rigged GLB can replace `VisitorAvatar.tsx`.
+
+Validation: TypeScript and Vite production build; full ESLint with zero warnings; 12 navigation, 6 landscape, 10 ambience, and 7 living-garden checks (35 total). New checks cover consecutive feeding, fish spacing and pond bounds, the tea timeline, every guided route segment, bridge floor/rail behavior, real stream terrain clearance, musical volume/proximity, door reversal, mute, and audio cleanup. Patch application is checked against the exact previous delivery.
+
+Browser visuals, camera feel, perceived audio quality, touch behavior, and device frame rate have not been exercised here. The build retains Vite's existing large-chunk warning. Try V while standing and moving, repeated feed clicks, teapot versus bench clicks, both doors with sound enabled, and the guided route. The music and character can be refined after seeing/hearing them on your device.
+
+Commands: `npm run lint`, `npm run build`, `npm run check:navigation`, `npm run check:landscape`, `npm run check:ambience`, `npm run check:living-garden`.
+
+Suggested commit: `feat: add garden rituals, guided walk, and third-person visitor`
+
 Based on the supplied ZIP and GitHub main commit `0e0b4333ac53891280639b347afd49d646a6ffd9`. The repository main commit matched the uploaded archive at inspection time.
 
 ## Scope

@@ -27,13 +27,13 @@ The production output is in `dist/`. The build now includes TypeScript checking.
 ## Explore
 
 - **Overview:** drag to rotate, scroll or pinch to zoom.
-- **Walk inside:** click the garden to capture the mouse. WASD or arrow keys move, Shift runs, Space jumps, E interacts with a nearby object. Esc releases the mouse.
+- **Walk inside:** click the garden to capture the mouse. WASD or arrow keys move, Shift runs, Space jumps, E interacts with a nearby object. V switches first/third person without moving your position. Esc releases the mouse.
 - **Touch:** choose Walk inside, drag the scene to look, and hold the on-screen arrows to move. Use the nearby interaction button.
 - **Destinations:** Garden, Dojo, Koi pond, Bamboo, and Tea garden reposition the camera. Reset view returns to the current destination. On small screens, scroll the destination row sideways.
-- **Objects:** slide the doors, ring the bell, feed the fish, read the scroll, inspect the swords, turn the bonsai pot, and sit on a cushion.
+- **Objects:** slide the doors, ring the bell, feed the fish, read the scroll, inspect the swords, turn the bonsai pot, pour tea, and sit on a cushion or bench.
 - **Settings:** day/night, ambient sound, sensitivity, quality, reduced motion, and boundary display.
 
-Sound begins only after you enable it. Wind and rustling leaves grow louder near the pink sakura tree; flowing water and droplets grow louder near the pond. Both fade as you move away. Walking mode uses your position; overview mode uses the point the camera is looking at, so zooming out does not silence the place you are exploring. Wind, water, and the bell are synthesized with Web Audio; no audio files or service accounts are required.
+Sound begins only after you enable it. Wind and rustling leaves grow louder near the pink sakura tree; flowing water and droplets grow louder near the pond. Both fade as you move away. Walking mode uses your position; overview mode uses the point the camera is looking at, so zooming out does not silence the place you are exploring. Wind, water, the bell, door slides, tea pouring, a quiet musical theme, and nearby flute phrases are synthesized with Web Audio; no audio files or service accounts are required.
 
 Switch to **Night** using the sun/moon button for a dark blue sky, gently twinkling stars, and a moon with a soft halo and crater detail. The Garden view lowers to include the sky. High quality adds more stars; reduced motion stops twinkling. The sky and moon are generated in code, with no image download.
 
@@ -41,7 +41,7 @@ Switch to **Night** using the sun/moon button for a dark blue sky, gently twinkl
 
 The original solid building has been replaced with separate walls, a raised porch, timber framing, shoji panels, animated sliding doors, gabled roof sections, eaves, and ridge details. The room now has a correctly spaced tatami floor, a scroll, an offering table, wooden practice swords, lanterns, and cushions.
 
-The garden includes a torii gate, stepping stones, stone lanterns, a cherry tree with falling petals, instanced foliage and bamboo, and an elliptical koi pond with modeled fish and fading ripples. Fish gather for seven seconds when fed.
+The garden includes a torii gate, stepping stones, stone lanterns, a cherry tree with falling petals, instanced foliage and bamboo, and an elliptical koi pond with modeled fish and fading ripples. Every feed shows fresh golden food flecks. Click a location in the pond to choose the feeding spot, or use Feed the koi to scatter food at a new spot. Six fish gather around separate targets for 5.5 seconds; feeding again responds immediately.
 
 The pond now sits inside a real opening in the terrain, with sloped banks, an underwater stone bed, submerged fish, and a single transparent water surface. The old base and opaque water circle occupied exactly the same height, causing the dark radial streaks. Those overlapping surfaces have been removed.
 
@@ -50,6 +50,16 @@ The walkable radius is now 36 units (previously 23), giving about 2.45 times the
 Grass now uses five thin, curved blades per tuft, with varied height and color, darker roots, lighter tips, and gentle wind movement. Balanced quality draws 2,400 tufts; High draws 4,600. Grass stays off the main paths, pond, dojo, and tea garden. Reduced motion freezes the wind.
 
 Movement uses horizontal heading, consistent pointer sensitivity, wall sliding, jump gravity, and shared floor/collision data. Keyboard movement clears when focus is lost or a dialog opens. Doors cannot close on the player standing in their opening.
+
+## A walk, a cup of tea, a place to sit
+
+- **Garden → Guided walk** starts a slow five-stop route through the gate, dojo, koi pond, bridge, and tea garden. It pauses at each stop. Choose Continue, Pause/Resume, or Leave guide. P pauses while the mouse is captured; moving manually leaves the guide.
+- **Walk inside → Third person**, or **V**, shows a simple stylized visitor built from editable geometry. Walking, turning, jumping, and sitting are driven by the existing movement state. The follow camera pulls in before the dojo or bridge blocks it.
+- **Tea garden → Pour tea**, or click the teapot/table, lifts the pot and fills a cup. A short message explains when a pour is already underway. Benches have their own interaction; they no longer share the teapot handler.
+- **Sit and breathe** shows the character settling onto a bench or cushion. The breathing panel stays to the side so you can see the garden. Stand up or Escape leaves the seat.
+- Enable sound with the speaker. The background theme is quiet throughout the garden; flute phrases fade in near the tea garden. **Settings → Garden theme / Tea garden flute** controls each volume, including zero. These are original synthesized sounds inspired by the intended atmosphere, not recordings of traditional instruments.
+
+Trees have smaller, irregular, smoothly shaded clusters and branching trunks. The lantern trail crosses an arched timber bridge over a shallow stream with an actual terrain opening, flowing-water sound, and animated surface streaks.
 
 ## Make it your own
 
@@ -62,13 +72,17 @@ Movement uses horizontal heading, consistent pointer sensitivity, wall sliding, 
 | Fish, pond and ripples                       | `src/components/scene/exterior/KoiPond.tsx`            |
 | Terrain opening, basin and grass geometry   | `src/components/scene/landscapeGeometry.ts`           |
 | Grass density, variation and wind           | `src/components/scene/Grass.tsx`                       |
+| Visitor appearance and articulated poses   | `src/components/VisitorAvatar.tsx`                    |
+| Guided route and stop text                  | `src/experience/journey.ts`                          |
+| Feeding targets and tea timing              | `src/experience/rituals.ts`                          |
+| Stream and arched bridge                    | `src/components/scene/StreamGarden.tsx`               |
 | Extended trail, benches and tea table       | `src/components/scene/TeaGarden.tsx`                   |
 | Bonsai geometry, foliage, pot and stand      | `scripts/build-bonsai.mjs`                             |
 | Bonsai loading and close-up viewer          | `src/components/scene/exterior/Bonsai.tsx`             |
 | Scroll, swords, cushions and offering table  | `src/components/scene/Interior.tsx`                    |
 | Shared shapes                               | `src/components/scene/Primitives.tsx`                  |
 | Palette and procedural surface textures     | `src/components/scene/surfaces.ts`                    |
-| Nearby wind/water sound and volume falloff  | `src/experience/audio.ts`                             |
+| Sound synthesis, melodies and volume falloff  | `src/experience/audio.ts`                             |
 | Stars, moon, halo and sky gradient          | `src/components/scene/NightSky.tsx`                   |
 | Day/night lighting                           | `src/components/Lighting.tsx`                          |
 | Movement and nearby interaction              | `src/components/Character.tsx`                         |
@@ -78,7 +92,7 @@ The new scene uses code-built geometry and local procedural surface textures. No
 
 For example, change the main timber colour in `palette.wood`, change the scroll's title/body in `objectInfo.scroll`, or change the garden viewpoint in `views.garden`.
 
-World size, pond depth, tea garden position, trail points, collisions, and grass exclusion areas are in `src/experience/config.ts`. If you change them, run the navigation and landscape checks. Keep the pond floor below the fish and the fish below the water. The island sidewall must remain open-ended so its cap does not fill the pond opening.
+World size, pond depth, tea garden position, trail points, collisions, and grass exclusion areas are in `src/experience/config.ts`. If you change them, run the navigation, landscape, and living-garden checks. Keep the pond floor below the fish and the fish below the water. The island sidewall must remain open-ended so its cap does not fill the pond opening.
 
 ## Your bonsai asset
 
@@ -94,6 +108,10 @@ npm run build
 ```
 
 `BONSAI` in `src/experience/config.ts` controls its garden position and walking collision. The generator uses the existing Three.js dependency and does not call an external service. The generated GLB is included with the source, so regeneration is optional.
+
+## Replacing the visitor later
+
+No character GLB is required for this version. `VisitorAvatar.tsx` builds the body and limbs in code, with a dark jacket, sash, trousers, and tied hair. To use a more detailed character later, replace that component with a rigged GLB and map idle/walk/sit clips to the existing player and seat state; a static unrigged model will not supply those animations by itself.
 
 ## Bringing in custom 3D assets later
 

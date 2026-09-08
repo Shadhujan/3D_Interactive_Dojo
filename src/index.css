@@ -667,3 +667,27 @@ button:disabled {
     margin-top: 12px;
   }
 }
+
+.view-controls { display: flex; gap: 8px; }
+.perspective-button { background: #304b3be8; color: #eee4ca; border-color: #d6d4b34d; }
+.perspective-button:hover { background: #49684c; }
+.tour-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; max-width: 300px; }
+.tour-controls small { width: 100%; color: #f4dfb5; }
+.tour-controls button { display: flex; align-items: center; gap: 8px; border: 1px solid #c7c9a96b; border-radius: 4px; padding: 9px 12px; background: #273f32e8; font-size: 13px; }
+.rest-panel { position: absolute; top: 120px; right: 36px; width: 260px; max-height: calc(100svh - 160px); overflow: auto; padding: 22px; border: 1px solid #d6d4b34d; border-radius: 10px; background: #223b30ed; pointer-events: auto; }
+.rest-panel h2 { font: 400 26px/1.2 Georgia, serif; margin: 0; }
+.rest-panel .eyebrow { font-size: 10px; }
+.rest-panel .breathing-session { padding-top: 8px; }
+.rest-panel .primary-button { margin-top: 12px; }
+.is-resting .scene-caption, .is-resting .bottom-hud, .is-resting .reticle { display: none; }
+@media (max-width: 1050px) and (min-width: 651px) {
+  .navigation-row { flex-wrap: wrap; gap: 9px; }
+  .view-controls { margin-left: auto; }
+}
+@media (max-width: 650px) {
+  .view-controls { width: 100%; }
+  .view-controls .mode-button { flex: 1; }
+  .rest-panel { top: auto; bottom: 20px; right: 16px; width: 190px; padding: 16px; max-height: calc(100svh - 110px); }
+  .rest-panel h2 { font-size: 22px; }
+  .rest-panel .breathing-orb { width: 54px; height: 54px; margin: 15px; }
+}

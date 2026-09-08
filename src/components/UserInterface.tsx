@@ -5,6 +5,8 @@ import {
   ArrowRight,
   ArrowUp,
   Bell,
+  Coffee,
+  PersonStanding,
   ChevronRight,
   Compass,
   DoorOpen,
@@ -21,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useExperience } from '../experience/useExperience';
 import { objectInfo, views, type Destination, type ObjectId } from '../experience/config';
+import { journey } from '../experience/journey';
 import { BonsaiPreview } from './scene/exterior/Bonsai';
 
 function Modal({
@@ -64,7 +67,7 @@ function Modal({
   );
 }
 function TouchControls() {
-  const { movement, hovered, interact, blockedUI } = useExperience();
+  const { movement, hovered, interact, blockedUI, interactionPoint } = useExperience();
   useEffect(() => {
     const clear = () => {
       movement.current = { x: 0, z: 0 };
@@ -111,7 +114,7 @@ function TouchControls() {
         ))}
       </div>
       {hovered && (
-        <button className="touch-interact" onClick={() => interact(hovered)}>
+        <button className="touch-interact" onClick={() => interact(hovered, interactionPoint.current)}>
           {objectInfo[hovered].label}
         </button>
       )}
@@ -136,7 +139,6 @@ function BreathingSession() {
 export function UserInterface() {
   const state = useExperience();
   const {
-    destination,
     mode,
     night,
     sound,
@@ -148,9 +150,11 @@ export function UserInterface() {
     doorsOpen,
     reducedMotion,
   } = state;
+  const tour = state.tourStep >= 0 ? journey[state.tourStep] : null;
+  const destination = tour?.destination ?? state.destination;
   const close = () => {
     state.setActiveObject(null);
-    state.setMeditating(false);
+    state.standUp();
     state.setShowHelp(false);
   };
   const actions: Record<Destination, { id: ObjectId; text: string; Icon: typeof Bell }[]> = {
@@ -166,10 +170,10 @@ export function UserInterface() {
     ],
     pond: [{ id: 'koi', text: 'Feed the koi', Icon: Waves }],
     bamboo: [],
-    retreat: [{ id: 'bench', text: 'Sit and breathe', Icon: Leaf }],
+    retreat: [{ id: 'tea', text: 'Pour tea', Icon: Coffee }, { id: 'bench', text: 'Sit and breathe', Icon: Leaf }],
   };
   return (
-    <div className={'hud ' + (locked ? 'is-locked ' : '') + (reducedMotion ? 'reduce-motion' : '')}>
+    <div className={'hud ' + (locked ? 'is-locked ' : '') + (reducedMotion ? 'reduce-motion ' : '') + (meditating ? 'is-resting' : '')}>
       <header className="topbar">
         <button
           className="brand"
@@ -220,8 +224,8 @@ export function UserInterface() {
       </header>
       <section className="scene-caption" aria-live="polite">
         <p className="eyebrow">{night ? 'AFTER THE SUN SETS' : 'A MOMENT, UNHURRIED'}</p>
-        <h1>{views[destination].title}</h1>
-        <p className="caption-copy">{views[destination].subtitle}</p>
+        <h1>{tour?.title ?? views[destination].title}</h1>
+        <p className="caption-copy">{tour?.text ?? views[destination].subtitle}</p>
         <div className="scene-actions">
           {actions[destination].map(({ id, text, Icon }) => (
             <button key={id} onClick={() => state.interact(id)}>
@@ -229,7 +233,15 @@ export function UserInterface() {
               {text}
             </button>
           ))}
+          {!tour && destination === 'garden' && <button onClick={state.startTour}><Footprints size={16} />Guided walk</button>}
         </div>
+        {tour && <div className="tour-controls">
+          <small>Guided walk · {state.tourStep + 1} of {journey.length}</small>
+          {state.tourArrived
+            ? <button onClick={state.advanceTour}>{state.tourStep === journey.length - 1 ? 'Finish walk' : 'Continue'} <ChevronRight size={15} /></button>
+            : <button onClick={() => state.setTourPaused(v => !v)}>{state.tourPaused ? 'Resume walk' : 'Pause walk'}</button>}
+          <button onClick={state.stopTour}>Leave guide</button>
+        </div>}
       </section>
       {mode === 'walk' && (
         <div className={'reticle ' + (hovered ? 'has-target' : '')} aria-hidden="true" />
@@ -241,15 +253,7 @@ export function UserInterface() {
         </div>
       )}
       <div className="activity-status" role="status">
-        {state.audioError ||
-          state.interactionNotice ||
-          (state.feedCount > 0 && destination === 'pond'
-            ? 'Food scattered. Watch the koi gather.'
-            : state.bellCount > 0 && destination === 'garden'
-              ? sound
-                ? 'The bell rings across the garden.'
-                : 'The bell sways. Enable sound to hear it.'
-              : '')}
+        {state.audioError || state.interactionNotice}
       </div>
       <footer className="bottom-hud">
         <div className="navigation-row">
@@ -268,6 +272,8 @@ export function UserInterface() {
               </button>
             ))}
           </nav>
+          <div className="view-controls">
+          {mode === 'walk' && <button className="mode-button perspective-button" onClick={state.changePerspective} title="Switch perspective (V)"><PersonStanding size={18} />{state.perspective === 'first' ? 'Third person' : 'First person'}</button>}
           <button
             className="mode-button"
             onClick={() => state.changeMode(mode === 'orbit' ? 'walk' : 'orbit')}
@@ -275,13 +281,14 @@ export function UserInterface() {
             {mode === 'orbit' ? <Footprints size={18} /> : <Compass size={18} />}
             {mode === 'orbit' ? 'Walk inside' : 'Overview'}
           </button>
+          </div>
         </div>
         <div className="help-line">
           <span>
             {mode === 'orbit'
               ? 'Drag to look around · Scroll or pinch to zoom · Select an object'
               : locked
-                ? 'WASD move · Shift run · Space jump · E interact · Esc release'
+                ? 'WASD move · Shift run · Space jump · E interact · V view · Esc release'
                 : 'Click the garden to walk · On touch, drag to look and use the arrows'}
           </span>
           <button onClick={() => state.goTo(destination)} aria-label="Reset camera view">
@@ -299,7 +306,7 @@ export function UserInterface() {
           </p>
           <p>
             Enable sound, then approach the pink sakura tree for wind and rustling leaves, or the
-            pond for flowing water. Switch to night for the moon and stars.
+            pond or stream for flowing water. A quiet theme plays across the garden, with flute phrases near the tea garden. Switch to night for the moon and stars.
           </p>
           <div className="control-list">
             <span>Look around</span>
@@ -310,9 +317,19 @@ export function UserInterface() {
             <strong>E / tap</strong>
             <span>Run / jump</span>
             <strong>Shift / Space</strong>
+            <span>First / third person</span>
+            <strong>V / view button</strong>
+            <span>Pause guided walk</span>
+            <strong>P / pause button</strong>
             <span>Release mouse</span>
             <strong>Esc</strong>
           </div>
+          <p>Click the teapot to pour. Click a bench or cushion to sit. During the guided walk, use Continue at each stop; moving yourself leaves the guide.</p>
+          <label className="setting-label" htmlFor="theme-volume">Garden theme · {Math.round(state.themeVolume * 100)}%</label>
+          <input id="theme-volume" type="range" min="0" max="1" step="0.05" value={state.themeVolume} onChange={e => state.setThemeVolume(Number(e.target.value))} />
+          <label className="setting-label" htmlFor="flute-volume">Tea garden flute · {Math.round(state.fluteVolume * 100)}%</label>
+          <input id="flute-volume" type="range" min="0" max="1" step="0.05" value={state.fluteVolume} onChange={e => state.setFluteVolume(Number(e.target.value))} />
+          {!sound && <p>Enable sound using the speaker button to hear these layers.</p>}
           <label className="setting-label" htmlFor="sensitivity">
             Mouse sensitivity
           </label>
@@ -354,7 +371,8 @@ export function UserInterface() {
           </label>
         </Modal>
       )}
-      {activeObject && !showHelp && (
+      {meditating && !showHelp && <RestSession />}
+      {activeObject && !meditating && !showHelp && (
         <Modal title={objectInfo[activeObject].title} onClose={close}>
           {activeObject === 'bonsai' && <BonsaiPreview />}
           <p>{objectInfo[activeObject].body}</p>
@@ -376,4 +394,24 @@ export function UserInterface() {
       )}
     </div>
   );
+}
+
+function RestSession() {
+  const { standUp, seat } = useExperience();
+  const button = useRef<HTMLButtonElement>(null);
+  const close = useRef(standUp);
+  useEffect(() => { close.current = standUp; });
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null;
+    button.current?.focus();
+    const escape = (event: KeyboardEvent) => { if (event.code === 'Escape') close.current(); };
+    document.addEventListener('keydown', escape);
+    return () => { document.removeEventListener('keydown', escape); previous?.focus(); };
+  }, []);
+  return <section className="rest-panel" aria-label="Seated breathing session">
+    <p className="eyebrow">{seat?.kind === 'bench' ? 'BESIDE THE TEA' : 'A MOMENT OF STILLNESS'}</p>
+    <h2>Stay a little longer.</h2>
+    <BreathingSession />
+    <button ref={button} className="primary-button" onClick={standUp}>Stand up <ChevronRight size={16} /></button>
+  </section>;
 }
