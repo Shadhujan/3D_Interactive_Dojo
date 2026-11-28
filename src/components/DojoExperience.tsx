@@ -8,7 +8,7 @@ import { Character } from './Character';
 import { AmbientSound } from './AmbientSound';
 import { Lighting } from './Lighting';
 import { useExperience } from '../experience/useExperience';
-import { views, WORLD_RADIUS } from '../experience/config';
+import { RETREAT, views, WORLD_RADIUS } from '../experience/config';
 
 class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -30,6 +30,7 @@ class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: bo
 function CameraRig() {
   const { mode, destination, viewRevision, blockedUI, reducedMotion, meditating, night, seat } = useExperience();
   const gardenNight = night && destination === 'garden';
+  const teaBench = meditating && seat?.kind === 'bench';
   const { camera, size } = useThree();
   const controls = useRef<OrbitControlsImpl>(null),
     transitioning = useRef(true);
@@ -45,6 +46,13 @@ function CameraRig() {
       target.set(seat.x, y + 1.05, seat.z);
       eye.set(seat.x + Math.sin(seat.yaw + 0.65) * 3.3, y + 2, seat.z + Math.cos(seat.yaw + 0.65) * 3.3);
     }
+    if (teaBench) {
+      // Only the seated Tea Garden view frames the service. The rest of the
+      // garden and the hall cushions keep their existing camera behavior.
+      const portrait = size.height > size.width;
+      target.set(RETREAT.x - 0.025, portrait ? 0.86 : 0.98, RETREAT.z + 0.1);
+      eye.set(RETREAT.x + 0.24, portrait ? 1.23 : 1.25, RETREAT.z + (portrait ? 2.25 : 1.48));
+    }
     if (gardenNight && !meditating) {
       eye.set(35, 13, 43);
       target.set(-3, 5, 2);
@@ -52,7 +60,7 @@ function CameraRig() {
     if (!meditating && destination === 'garden' && size.width < size.height)
       eye.sub(target).multiplyScalar(1.35).add(target);
     transitioning.current = true;
-  }, [destination, viewRevision, mode, eye, target, meditating, gardenNight, size.width, size.height, seat]);
+  }, [destination, viewRevision, mode, eye, target, meditating, gardenNight, size.width, size.height, seat, teaBench]);
   useFrame((_, delta) => {
     if ((mode !== 'orbit' && !meditating) || !controls.current || !transitioning.current) return;
     const amount = reducedMotion ? 1 : 1 - Math.exp(-delta * 3.4);
@@ -67,7 +75,7 @@ function CameraRig() {
       makeDefault
       enabled={!blockedUI}
       enablePan={false}
-      minDistance={2.5}
+      minDistance={teaBench ? 0.82 : 2.5}
       maxDistance={100}
       minPolarAngle={0.15}
       maxPolarAngle={Math.PI / 2 - 0.035}
