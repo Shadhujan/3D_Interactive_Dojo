@@ -1,12 +1,12 @@
 import { Suspense, useMemo, useRef } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
-import { useGLTF } from '@react-three/drei';
-import { BufferAttribute, type BufferGeometry, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, Vector3, type Object3D } from 'three';
+import { RoundedBox, useGLTF } from '@react-three/drei';
+import { BufferAttribute, type BufferGeometry, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, Vector2, Vector3, type Object3D } from 'three';
 import { teaPose, TEA_DURATION } from '../../experience/rituals';
 import { RETREAT, TRAIL, BRIDGE } from '../../experience/config';
 import { Box, Interactive, PaperLantern } from './Primitives';
 import { StoneLantern } from './Garden';
-import { palette, random } from './surfaces';
+import { palette, random, surfaceTexture } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
 
 const trailStones = TRAIL.slice(1).flatMap(([bx, bz], i) => {
@@ -18,6 +18,10 @@ const trailStones = TRAIL.slice(1).flatMap(([bx, bz], i) => {
     angle: Math.atan2(bx - ax, bz - az),
   }));
 });
+
+// The rounded lip keeps the original top height and placement of the tea service.
+const tableProfile = [[0, -0.045], [0.581, -0.045], [0.610, -0.040], [0.630, -0.025], [0.632, 0.018], [0.621, 0.037], [0.603, 0.045], [0, 0.045]]
+  .map(([radius, y]) => new Vector2(radius, y));
 
 function Bench() {
   return (
@@ -39,10 +43,10 @@ export function TeaGarden() {
   return (
     <group>
       {trailStones.filter(stone => !(Math.abs(stone.x - BRIDGE.x) < BRIDGE.halfWidth && Math.abs(stone.z - BRIDGE.z) < BRIDGE.halfLength + 0.1)).map((stone, i) => (
-        <mesh key={i} position={[stone.x, 0.035, stone.z]} rotation={[0, stone.angle + (random(i) - 0.5) * 0.12, 0]} receiveShadow>
-          <boxGeometry args={[0.84 + random(i + 10) * 0.15, 0.07, 0.62]} />
-          <meshStandardMaterial color={i % 3 ? '#aeb29c' : '#909b85'} roughness={1} />
-        </mesh>
+        <RoundedBox key={i} args={[0.84 + random(i + 10) * 0.15, 0.07, 0.62]} radius={0.032} smoothness={1}
+          position={[stone.x, 0.035, stone.z]} rotation={[0, stone.angle + (random(i) - 0.5) * 0.12, 0]} receiveShadow>
+          <meshStandardMaterial color={i % 3 ? '#aeb29c' : '#909b85'} map={surfaceTexture('stone')} bumpMap={surfaceTexture('stone')} bumpScale={0.023} roughness={1} />
+        </RoundedBox>
       ))}
       <StoneLantern position={[-12.4, 0, 8.2]} />
       <StoneLantern position={[-17.3, 0, 13.4]} />
@@ -50,11 +54,11 @@ export function TeaGarden() {
       <group position={[RETREAT.x, 0, RETREAT.z]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} receiveShadow>
           <ringGeometry args={[3.8, RETREAT.radius, 64]} />
-          <meshStandardMaterial color="#8a9483" roughness={1} />
+          <meshStandardMaterial color="#849181" map={surfaceTexture('gravel')} roughness={1} />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} receiveShadow>
           <circleGeometry args={[3.8, 64]} />
-          <meshStandardMaterial color="#b3b49a" roughness={1} />
+          <meshStandardMaterial color="#afa794" map={surfaceTexture('gravel')} bumpMap={surfaceTexture('gravel')} bumpScale={0.028} roughness={1} />
         </mesh>
         <Interactive id="bench">
           <group position={[0, 0, 2.8]}><Bench /></group>
@@ -62,12 +66,16 @@ export function TeaGarden() {
         </Interactive>
         <Interactive id="tea">
           <mesh position={[0, 0.3, 0]} castShadow>
-            <cylinderGeometry args={[0.12, 0.23, 0.6, 12]} />
-            <meshStandardMaterial color={palette.wood} roughness={0.9} />
+            <cylinderGeometry args={[0.12, 0.23, 0.6, 24]} />
+            <meshStandardMaterial color={palette.wood} map={surfaceTexture('cedar')} roughness={0.92} />
           </mesh>
           <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
-            <cylinderGeometry args={[0.63, 0.6, 0.09, 32]} />
-            <meshStandardMaterial color={palette.cedar} roughness={0.85} />
+            <latheGeometry args={[tableProfile, 56]} />
+            <meshStandardMaterial color={palette.wood} roughness={0.91} />
+          </mesh>
+          <mesh position={[0, 0.6252, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <circleGeometry args={[0.603, 56]} />
+            <meshStandardMaterial color={palette.cedar} map={surfaceTexture('cedar')} bumpMap={surfaceTexture('cedar')} bumpScale={0.009} roughness={0.94} />
           </mesh>
           <Suspense fallback={null}><TeaService /></Suspense>
         </Interactive>

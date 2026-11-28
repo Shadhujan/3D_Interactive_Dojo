@@ -4,12 +4,12 @@ export function Lighting() {
   const { night, quality } = useExperience();
   return (
     <>
-      <hemisphereLight args={[night ? '#8aaab5' : '#dae4d8', '#4a4831', night ? 0.85 : 1.8]} />
+      <hemisphereLight args={[night ? '#a6badd' : '#deebef', night ? '#625368' : '#6e654c', night ? 1.22 : 1.53]} />
       <directionalLight
         key={quality}
         position={night ? [-45, 55, -50] : [-37.5, 55, 30]}
-        color={night ? '#a7c1ee' : '#ffe0ab'}
-        intensity={night ? 0.8 : 3.2}
+        color={night ? '#abc7ff' : '#ffe4c4'}
+        intensity={night ? 0.72 : 2.32}
         castShadow
         shadow-mapSize-width={quality === 'high' ? 2048 : 1024}
         shadow-mapSize-height={quality === 'high' ? 2048 : 1024}
@@ -18,7 +18,9 @@ export function Lighting() {
         shadow-camera-top={WORLD_RADIUS + 4}
         shadow-camera-bottom={-WORLD_RADIUS - 4}
         shadow-camera-far={170}
-        shadow-normalBias={0.045}
+        shadow-radius={3.1}
+        shadow-intensity={0.84}
+        shadow-normalBias={0.028}
         shadow-bias={-0.00015}
       />
       <pointLight

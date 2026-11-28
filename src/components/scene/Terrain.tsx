@@ -20,7 +20,7 @@ export function Terrain() {
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, ISLAND_BOTTOM - 0.02, 0]} receiveShadow>
         <planeGeometry args={[800, 800]} />
-        <meshStandardMaterial color={night ? '#142927' : '#a7b09a'} roughness={1} />
+        <meshStandardMaterial color={night ? '#3c506b' : '#aebcaf'} roughness={0.98} />
       </mesh>
     </group>
   );

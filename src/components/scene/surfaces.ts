@@ -1,11 +1,11 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 
 export const palette = {
-  wood: '#513225',
-  trim: '#302a25',
-  cedar: '#99704a',
-  paper: '#eee0b9',
-  roof: '#344747',
+  wood: '#71503b',
+  trim: '#38322e',
+  cedar: '#a37b53',
+  paper: '#e8dcc3',
+  roof: '#3c5456',
   moss: '#53674c',
   stone: '#8c9288',
 };
@@ -14,21 +14,57 @@ export const random = (seed: number) => {
   return n - Math.floor(n);
 };
 const textureCache = new Map<string, CanvasTexture>();
-export function surfaceTexture(kind: 'wood' | 'tatami' | 'scroll' | 'ground'): CanvasTexture {
+type Surface = 'wood' | 'tatami' | 'scroll' | 'ground' | 'cedar' | 'stone' | 'gravel' | 'paper' | 'tile';
+const patina: Partial<Record<Surface, { rgb: [number, number, number]; scale: number }>> = {
+  ground: { rgb: [111, 126, 92], scale: 0.19 },
+  cedar: { rgb: [226, 216, 203], scale: 1 },
+  stone: { rgb: [217, 215, 204], scale: 1 },
+  gravel: { rgb: [206, 200, 183], scale: 3 },
+  paper: { rgb: [246, 237, 215], scale: 1 },
+  tile: { rgb: [218, 222, 220], scale: 1 },
+};
+function paintPatina(ctx: CanvasRenderingContext2D, kind: Surface, base: [number, number, number], size: number) {
+  const img = ctx.createImageData(size, size);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const u = x / size * Math.PI * 2, v = y / size * Math.PI * 2;
+    const grain = random(y * size + x + 143) - 0.5;
+    const broad = Math.sin(u * 3 + v * 2) * Math.cos(v * 3 - u) + 0.35 * Math.sin(u * 7 - v * 5);
+    const lines = Math.sin(v * 66 + Math.sin(u * 2) * 2.6 + Math.cos(u * 4 + v * 2) * 0.9);
+    let delta = broad * 12 + grain * 20;
+    if (kind === 'cedar') delta = broad * 11 + grain * 9 + lines * 13 + Math.sin(v * 139 + Math.cos(u * 3) * 5) * 4;
+    if (kind === 'paper') delta = broad * 2 + grain * 11 + Math.sin(u * 107 + v * 89) * 2;
+    if (kind === 'tile') delta = broad * 4 + grain * 11 + Math.pow((Math.cos(v * 26) + 1) / 2, 4) * 19 - 8;
+    if (kind === 'ground') delta = broad * 17 + grain * 31 + Math.sin(u * 21 + v * 27) * 3;
+    if (kind === 'gravel') delta = broad * 5 + grain * 42;
+    const index = (y * size + x) * 4;
+    for (let c = 0; c < 3; c++) img.data[index+c] = base[c] + delta;
+    img.data[index+3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  if (kind === 'ground' || kind === 'gravel' || kind === 'stone') {
+    const pebbles = kind === 'gravel' ? 3800 : 2000;
+    for (let i = 0; i < pebbles; i++) {
+      const x = random(i+3)*size, y = random(i+9)*size;
+      const r = 0.6 + random(i+299)*2.8;
+      ctx.fillStyle = i % 3 ? 'rgba(50,45,31,.26)' : 'rgba(254,244,199,.21)';
+      ctx.beginPath();
+      ctx.ellipse(x,y,r,r*(0.49+random(i+17)*0.42),i*2.4,0,2*Math.PI);
+      ctx.fill();
+    }
+  }
+}
+export function surfaceTexture(kind: Surface): CanvasTexture {
   const cached = textureCache.get(kind);
   if (cached) return cached;
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = kind === 'scroll' ? 512 : 256;
+  const finish = patina[kind];
+  canvas.width = finish ? 384 : 256;
+  canvas.height = kind === 'scroll' ? 512 : canvas.width;
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = kind === 'ground' ? '#728859' : kind === 'wood' ? '#bc946d' : kind === 'tatami' ? '#b7b181' : '#e8dbbb';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  if (kind === 'ground') {
-    for (let i = 0; i < 5000; i++) {
-      ctx.fillStyle = i % 2 ? 'rgba(36,66,29,.055)' : 'rgba(189,201,124,.07)';
-      const size = 1 + random(i + 24) * 8;
-      ctx.fillRect(random(i) * 256, random(i + 5) * 256, size, size * 0.45);
-    }
+  if (finish) {
+    paintPatina(ctx, kind, finish.rgb, canvas.width);
   } else if (kind === 'scroll') {
     ctx.fillStyle = '#333a32';
     ctx.textAlign = 'center';
@@ -58,7 +94,27 @@ export function surfaceTexture(kind: 'wood' | 'tatami' | 'scroll' | 'ground'): C
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = texture.wrapT = RepeatWrapping;
-  if (kind === 'ground') texture.repeat.set(0.14, 0.14);
+  if (finish) texture.repeat.setScalar(finish.scale);
+  texture.anisotropy = 4;
   textureCache.set(kind, texture);
+  return texture;
+}
+
+export function lanternHalo() {
+  const cached = textureCache.get('lantern-halo');
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+  const ramp = ctx.createRadialGradient(32, 32, 1, 32, 32, 32);
+  ramp.addColorStop(0, 'rgba(255,220,160,.76)');
+  ramp.addColorStop(0.28, 'rgba(255,156,80,.39)');
+  ramp.addColorStop(0.6, 'rgba(255,123,58,.11)');
+  ramp.addColorStop(1, 'rgba(255,120,56,0)');
+  ctx.fillStyle = ramp;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  textureCache.set('lantern-halo', texture);
   return texture;
 }

@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Group, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
 import { useExperience } from '../../../experience/useExperience';
 import { Interactive } from '../Primitives';
-import { random } from '../surfaces';
+import { random, surfaceTexture } from '../surfaces';
 import { koiTarget } from '../../../experience/rituals';
 import { POND } from '../../../experience/config';
 import { createPondBasinGeometry } from '../landscapeGeometry';
@@ -85,30 +85,42 @@ function Ripple({ index }: { index: number }) {
 function WaterSurface() {
   const { reducedMotion, night } = useExperience();
   const time = useRef({ value: 0 });
+  const tint = useRef({ value: 0 });
   const addWaves = useCallback((shader: Parameters<MeshStandardMaterial['onBeforeCompile']>[0]) => {
     shader.uniforms.uPondTime = time.current;
+    shader.uniforms.uPondNight = tint.current;
     shader.vertexShader = 'varying vec2 vPondCoord;\n' + shader.vertexShader;
     shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', `
       #include <begin_vertex>
       vPondCoord = position.xy * 4.0;
     `);
-    shader.fragmentShader = 'uniform float uPondTime;\nvarying vec2 vPondCoord;\n' + shader.fragmentShader;
+    shader.fragmentShader = 'uniform float uPondTime;\nuniform float uPondNight;\nvarying vec2 vPondCoord;\n' + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <normal_fragment_begin>', `
       #include <normal_fragment_begin>
       float wx = cos(vPondCoord.x * 2.0 + uPondTime * 0.8) * 0.05;
       float wz = cos(vPondCoord.y * 2.7 - uPondTime * 0.55) * 0.04;
       normal = normalize(mat3(viewMatrix) * vec3(wx, 1.0, wz));
     `);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      float grazing = pow(1.0 - max(dot(normal, normalize(vViewPosition)), 0.0), 3.2);
+      vec3 skyTint = mix(vec3(0.43, 0.56, 0.57), vec3(0.085, 0.15, 0.25), uPondNight);
+      outgoingLight = mix(outgoingLight, skyTint, grazing * 0.66);
+      diffuseColor.a = mix(0.23, 0.61, grazing);
+      #include <opaque_fragment>
+    `);
   }, []);
-  useFrame(({ clock }) => { time.current.value = reducedMotion ? 0 : clock.elapsedTime; });
+  useFrame(({ clock }) => {
+    time.current.value = reducedMotion ? 0 : clock.elapsedTime;
+    tint.current.value = Number(night);
+  });
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, POND.waterY, 0]} scale={[POND.rx * 0.975, POND.rz * 0.975, 1]} renderOrder={1}>
       <circleGeometry args={[1, 96]} />
       <meshPhysicalMaterial
-        color={night ? '#4b8888' : '#76b9b0'}
+        color={night ? '#4c7e87' : '#72a8a1'}
         transparent
         opacity={0.3}
-        roughness={0.24}
+        roughness={0.19}
         metalness={0}
         clearcoat={0.65}
         clearcoatRoughness={0.22}
@@ -157,7 +169,7 @@ export function KoiPond() {
             receiveShadow
           >
             <dodecahedronGeometry args={[1, 0]} />
-            <meshStandardMaterial color={i % 3 ? '#858b7c' : '#616d59'} flatShading roughness={1} />
+            <meshStandardMaterial color={i % 3 ? '#858b7c' : '#616d59'} map={surfaceTexture('stone')} bumpMap={surfaceTexture('stone')} bumpScale={0.012} roughness={1} />
           </mesh>
         );
       })}

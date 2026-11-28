@@ -1,5 +1,12 @@
 # Upgrade notes
 
+## Ember & Slip: environment review checkpoint
+
+- Visual direction: a matte cedar-and-stone palette in daylight, cooler layered mountains after sunset, and warm pockets around the paper lanterns. The sky, terrain, gravel, stone, and timber finishes are generated in the app; no external texture fetches or new dependencies.
+- The arrival path and shoji have softer shadows and textured finishes. The hall adds shallow framing and rafters, the koi pond gets a view-dependent sky tint (not a reflection pass), the bamboo route has quieter ground color, and the Tea Terrace adds a rounded cedar tabletop.
+- Preserves the existing walkable layout, day/night control, doors, koi feeding, and the Ember & Slip pour sequence. Existing grass, star, and water reduced-motion settings still apply.
+- Build, lint, and all 35 existing checks passed. Visual review captured the same cameras across six desktop views and two mobile-sized views in cloud Chromium. Those captures do not establish performance or touch feel on a physical phone. High quality, device frame rate, and speaker playback still need hardware testing.
+
 ## Follow-up: living garden and interactions
 
 `dojo-living-garden-interactions.patch` applies **after** `dojo-pond-grass-expanded-garden.patch`. It contains code and documentation only, with no new packages, lockfile changes, GLBs, images, or audio downloads.

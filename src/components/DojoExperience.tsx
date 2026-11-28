@@ -108,7 +108,7 @@ export function DojoExperience() {
     <div className={'scene-canvas ' + (hovered && mode === 'orbit' ? 'can-interact' : '')}>
       <SceneErrorBoundary>
         <Canvas
-          shadows
+          shadows="percentage"
           camera={{ position: views.garden.eye, fov: 46, near: 0.08, far: 500 }}
           dpr={[1, quality === 'high' ? 2 : 1.35]}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
@@ -121,8 +121,8 @@ export function DojoExperience() {
             <div className="graphics-error">Your browser does not support the 3D view.</div>
           }
         >
-          <color attach="background" args={[night ? '#192f35' : '#c6cbb3']} />
-          <fog attach="fog" args={[night ? '#192f35' : '#c6cbb3', 68, 160]} />
+          <color attach="background" args={[night ? '#405774' : '#bec9b7']} />
+          <fog attach="fog" args={[night ? '#405774' : '#bec9b7', 42, 126]} />
           <ContextListener onLost={setContextLost} />
           <Scene />
           <Lighting />

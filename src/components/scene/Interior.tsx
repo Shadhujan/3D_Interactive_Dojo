@@ -6,6 +6,15 @@ export function Interior() {
   return (
     <group>
       <TatamiFloor position={[0, 0.54, -0.25]} />
+      {/* Shallow finish carpentry, placed against the existing structure. */}
+      <Box position={[0, 0.63, -4.86]} size={[11.92, 0.18, 0.12]} color={palette.trim} castShadow={false} />
+      <Box position={[0, 1.12, -4.88]} size={[11.9, 0.09, 0.11]} color={palette.cedar} castShadow={false} />
+      {[-5.92, -4.2, -2.1, 2.1, 4.2, 5.92].map(x => (
+        <Box key={x} position={[x, 2.2, -4.89]} size={[0.12, 3.13, 0.1]} color={palette.cedar} castShadow={false} />
+      ))}
+      {[-4.1, -2.05, 0, 2.05, 4.1].map(z => (
+        <Box key={z} position={[0, 3.84, z]} size={[12.05, 0.17, 0.22]} color={palette.wood} castShadow={false} />
+      ))}
       <Interactive id="scroll" position={[0, 2.35, -4.84]}>
         <Box size={[1.75, 2.65, 0.04]} color="#4d645b" />
         <mesh position={[0, 0, 0.03]}>
@@ -56,11 +65,11 @@ export function Interior() {
           <Interactive key={x + ':' + z} id="cushion" position={[x, 0.67, z]}>
             <mesh castShadow scale={[1, 0.16, 1]}>
               <sphereGeometry args={[0.72, 16, 8]} />
-              <meshStandardMaterial color="#435b61" roughness={1} />
+              <meshStandardMaterial color="#4b6068" map={surfaceTexture('paper')} bumpMap={surfaceTexture('paper')} bumpScale={0.011} roughness={1} />
             </mesh>
             <mesh position={[0, 0.14, 0]} scale={[1, 0.28, 1]} castShadow>
               <sphereGeometry args={[0.43, 16, 8]} />
-              <meshStandardMaterial color="#35444a" roughness={1} />
+              <meshStandardMaterial color="#3c515a" map={surfaceTexture('paper')} bumpMap={surfaceTexture('paper')} bumpScale={0.011} roughness={1} />
             </mesh>
           </Interactive>
         ))

@@ -7,9 +7,14 @@ import { palette, surfaceTexture } from '../surfaces';
 import type { Vec3 } from '../../../experience/config';
 
 function Shoji() {
+  const { night } = useExperience();
   return (
     <group>
-      <Box size={[1.94, 3.05, 0.085]} color={palette.paper} />
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.94, 3.05, 0.085]} />
+        <meshStandardMaterial color={palette.paper} map={surfaceTexture('paper')} roughness={1}
+          emissive="#e7a565" emissiveIntensity={night ? 0.26 : 0.035} />
+      </mesh>
       {[-0.97, 0.97].map((x) => (
         <Box key={x} position={[x, 0, 0.055]} size={[0.07, 3.12, 0.09]} />
       ))}
@@ -60,8 +65,8 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
           <meshStandardMaterial map={surfaceTexture('wood')} color="#926c47" roughness={0.9} />
         </mesh>
       ))}
-      <Box position={[0, 0.15, 6.85]} size={[4.6, 0.28, 1.3]} color="#919487" />
-      <Box position={[0, 0.35, 6.12]} size={[4.6, 0.26, 0.65]} color="#acaa99" />
+      <Box position={[0, 0.15, 6.85]} size={[4.6, 0.28, 1.3]} color="#919487" finish="stone" />
+      <Box position={[0, 0.35, 6.12]} size={[4.6, 0.26, 0.65]} color="#acaa99" finish="stone" />
       {/* Separate walls leave a real entrance and a hollow room. */}
       <Box position={[0, 2.08, -5]} size={[12, 3.14, 0.18]} color="#b4a88b" />
       {[-6, 6].map((x) => (
@@ -126,6 +131,7 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
               position={[side * 3.32, 5.31, -6.15 + i * 0.385]}
               rotation={[0, 0, -side * 0.32]}
               size={[7.12, 0.045, 0.045]}
+              castShadow={false}
               color="#60706a"
             />
           ))}
