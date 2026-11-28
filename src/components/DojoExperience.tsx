@@ -50,8 +50,8 @@ function CameraRig() {
       // Only the seated Tea Garden view frames the service. The rest of the
       // garden and the hall cushions keep their existing camera behavior.
       const portrait = size.height > size.width;
-      target.set(RETREAT.x - 0.025, portrait ? 0.78 : 0.87, RETREAT.z + 0.1);
-      eye.set(RETREAT.x + 0.24, portrait ? 1.19 : 1.14, RETREAT.z + (portrait ? 1.72 : 1.05));
+      target.set(RETREAT.x - 0.025, portrait ? 0.86 : 0.98, RETREAT.z + 0.1);
+      eye.set(RETREAT.x + 0.24, portrait ? 1.23 : 1.25, RETREAT.z + (portrait ? 2.25 : 1.48));
     }
     if (gardenNight && !meditating) {
       eye.set(35, 13, 43);
