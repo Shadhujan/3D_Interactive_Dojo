@@ -3,6 +3,7 @@ import { GROUND_RADIUS, GROUND_Y, ISLAND_BOTTOM } from '../../experience/config'
 import { useExperience } from '../../experience/useExperience';
 import { createGroundGeometry } from './landscapeGeometry';
 import { surfaceTexture } from './surfaces';
+import { addRojiGround } from './rojiGround';
 
 export function Terrain() {
   const { night } = useExperience();
@@ -11,7 +12,7 @@ export function Terrain() {
   return (
     <group>
       <mesh geometry={ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, 0]} receiveShadow>
-        <meshStandardMaterial map={surfaceTexture('ground')} roughness={1} />
+        <meshStandardMaterial map={surfaceTexture('ground')} roughness={1} onBeforeCompile={addRojiGround} />
       </mesh>
       <mesh position={[0, (GROUND_Y + ISLAND_BOTTOM) / 2, 0]} receiveShadow>
         {/* Open-ended: a hidden cylinder cap must not fill the pond opening. */}

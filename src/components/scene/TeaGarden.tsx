@@ -3,22 +3,13 @@ import { createPortal, useFrame } from '@react-three/fiber';
 import { RoundedBox, useGLTF } from '@react-three/drei';
 import { BufferAttribute, type BufferGeometry, Color, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, MeshBasicMaterial, Quaternion, type ShaderMaterial, Vector2, Vector3, type Object3D } from 'three';
 import { teaPose, teaSurfaceEffects, TEA_DURATION } from '../../experience/rituals';
-import { RETREAT, TRAIL, BRIDGE } from '../../experience/config';
+import { RETREAT } from '../../experience/config';
 import { Box, Interactive, PaperLantern } from './Primitives';
 import { StoneLantern } from './Garden';
 import { palette, random, shadowFalloff, surfaceTexture } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
 import { TeaGround } from './TeaGround';
-
-const trailStones = TRAIL.slice(1).flatMap(([bx, bz], i) => {
-  const [ax, az] = TRAIL[i];
-  const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.8);
-  return Array.from({ length: steps }, (_, j) => ({
-    x: ax + (bx - ax) * j / steps,
-    z: az + (bz - az) * j / steps,
-    angle: Math.atan2(bx - ax, bz - az),
-  }));
-});
+import { rojiTrailStones } from './rojiLayout';
 
 // Keep the tea service and its markers on the same plane as the rounded lip.
 const tableProfile = [[0, -0.045], [0.581, -0.045], [0.610, -0.040], [0.630, -0.025], [0.632, 0.018], [0.621, 0.037], [0.603, 0.045], [0, 0.045]]
@@ -83,7 +74,7 @@ export function TeaGarden() {
   const { night } = useExperience();
   return (
     <group>
-      {trailStones.filter(stone => !(Math.abs(stone.x - BRIDGE.x) < BRIDGE.halfWidth && Math.abs(stone.z - BRIDGE.z) < BRIDGE.halfLength + 0.1)).map((stone, i) => (
+      {rojiTrailStones.map((stone, i) => !stone.roji && (
         <RoundedBox key={i} args={[0.84 + random(i + 10) * 0.15, 0.07, 0.62]} radius={0.032} smoothness={1}
           position={[stone.x, 0.035, stone.z]} rotation={[0, stone.angle + (random(i) - 0.5) * 0.12, 0]} receiveShadow>
           <meshStandardMaterial color={i % 3 ? '#aeb29c' : '#909b85'} map={surfaceTexture('stone')} bumpMap={surfaceTexture('stone')} bumpScale={0.023} roughness={1} />

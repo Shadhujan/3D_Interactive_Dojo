@@ -7,6 +7,8 @@ import { palette, random, surfaceTexture } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
 import { isGrassArea, RETREAT, SAKURA, WORLD_RADIUS, type Vec3 } from '../../experience/config';
 import { Grass } from './Grass';
+import { RojiPlanting, RojiSteps } from './RojiPlanting';
+import { isRojiAccentArea } from './rojiLayout';
 
 type Instance = { position: Vec3; scale: Vec3; rotation?: Vec3; color: string };
 export function Foliage({ data, leaf = false, shadows = true }: { data: Instance[]; leaf?: boolean; shadows?: boolean }) {
@@ -244,7 +246,7 @@ function MeadowEdges() {
       for (let j = 0; j < 5; j++) {
         const x1 = x + Math.cos(j * 2.4) * (0.16 + random(i+77*j) * 0.55);
         const z1 = z + Math.sin(j * 2.4) * (0.16 + random(i+93*j) * 0.55);
-        if (!isGrassArea(x1, z1)) continue;
+        if (!isGrassArea(x1, z1) || isRojiAccentArea(x1, z1)) continue;
         const r = 0.17 + random(i + 321*j) * 0.35;
         groups.push({ position: [x1, r * 0.32, z1], scale: [r, r*0.66, r*0.83],
           rotation: [0.08, i + j * 2.4, 0.13], color: hues[(i+j)%hues.length] });
@@ -269,16 +271,8 @@ export function GroundDetails() {
           <meshStandardMaterial color={i % 3 ? '#b5b298' : '#959f94'} map={surfaceTexture('stone')} bumpMap={surfaceTexture('stone')} bumpScale={0.026} roughness={1} />
         </RoundedBox>
       ))}
-      {Array.from({ length: 8 }, (_, i) => (
-        <Box
-          key={i}
-          position={[-2.7 - i * 0.85, 0.055, 8.8 - Math.sin(i * 0.25) * 1.3]}
-          rotation={[0, -i * 0.1, 0]}
-          size={[0.65, 0.09, 0.82]}
-          finish="stone"
-          color="#b0b09a"
-        />
-      ))}
+      <RojiSteps />
+      <RojiPlanting />
       {[-1, 1].flatMap((s) =>
         [9.2, 13.6, 19].map((z) => <StoneLantern key={s + ':' + z} position={[s * 3.1, 0, z]} />)
       )}

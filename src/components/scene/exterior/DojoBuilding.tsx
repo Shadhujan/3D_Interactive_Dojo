@@ -4,15 +4,17 @@ import { Group, MathUtils, Shape } from 'three';
 import { useExperience } from '../../../experience/useExperience';
 import { Box, Interactive, PaperLantern } from '../Primitives';
 import { palette, surfaceTexture } from '../surfaces';
+import { addRojiWallDapple } from '../rojiGround';
 import type { Vec3 } from '../../../experience/config';
 
-function Shoji() {
+function Shoji({ roji = false }: { roji?: boolean }) {
   const { night } = useExperience();
   return (
     <group>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[1.94, 3.05, 0.085]} />
         <meshStandardMaterial color={palette.paper} map={surfaceTexture('paper')} roughness={1}
+          key={roji && !night ? 'roji-day' : 'paper'} onBeforeCompile={roji && !night ? addRojiWallDapple : undefined}
           emissive="#e7a565" emissiveIntensity={night ? 0.26 : 0.035} />
       </mesh>
       {[-0.97, 0.97].map((x) => (
@@ -74,7 +76,7 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
           <Box size={[10, 3.1, 0.14]} color="#c7b997" />
           {[-3.95, -1.98, 0, 1.98, 3.95].map((n) => (
             <group key={n} position={[n, 0, x < 0 ? -0.1 : 0.1]}>
-              <Shoji />
+              <Shoji roji={x < 0} />
             </group>
           ))}
         </group>

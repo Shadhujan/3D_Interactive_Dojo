@@ -5,6 +5,7 @@ import { GROUND_RADIUS, GROUND_Y, isGrassArea } from '../../experience/config';
 import { useExperience } from '../../experience/useExperience';
 import { createGrassTuftGeometry } from './landscapeGeometry';
 import { random } from './surfaces';
+import { isRojiAccentArea } from './rojiLayout';
 
 export function Grass() {
   const { quality, reducedMotion } = useExperience();
@@ -19,7 +20,7 @@ export function Grass() {
       const radius = Math.sqrt(random(i + 817)) * (GROUND_RADIUS - 1.2);
       const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
       // Keep clear routes, and break the turf into soft, irregular meadow patches.
-      if (!isGrassArea(x, z) || Math.sin(x * 0.43) + Math.cos(z * 0.37) < -1.25) continue;
+      if (!isGrassArea(x, z) || isRojiAccentArea(x, z) || Math.sin(x * 0.43) + Math.cos(z * 0.37) < -1.25) continue;
       points.push([x, z]);
     }
     return points;

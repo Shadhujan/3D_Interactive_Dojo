@@ -1,5 +1,11 @@
 # Upgrade notes
 
+## Konnichian-inspired pond walk
+
+- Replace the pale slabs on the pond-side route with 16 irregular instanced slate steps. Step centers, bridge clearance, and navigation remain unchanged. The 528-triangle step uses a tangent-space normal bake from a 35,328-triangle Blender source; rebuild it with `blender -b -t 4 -P assets/roji/build-stepping-stone.py`.
+- Recess the meadow around the pond into local procedural moss and leaf-litter patches. Layer faceted broadleaf shrubs and fern leaflets along the outside bank; balanced quality uses fewer instances and a simpler leaf mesh. Daylight adds a subtle fixed dapple to pond-facing shoji; nighttime does not use that material treatment.
+- Preserve the koi motion and water, the tea service and camera, and the path through the grove. No new npm dependencies or remote textures.
+
 ## Koi pond day/night surface pass
 
 - Replace center rings with small, shore-faded wakes anchored to each fish's rendered position and heading. Wakes grow with movement and turn speed, and are suppressed in reduced motion.
