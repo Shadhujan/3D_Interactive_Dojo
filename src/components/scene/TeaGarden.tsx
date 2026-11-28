@@ -1,8 +1,8 @@
 import { Suspense, useMemo, useRef } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { RoundedBox, useGLTF } from '@react-three/drei';
-import { BufferAttribute, type BufferGeometry, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, MeshBasicMaterial, Quaternion, Vector2, Vector3, type Object3D } from 'three';
-import { teaPose, TEA_DURATION } from '../../experience/rituals';
+import { BufferAttribute, type BufferGeometry, Color, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, MeshBasicMaterial, Quaternion, type ShaderMaterial, Vector2, Vector3, type Object3D } from 'three';
+import { teaPose, teaSurfaceEffects, TEA_DURATION } from '../../experience/rituals';
 import { RETREAT, TRAIL, BRIDGE } from '../../experience/config';
 import { Box, Interactive, PaperLantern } from './Primitives';
 import { StoneLantern } from './Garden';
@@ -189,6 +189,37 @@ function anchor(service: Object3D, name: string) {
   return node;
 }
 
+// Two softly feathered ribbons, not particles: anchored at the liquid surface,
+// depth tested against the ceramic, and turned only horizontally toward the viewer.
+const steamVertex = `
+  varying vec2 sampleUv;
+  void main() {
+    sampleUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+const steamFragment = `
+  uniform vec3 tint;
+  uniform float strength;
+  uniform float time;
+  uniform float mirror;
+  varying vec2 sampleUv;
+  void main() {
+    float h = sampleUv.y;
+    float sway = mix(0.0, 1.0, smoothstep(0.0, 0.30, h));
+    float bend = sin(h * 6.6 - 0.46 + 0.36 * sin(time * 1.22 + mirror));
+    float center = 0.5 + mirror * sway * (0.15 * bend + 0.10 * h);
+    float width = mix(0.026, 0.102, h) * (0.88 + 0.12 * sin(h * 9.0 - time * 2.2));
+    float edge = (sampleUv.x - center) / width;
+    float ribbon = exp(-edge * edge * 1.8);
+    float ends = smoothstep(0.0, 0.08, h) * (1.0 - smoothstep(0.65, 1.0, h));
+    float translucent = 0.82 + 0.18 * sin(h * 19.0 - time * 3.7 + mirror);
+    gl_FragColor = vec4(tint, strength * ends * ribbon * translucent);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`;
+
 function TeaService() {
   const { teaCount, reducedMotion } = useExperience();
   const { scene } = useGLTF(serviceUrl);
@@ -211,16 +242,24 @@ function TeaService() {
   const potShadow = useRef<Mesh>(null);
   const tea = useRef<Mesh>(null);
   const steam = useRef<Group>(null);
+  const wispOne = useRef<Mesh<BufferGeometry, ShaderMaterial>>(null);
+  const wispTwo = useRef<Mesh<BufferGeometry, ShaderMaterial>>(null);
+  const ripple = useRef<Mesh<BufferGeometry, MeshBasicMaterial>>(null);
   const event = useRef({ count: 0, at: -100 });
   const points = useMemo(() => ({
-    curve: new CubicBezierCurve3(),
+    curve: new CubicBezierCurve3(), view: new Vector3(),
     center: new Vector3(), tangent: new Vector3(), normal: new Vector3(), binormal: new Vector3(),
   }), []);
 
-  useFrame(({ clock }) => {
+  const steamUniforms = useMemo(() => [1, -1].map(mirror => ({
+    tint: { value: new Color('#b6a99b') }, strength: { value: 0 }, time: { value: 0 }, mirror: { value: mirror },
+  })), []);
+
+  useFrame(({ clock, camera }) => {
     if (!root.current || !stream.current || !tea.current) return;
     if (event.current.count !== teaCount) event.current = { count: teaCount, at: clock.elapsedTime };
-    const pose = teaPose(reducedMotion ? TEA_DURATION : clock.elapsedTime - event.current.at);
+    const age = clock.elapsedTime - event.current.at;
+    const pose = teaPose(reducedMotion ? TEA_DURATION : age);
     model.pivot.position.set(
       model.rest.x - 0.03 * pose.lift,
       model.rest.y + 0.38 * pose.lift,
@@ -250,13 +289,28 @@ function TeaService() {
       shapeStream(geometry, curve, clock.elapsedTime, center, tangent, normal, binormal);
     }
 
-    if (steam.current) {
-      steam.current.visible = teaCount > 0;
-      steam.current.children.forEach((child, i) => {
-        const t = reducedMotion ? i / 5 : (clock.elapsedTime * 0.23 + i / 5) % 1;
-        child.position.set(Math.sin(t * 5 + i) * 0.045, 0.03 + t * 0.55, 0);
-        child.scale.setScalar(0.5 + t);
-      });
+    const effects = teaSurfaceEffects(age, reducedMotion || teaCount === 0);
+    if (steam.current && wispOne.current && wispTwo.current) {
+      steam.current.visible = effects.steam > 0;
+      wispTwo.current.visible = effects.secondWisp > 0;
+      if (steam.current.visible) {
+        steam.current.position.y = tea.current.position.y;
+        tea.current.getWorldPosition(points.view);
+        points.view.subVectors(camera.position, points.view);
+        steam.current.rotation.y = Math.atan2(points.view.x, points.view.z);
+        wispOne.current.material.uniforms.strength.value = effects.steam;
+        wispOne.current.material.uniforms.time.value = age;
+        wispTwo.current.material.uniforms.strength.value = effects.secondWisp;
+        wispTwo.current.material.uniforms.time.value = age + 0.7;
+      }
+    }
+    if (ripple.current) {
+      ripple.current.visible = effects.ripple > 0;
+      if (ripple.current.visible) {
+        ripple.current.position.y = tea.current.position.y + 0.0007;
+        ripple.current.scale.setScalar(effects.rippleRadius);
+        ripple.current.material.opacity = effects.ripple;
+      }
     }
   });
 
@@ -276,10 +330,20 @@ function TeaService() {
         <circleGeometry args={[1, 48]} />
         <meshStandardMaterial color="#645238" roughness={0.2} />
       </mesh>
-      <group ref={steam} visible={false}>{Array.from({ length: 5 }, (_, i) => <mesh key={i}>
-        <sphereGeometry args={[0.03, 8, 6]} />
-        <meshBasicMaterial color="#f5ead7" transparent opacity={0.13} depthWrite={false} />
-      </mesh>)}</group>
+      <mesh name="TeaRipple" ref={ripple} visible={false} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
+        <ringGeometry args={[0.89, 1, 48]} />
+        <meshBasicMaterial color="#e0a665" transparent opacity={0} depthWrite={false} />
+      </mesh>
+      <group name="TeaSteam" ref={steam} visible={false}>
+        <mesh name="TeaSteamMain" ref={wispOne} position={[0.004, 0.116, 0]} raycast={() => null}>
+          <planeGeometry args={[0.188, 0.232]} />
+          <shaderMaterial vertexShader={steamVertex} fragmentShader={steamFragment} uniforms={steamUniforms[0]} transparent depthWrite={false} />
+        </mesh>
+        <mesh name="TeaSteamSecond" ref={wispTwo} position={[-0.010, 0.094, 0.001]} raycast={() => null}>
+          <planeGeometry args={[0.168, 0.188]} />
+          <shaderMaterial vertexShader={steamVertex} fragmentShader={steamFragment} uniforms={steamUniforms[1]} transparent depthWrite={false} />
+        </mesh>
+      </group>
     </>, model.fillTarget)}
     {createPortal(<mesh position={[0, model.fillTarget.position.y - fillRise, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <circleGeometry args={[0.0432, 48]} />

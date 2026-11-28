@@ -13,7 +13,7 @@ async function moduleUrl(path, dependencies = {}) {
 const configUrl = await moduleUrl('../src/experience/config.ts');
 const config = await import(configUrl);
 const { POND, STREAM, BRIDGE, streamZ, isBlocked, floorHeight, GROUND_Y } = config;
-const { feedingSpot, koiTarget, teaPose, TEA_DURATION } = await import(await moduleUrl('../src/experience/rituals.ts', { './config': configUrl }));
+const { feedingSpot, koiTarget, teaPose, teaSurfaceEffects, TEA_DURATION } = await import(await moduleUrl('../src/experience/rituals.ts', { './config': configUrl }));
 const { journey } = await import(await moduleUrl('../src/experience/journey.ts'));
 const { createGroundGeometry, createStreamGeometry } = await import(await moduleUrl('../src/components/scene/landscapeGeometry.ts', {
   '../../experience/config': configUrl,
@@ -64,6 +64,23 @@ check('Tea pours only while the pot is lifted, then returns to rest with a full 
   }
   const end = teaPose(TEA_DURATION + 1);
   assert.equal(end.lift, 0); assert.equal(end.tilt, 0); assert.equal(end.pouring, false); assert.equal(end.fill, 1);
+});
+check('Tea surface effects begin at impact, stay inside the cup and fade to one wisp then none', () => {
+  const clear = { steam: 0, secondWisp: 0, ripple: 0, rippleRadius: 0 };
+  assert.deepEqual(teaSurfaceEffects(1.499, false), clear);
+  const pouring = teaSurfaceEffects(1.8, false);
+  assert.ok(pouring.steam > 0 && pouring.secondWisp > 0 && pouring.ripple > 0);
+  for (let age = 1.5; age < 4; age += 0.025) {
+    const { rippleRadius } = teaSurfaceEffects(age, false);
+    assert.ok(rippleRadius < 0.0432 + teaPose(age).fill * 0.0106);
+  }
+  const cooling = teaSurfaceEffects(5, false);
+  assert.ok(cooling.steam > 0);
+  assert.equal(cooling.secondWisp, 0);
+  assert.equal(cooling.ripple, 0);
+  assert.ok(teaSurfaceEffects(12, false).steam < cooling.steam);
+  assert.deepEqual(teaSurfaceEffects(15.21, false), clear);
+  assert.deepEqual(teaSurfaceEffects(2, true), clear);
 });
 check('Every guided segment is walkable, including leaving the dojo and crossing the stream', () => {
   let previous = [0, 19];
