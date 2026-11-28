@@ -18,10 +18,10 @@ export function Terrain() {
         <cylinderGeometry args={[GROUND_RADIUS, GROUND_RADIUS - 0.8, GROUND_Y - ISLAND_BOTTOM, 96, 1, true]} />
         <meshStandardMaterial color="#526145" roughness={1} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, ISLAND_BOTTOM - 0.02, 0]} receiveShadow>
+      {!night && <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, ISLAND_BOTTOM - 0.02, 0]} receiveShadow>
         <planeGeometry args={[800, 800]} />
-        <meshStandardMaterial color={night ? '#3c506b' : '#aebcaf'} roughness={0.98} />
-      </mesh>
+        <meshStandardMaterial color="#aebcaf" roughness={0.98} />
+      </mesh>}
     </group>
   );
 }

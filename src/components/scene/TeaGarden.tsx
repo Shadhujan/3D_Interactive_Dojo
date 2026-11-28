@@ -1,13 +1,14 @@
 import { Suspense, useMemo, useRef } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { RoundedBox, useGLTF } from '@react-three/drei';
-import { BufferAttribute, type BufferGeometry, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, Vector2, Vector3, type Object3D } from 'three';
+import { BufferAttribute, type BufferGeometry, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, MeshBasicMaterial, Quaternion, Vector2, Vector3, type Object3D } from 'three';
 import { teaPose, TEA_DURATION } from '../../experience/rituals';
 import { RETREAT, TRAIL, BRIDGE } from '../../experience/config';
 import { Box, Interactive, PaperLantern } from './Primitives';
 import { StoneLantern } from './Garden';
-import { palette, random, surfaceTexture } from './surfaces';
+import { palette, random, shadowFalloff, surfaceTexture } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
+import { TeaGround } from './TeaGround';
 
 const trailStones = TRAIL.slice(1).flatMap(([bx, bz], i) => {
   const [ax, az] = TRAIL[i];
@@ -19,9 +20,10 @@ const trailStones = TRAIL.slice(1).flatMap(([bx, bz], i) => {
   }));
 });
 
-// The rounded lip keeps the original top height and placement of the tea service.
+// Keep the tea service and its markers on the same plane as the rounded lip.
 const tableProfile = [[0, -0.045], [0.581, -0.045], [0.610, -0.040], [0.630, -0.025], [0.632, 0.018], [0.621, 0.037], [0.603, 0.045], [0, 0.045]]
-  .map(([radius, y]) => new Vector2(radius, y));
+  .map(([radius, y]) => new Vector2(radius, y * 0.72));
+const tableTop = 0.5254;
 
 function Bench() {
   return (
@@ -38,8 +40,47 @@ function Bench() {
   );
 }
 
+const legCorners = [-1, 1].flatMap(x => [-1, 1].map(z => [x, z] as const));
+
+function Grounding({ x, y, z, width, depth, opacity }: {
+  x: number; y: number; z: number; width: number; depth: number; opacity: number;
+}) {
+  return <mesh position={[x, y, z]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2} raycast={() => null}>
+    <planeGeometry args={[width, depth]} />
+    <meshBasicMaterial color="#170e09" map={shadowFalloff()} transparent opacity={opacity} depthWrite={false} />
+  </mesh>;
+}
+
+function TableFrame() {
+  const legs = useMemo(() => legCorners.map(([x,z]) => {
+    const foot = new Vector3(x * 0.422, 0.014, z * 0.422);
+    const shoulder = new Vector3(x * 0.329, tableTop - 0.066, z * 0.329);
+    const axis = shoulder.clone().sub(foot);
+    const quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), axis.clone().normalize());
+    return { x, z, foot, middle: foot.clone().lerp(shoulder, 0.5), height: axis.length(), quaternion };
+  }), []);
+  return <>
+    <Grounding x={0.015} y={0.021} z={-0.045} width={1.57} depth={1.27} opacity={0.69} />
+    {legs.map(({x,z,foot,middle,height,quaternion}) => (
+      <group key={x + ':' + z}>
+        <Grounding x={foot.x} y={0.023} z={foot.z} width={0.29} depth={0.25} opacity={0.82} />
+        <group position={middle} quaternion={quaternion}>
+          <RoundedBox args={[0.11, height, 0.115]} radius={0.011} smoothness={1} castShadow receiveShadow>
+            <meshStandardMaterial color="#785037" map={surfaceTexture('upright-cedar')} roughness={0.93} />
+          </RoundedBox>
+        </group>
+        <Box position={[x*0.33,tableTop - 0.084,z*0.33]} size={[0.17,0.09,0.16]} color={palette.wood} />
+        <mesh position={[x * 0.33, tableTop - 0.084, z * 0.411]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+          <cylinderGeometry args={[0.018, 0.018, 0.012, 8]} />
+          <meshStandardMaterial color="#986641" roughness={0.92} />
+        </mesh>
+      </group>
+    ))}
+  </>;
+}
+
 export function TeaGarden() {
-  const { night, seat } = useExperience();
+  const { night } = useExperience();
   return (
     <group>
       {trailStones.filter(stone => !(Math.abs(stone.x - BRIDGE.x) < BRIDGE.halfWidth && Math.abs(stone.z - BRIDGE.z) < BRIDGE.halfLength + 0.1)).map((stone, i) => (
@@ -52,28 +93,25 @@ export function TeaGarden() {
       <StoneLantern position={[-17.3, 0, 13.4]} />
       <StoneLantern position={[-20.5, 0, 20.8]} />
       <group position={[RETREAT.x, 0, RETREAT.z]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} receiveShadow>
-          <ringGeometry args={[3.8, RETREAT.radius, 64]} />
-          <meshStandardMaterial color="#849181" map={surfaceTexture('gravel')} roughness={1} />
-        </mesh>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]} receiveShadow>
-          <circleGeometry args={[3.8, 64]} />
-          <meshStandardMaterial color="#afa794" map={surfaceTexture('gravel')} bumpMap={surfaceTexture('gravel')} bumpScale={0.028} roughness={1} />
-        </mesh>
+        <TeaGround />
+        {[-3.2,3.2].map(x => <Grounding key={x} x={x} y={0.024} z={-2.8} width={0.53} depth={0.49} opacity={0.62} />)}
+        {[-1.45,1.45].flatMap(x => [-0.2,0.2].map(z => (
+          <group key={x+':'+z}>
+            <Grounding x={x} y={0.024} z={2.8+z} width={0.43} depth={0.35} opacity={0.55} />
+            <Grounding x={-2.8-z} y={0.024} z={x} width={0.35} depth={0.43} opacity={0.55} />
+          </group>
+        )))}
         <Interactive id="bench">
           <group position={[0, 0, 2.8]}><Bench /></group>
           <group position={[-2.8, 0, 0]} rotation={[0, -Math.PI / 2, 0]}><Bench /></group>
         </Interactive>
         <Interactive id="tea">
-          <mesh position={[0, 0.3, 0]} castShadow>
-            <cylinderGeometry args={[0.12, 0.23, 0.6, 24]} />
-            <meshStandardMaterial color={palette.wood} map={surfaceTexture('cedar')} roughness={0.92} />
-          </mesh>
-          <mesh position={[0, 0.58, 0]} castShadow receiveShadow>
+          <TableFrame />
+          <mesh position={[0, tableTop - 0.0324, 0]} castShadow receiveShadow>
             <latheGeometry args={[tableProfile, 56]} />
             <meshStandardMaterial color={palette.wood} roughness={0.91} />
           </mesh>
-          <mesh position={[0, 0.6252, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <mesh position={[0, tableTop + 0.0002, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
             <circleGeometry args={[0.603, 56]} />
             <meshStandardMaterial color={palette.cedar} map={surfaceTexture('cedar')} bumpMap={surfaceTexture('cedar')} bumpScale={0.009} roughness={0.94} />
           </mesh>
@@ -83,12 +121,12 @@ export function TeaGarden() {
           <Box key={x} position={[x, 1.25, -2.8]} size={[0.16, 2.5, 0.16]} />
         ))}
         <Box position={[0, 2.5, -2.8]} size={[7, 0.2, 0.26]} color={palette.cedar} />
-        <PaperLantern position={[-2.5, 1.8, -2.8]} />
-        <PaperLantern position={[2.5, 1.8, -2.8]} />
-        <pointLight position={[0, 2.1, -1.5]} intensity={night ? 12 : 0} distance={9} color="#ffc78c" />
-        {night && seat?.kind === 'bench' && <>
-          <pointLight position={[-0.62, 1.34, 0.29]} intensity={2.8} distance={2.1} color="#ffae72" />
-          <pointLight position={[0.36, 1.26, -0.53]} intensity={1.3} distance={1.8} color="#a2c4ee" />
+        <PaperLantern position={[-2.01, 1.27, -2.8]} hanger={1.21} />
+        <PaperLantern position={[3.08, 1.43, -2.8]} hanger={1.05} />
+        <pointLight position={[0, 2.1, -1.5]} intensity={night ? 6.2 : 0} distance={9} color="#ffc78c" />
+        {night && <>
+          <pointLight position={[-0.72, 1.16, 0.57]} intensity={3.2} distance={2.7} color="#ffae72" />
+          <pointLight position={[0.36, 1.26, -0.53]} intensity={0.88} distance={1.8} color="#a2c4ee" />
         </>}
       </group>
     </group>
@@ -170,6 +208,7 @@ function TeaService() {
 
   const root = useRef<Group>(null);
   const stream = useRef<Mesh>(null);
+  const potShadow = useRef<Mesh>(null);
   const tea = useRef<Mesh>(null);
   const steam = useRef<Group>(null);
   const event = useRef({ count: 0, at: -100 });
@@ -188,6 +227,12 @@ function TeaService() {
       model.rest.z + 0.2 * pose.lift,
     );
     model.pivot.rotation.set(0, 0, -0.75 * pose.tilt);
+    if (potShadow.current) {
+      potShadow.current.scale.set(1 + 0.22 * pose.lift, 1 + 0.12 * pose.lift, 1);
+      potShadow.current.position.x = 0.014 + 0.09 * pose.lift;
+      potShadow.current.position.z = 0.014 + 0.10 * pose.lift;
+      (potShadow.current.material as MeshBasicMaterial).opacity = 0.89 - 0.63 * pose.lift;
+    }
     const fill = teaCount > 0 ? pose.fill : 0;
     tea.current.position.y = (fill - 1) * fillRise;
     tea.current.scale.setScalar(0.0432 + fill * 0.0106);
@@ -215,8 +260,14 @@ function TeaService() {
     }
   });
 
-  return <group ref={root} position={[0, 0.625, 0]}>
+  return <group ref={root} position={[0, tableTop, 0]}>
     <primitive object={model.service} dispose={null} />
+    <mesh ref={potShadow} position={[0.014, 0.0018, 0.014]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2} raycast={() => null}>
+      <planeGeometry args={[0.49, 0.36]} />
+      <meshBasicMaterial color="#170e09" map={shadowFalloff()} transparent opacity={0.89} depthWrite={false} />
+    </mesh>
+    <Grounding x={-0.283} y={0.0018} z={0.206} width={0.174} depth={0.144} opacity={0.86} />
+    <Grounding x={0.318} y={0.0018} z={0.206} width={0.179} depth={0.146} opacity={0.86} />
     <mesh name="TeaStream" ref={stream} visible={false} frustumCulled={false}>
       <meshStandardMaterial color="#cf8c46" roughness={0.24} metalness={0} emissive="#a65118" emissiveIntensity={0.22} transparent opacity={0.84} depthWrite={false} />
     </mesh>

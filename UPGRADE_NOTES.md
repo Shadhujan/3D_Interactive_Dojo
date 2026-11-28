@@ -1,5 +1,11 @@
 # Upgrade notes
 
+## Ember & Slip: four-leg night reference
+
+- Rebuild the tea table on four splayed cedar legs, with the tabletop and teaware kept on the same local plane. The seated camera frames the feet on both landscape and portrait viewports; it widens smoothly during the lift to keep the handle in frame and does not change the standing camera settings.
+- Restore the dark navy night beyond the horizon, keep warmth local to lanterns, restore the roof shadow contribution, and add soft contact under the feet, bench, and teaware. The teapot's contact lightens and spreads as it lifts.
+- The terrace uses one feathered boundary over irregular gravel, combining offset grain and instanced small stones without an extra texture download. Its navigation and the pour timing, controls, and sound are unchanged.
+
 ## Ember & Slip: environment review checkpoint
 
 - Visual direction: a matte cedar-and-stone palette in daylight, cooler layered mountains after sunset, and warm pockets around the paper lanterns. The sky, terrain, gravel, stone, and timber finishes are generated in the app; no external texture fetches or new dependencies.

@@ -131,7 +131,6 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
               position={[side * 3.32, 5.31, -6.15 + i * 0.385]}
               rotation={[0, 0, -side * 0.32]}
               size={[7.12, 0.045, 0.045]}
-              castShadow={false}
               color="#60706a"
             />
           ))}

@@ -42,17 +42,17 @@ const skyFragment = `
       * smoothstep(0.04, 0.16, d.y) * (1.0 - smoothstep(0.18, 0.42, d.y));
     color = mix(color, rim, cloud * (0.19 - isNight * 0.14));
     float glow = pow(max(dot(d, moonDirection), 0.0), 55.0);
-    color += vec3(0.026, 0.037, 0.065) * glow * isNight;
+    color += vec3(0.008, 0.012, 0.021) * glow * isNight;
 
     float farRidge = 1.0 - smoothstep(0.0, 0.006, d.y - ridge(a, 0.073, 0.5));
     float midRidge = 1.0 - smoothstep(0.0, 0.005, d.y - ridge(a, 0.049, 2.7) + 0.018);
     float nearRidge = 1.0 - smoothstep(0.0, 0.004, d.y - ridge(a, 0.034, 4.1) + 0.033);
     float haze = smoothstep(0.0, 0.13, d.y + 0.045);
-    vec3 ridgeTone = mix(vec3(0.22, 0.32, 0.36), vec3(0.025, 0.053, 0.094), isNight);
+    vec3 ridgeTone = mix(vec3(0.22, 0.32, 0.36), vec3(0.006, 0.011, 0.019), isNight);
     color = mix(color, mix(horizon, ridgeTone, 0.41 + 0.34 * haze), farRidge);
     color = mix(color, mix(horizon, ridgeTone * 0.73, 0.57 + 0.26 * haze), midRidge);
     color = mix(color, mix(horizon, ridgeTone * 0.52, 0.61 + 0.24 * haze), nearRidge);
-    color = mix(floorColor, color, smoothstep(-0.058, 0.018, d.y));
+    color = mix(floorColor, color, smoothstep(-0.008, 0.057, d.y));
     gl_FragColor = vec4(color, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -91,10 +91,10 @@ export function NightSky() {
   const { night, quality, reducedMotion } = useExperience();
   const sky = useRef<Group>(null);
   const uniforms = useMemo(() => ({
-    horizon: { value: new Color(night ? '#526a8a' : '#bec9b7') },
-    zenith: { value: new Color(night ? '#0c1b3e' : '#6d92ae') },
-    rim: { value: new Color(night ? '#9b7797' : '#f3d3ad') },
-    floorColor: { value: new Color(night ? '#405774' : '#bec9b7') },
+    horizon: { value: new Color(night ? '#13213a' : '#bec9b7') },
+    zenith: { value: new Color(night ? '#081122' : '#6d92ae') },
+    rim: { value: new Color(night ? '#25304a' : '#f3d3ad') },
+    floorColor: { value: new Color(night ? '#0d1522' : '#bec9b7') },
     moonDirection: { value: new Vector3(...moonPosition).normalize() },
     sunDirection: { value: new Vector3(-0.85, 0.1, 0.51).normalize() },
     isNight: { value: Number(night) },
@@ -122,8 +122,8 @@ export function NightSky() {
         <Stars
           radius={160}
           depth={45}
-          count={quality === 'high' ? 2600 : 1300}
-          factor={4.2}
+          count={quality === 'high' ? 1850 : 960}
+          factor={3.15}
           saturation={0.12}
           fade
           speed={reducedMotion ? 0 : 0.12}

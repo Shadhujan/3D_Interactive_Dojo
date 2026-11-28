@@ -73,11 +73,11 @@ export function Interactive({
     </group>
   );
 }
-export function PaperLantern({ position, scale = 1 }: { position: Vec3; scale?: number }) {
+export function PaperLantern({ position, scale = 1, hanger = 0.9 }: { position: Vec3; scale?: number; hanger?: number }) {
   const { night } = useExperience();
   return (
     <group position={position} scale={scale}>
-      <Beam from={[0, 0.3, 0]} to={[0, 0.9, 0]} radius={0.013} />
+      <Beam from={[0, 0.3, 0]} to={[0, hanger, 0]} radius={0.013} />
       <mesh>
         <sphereGeometry args={[0.29, 24, 16]} />
         <meshStandardMaterial

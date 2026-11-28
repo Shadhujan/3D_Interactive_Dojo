@@ -14,7 +14,7 @@ export const random = (seed: number) => {
   return n - Math.floor(n);
 };
 const textureCache = new Map<string, CanvasTexture>();
-type Surface = 'wood' | 'tatami' | 'scroll' | 'ground' | 'cedar' | 'stone' | 'gravel' | 'paper' | 'tile';
+type Surface = 'wood' | 'tatami' | 'scroll' | 'ground' | 'cedar' | 'stone' | 'gravel' | 'paper' | 'tile' | 'upright-cedar';
 const patina: Partial<Record<Surface, { rgb: [number, number, number]; scale: number }>> = {
   ground: { rgb: [111, 126, 92], scale: 0.19 },
   cedar: { rgb: [226, 216, 203], scale: 1 },
@@ -45,8 +45,8 @@ function paintPatina(ctx: CanvasRenderingContext2D, kind: Surface, base: [number
     const pebbles = kind === 'gravel' ? 3800 : 2000;
     for (let i = 0; i < pebbles; i++) {
       const x = random(i+3)*size, y = random(i+9)*size;
-      const r = 0.6 + random(i+299)*2.8;
-      ctx.fillStyle = i % 3 ? 'rgba(50,45,31,.26)' : 'rgba(254,244,199,.21)';
+      const r = 0.6 + random(i+299)*(kind === 'gravel' ? 4.4 : 2.8);
+      ctx.fillStyle = i % 3 ? 'rgba(50,45,31,.26)' : kind === 'gravel' ? 'rgba(254,244,210,.40)' : 'rgba(254,244,199,.21)';
       ctx.beginPath();
       ctx.ellipse(x,y,r,r*(0.49+random(i+17)*0.42),i*2.4,0,2*Math.PI);
       ctx.fill();
@@ -56,6 +56,14 @@ function paintPatina(ctx: CanvasRenderingContext2D, kind: Surface, base: [number
 export function surfaceTexture(kind: Surface): CanvasTexture {
   const cached = textureCache.get(kind);
   if (cached) return cached;
+  if (kind === 'upright-cedar') {
+    const grain = surfaceTexture('cedar').clone();
+    grain.center.set(0.5, 0.5);
+    grain.rotation = Math.PI / 2;
+    grain.needsUpdate = true;
+    textureCache.set(kind, grain);
+    return grain;
+  }
   const canvas = document.createElement('canvas');
   const finish = patina[kind];
   canvas.width = finish ? 384 : 256;
@@ -116,5 +124,23 @@ export function lanternHalo() {
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   textureCache.set('lantern-halo', texture);
+  return texture;
+}
+
+export function shadowFalloff() {
+  const cached = textureCache.get('shadow-falloff');
+  if (cached) return cached;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 64;
+  const ctx = canvas.getContext('2d')!;
+  const ramp = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+  ramp.addColorStop(0, 'rgba(255,255,255,1)');
+  ramp.addColorStop(0.32, 'rgba(255,255,255,.93)');
+  ramp.addColorStop(0.64, 'rgba(255,255,255,.36)');
+  ramp.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = ramp;
+  ctx.fillRect(0, 0, 64, 64);
+  const texture = new CanvasTexture(canvas);
+  textureCache.set('shadow-falloff', texture);
   return texture;
 }
