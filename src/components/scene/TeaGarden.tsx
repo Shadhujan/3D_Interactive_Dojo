@@ -1,9 +1,10 @@
-import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
-import { Group, Mesh, Vector3 } from 'three';
+import { Suspense, useMemo, useRef } from 'react';
+import { createPortal, useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
+import { BufferAttribute, type BufferGeometry, CubicBezierCurve3, DynamicDrawUsage, Group, Mesh, Vector3, type Object3D } from 'three';
 import { teaPose, TEA_DURATION } from '../../experience/rituals';
 import { RETREAT, TRAIL, BRIDGE } from '../../experience/config';
-import { Box, Beam, Interactive, PaperLantern } from './Primitives';
+import { Box, Interactive, PaperLantern } from './Primitives';
 import { StoneLantern } from './Garden';
 import { palette, random } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
@@ -34,7 +35,7 @@ function Bench() {
 }
 
 export function TeaGarden() {
-  const { night } = useExperience();
+  const { night, seat } = useExperience();
   return (
     <group>
       {trailStones.filter(stone => !(Math.abs(stone.x - BRIDGE.x) < BRIDGE.halfWidth && Math.abs(stone.z - BRIDGE.z) < BRIDGE.halfLength + 0.1)).map((stone, i) => (
@@ -68,7 +69,7 @@ export function TeaGarden() {
             <cylinderGeometry args={[0.63, 0.6, 0.09, 32]} />
             <meshStandardMaterial color={palette.cedar} roughness={0.85} />
           </mesh>
-          <TeaService />
+          <Suspense fallback={null}><TeaService /></Suspense>
         </Interactive>
         {[-3.2, 3.2].map(x => (
           <Box key={x} position={[x, 1.25, -2.8]} size={[0.16, 2.5, 0.16]} />
@@ -77,52 +78,153 @@ export function TeaGarden() {
         <PaperLantern position={[-2.5, 1.8, -2.8]} />
         <PaperLantern position={[2.5, 1.8, -2.8]} />
         <pointLight position={[0, 2.1, -1.5]} intensity={night ? 12 : 0} distance={9} color="#ffc78c" />
+        {night && seat?.kind === 'bench' && <>
+          <pointLight position={[-0.62, 1.34, 0.29]} intensity={2.8} distance={2.1} color="#ffae72" />
+          <pointLight position={[0.36, 1.26, -0.53]} intensity={1.3} distance={1.8} color="#a2c4ee" />
+        </>}
       </group>
     </group>
   );
 }
 
+const serviceUrl = `${import.meta.env.BASE_URL}models/ember-slip.glb`;
+
+const fillRise = 0.046;
+
+const streamSteps = 16;
+const streamSides = 8;
+const streamAxis = new Vector3(0, 0, 1);
+
+function prepareStream(geometry: BufferGeometry) {
+  const positions = new BufferAttribute(new Float32Array((streamSteps + 1) * streamSides * 3), 3);
+  positions.setUsage(DynamicDrawUsage);
+  geometry.setAttribute('position', positions);
+  const indices = [];
+  for (let i = 0; i < streamSteps; i++) {
+    for (let j = 0; j < streamSides; j++) {
+      const a = i * streamSides + j;
+      const b = i * streamSides + (j + 1) % streamSides;
+      indices.push(a, a + streamSides, b, b, a + streamSides, b + streamSides);
+    }
+  }
+  geometry.setIndex(indices);
+}
+
+function shapeStream(
+  geometry: BufferGeometry, curve: CubicBezierCurve3, age: number,
+  center: Vector3, tangent: Vector3, normal: Vector3, binormal: Vector3,
+) {
+  const position = geometry.getAttribute('position');
+  for (let i = 0; i <= streamSteps; i++) {
+    const t = i / streamSteps;
+    curve.getPoint(t, center);
+    curve.getTangent(t, tangent);
+    normal.crossVectors(tangent, streamAxis).normalize();
+    binormal.crossVectors(normal, tangent);
+    const radius = (0.0044 - t * 0.0013) * (1 + Math.sin(t * 24 - age * 15) * 0.12);
+    for (let j = 0; j < streamSides; j++) {
+      const a = j * Math.PI * 2 / streamSides;
+      const u = Math.cos(a) * radius;
+      const v = Math.sin(a) * radius;
+      position.setXYZ(i * streamSides + j,
+        center.x + normal.x * u + binormal.x * v,
+        center.y + normal.y * u + binormal.y * v,
+        center.z + normal.z * u + binormal.z * v,
+      );
+    }
+  }
+  position.needsUpdate = true;
+  geometry.computeVertexNormals();
+}
+
+function anchor(service: Object3D, name: string) {
+  const node = service.getObjectByName(name);
+  if (!node) throw new Error(`Tea service is missing ${name}`);
+  return node;
+}
+
 function TeaService() {
   const { teaCount, reducedMotion } = useExperience();
-  const pot = useRef<Group>(null), stream = useRef<Mesh>(null), tea = useRef<Mesh>(null), steam = useRef<Group>(null);
+  const { scene } = useGLTF(serviceUrl);
+  const model = useMemo(() => {
+    const service = scene.clone(true);
+    service.traverse(node => {
+      if (node instanceof Mesh) node.castShadow = node.receiveShadow = true;
+    });
+    const pivot = anchor(service, 'PourPivot');
+    const fillTarget = anchor(service, 'CupFillTarget');
+    return {
+      service, pivot, rest: pivot.position.clone(),
+      tip: anchor(service, 'SpoutTip'), fillTarget,
+      companion: anchor(service, 'CompanionCup'),
+    };
+  }, [scene]);
+
+  const root = useRef<Group>(null);
+  const stream = useRef<Mesh>(null);
+  const tea = useRef<Mesh>(null);
+  const steam = useRef<Group>(null);
   const event = useRef({ count: 0, at: -100 });
-  const tip = useMemo(() => new Vector3(), []), cup = useMemo(() => new Vector3(0.3, 0.7, 0.2), []);
+  const points = useMemo(() => ({
+    curve: new CubicBezierCurve3(),
+    center: new Vector3(), tangent: new Vector3(), normal: new Vector3(), binormal: new Vector3(),
+  }), []);
+
   useFrame(({ clock }) => {
-    if (!pot.current || !stream.current || !tea.current) return;
+    if (!root.current || !stream.current || !tea.current) return;
     if (event.current.count !== teaCount) event.current = { count: teaCount, at: clock.elapsedTime };
-    const age = reducedMotion ? TEA_DURATION : clock.elapsedTime - event.current.at;
-    const pose = teaPose(age);
-    pot.current.position.set(-0.03 * pose.lift, 0.76 + 0.38 * pose.lift, 0.2 * pose.lift);
-    pot.current.rotation.z = -0.75 * pose.tilt;
-    tip.set(0.28, 0.09, 0).applyEuler(pot.current.rotation).add(pot.current.position);
+    const pose = teaPose(reducedMotion ? TEA_DURATION : clock.elapsedTime - event.current.at);
+    model.pivot.position.set(
+      model.rest.x - 0.03 * pose.lift,
+      model.rest.y + 0.38 * pose.lift,
+      model.rest.z + 0.2 * pose.lift,
+    );
+    model.pivot.rotation.set(0, 0, -0.75 * pose.tilt);
+    const fill = teaCount > 0 ? pose.fill : 0;
+    tea.current.position.y = (fill - 1) * fillRise;
+    tea.current.scale.setScalar(0.0432 + fill * 0.0106);
+
     stream.current.visible = pose.pouring && teaCount > 0 && !reducedMotion;
-    stream.current.position.copy(tip).add(cup).multiplyScalar(0.5);
-    stream.current.scale.set(1, tip.distanceTo(cup), 1);
-    stream.current.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), tip.sub(cup).normalize());
-    tea.current.position.y = 0.025 + (teaCount > 0 ? pose.fill : 0) * 0.046;
+    if (stream.current.visible) {
+      const geometry = stream.current.geometry;
+      if (!geometry.index) prepareStream(geometry);
+      const { curve, center, tangent, normal, binormal } = points;
+      root.current.worldToLocal(model.tip.getWorldPosition(curve.v0));
+      root.current.worldToLocal(tea.current.getWorldPosition(curve.v3));
+      const fall = curve.v0.y - curve.v3.y;
+      curve.v1.set(curve.v0.x + 0.034, curve.v0.y - fall * 0.21, curve.v0.z);
+      curve.v2.set(curve.v3.x - 0.004, curve.v3.y + fall * 0.39, curve.v3.z);
+      shapeStream(geometry, curve, clock.elapsedTime, center, tangent, normal, binormal);
+    }
+
     if (steam.current) {
       steam.current.visible = teaCount > 0;
       steam.current.children.forEach((child, i) => {
         const t = reducedMotion ? i / 5 : (clock.elapsedTime * 0.23 + i / 5) % 1;
-        child.position.set(0.3 + Math.sin(t * 5 + i) * 0.045, 0.75 + t * 0.55, 0.2);
+        child.position.set(Math.sin(t * 5 + i) * 0.045, 0.03 + t * 0.55, 0);
         child.scale.setScalar(0.5 + t);
       });
     }
   });
-  return <group>
-    <group ref={pot} position={[0, 0.76, 0]}>
-      <mesh scale={[1, 0.8, 1]} castShadow><sphereGeometry args={[0.16, 16, 12]} /><meshStandardMaterial color="#4f7167" roughness={0.35} /></mesh>
-      <mesh position={[0, 0.13, 0]}><sphereGeometry args={[0.035, 10, 8]} /><meshStandardMaterial color="#476256" /></mesh>
-      <Beam from={[0.11, 0.01, 0]} to={[0.28, 0.09, 0]} radius={0.035} color="#4f7167" />
-      <mesh position={[-0.15, 0.02, 0]} rotation={[0, Math.PI / 2, 0]}><torusGeometry args={[0.115, 0.018, 8, 20]} /><meshStandardMaterial color="#4f7167" /></mesh>
-    </group>
-    <mesh ref={stream} visible={false}><cylinderGeometry args={[0.009, 0.012, 1, 6]} /><meshBasicMaterial color="#c8ae72" transparent opacity={0.65} depthWrite={false} /></mesh>
-    {[-1, 1].map(side => <group key={side} position={[side * 0.3, 0.63, 0.2]}>
-      <mesh position={[0, 0.045, 0]}><cylinderGeometry args={[0.065, 0.045, 0.09, 16, 1, true]} /><meshStandardMaterial color="#e5d6b4" roughness={0.5} side={2} /></mesh>
-      <mesh ref={side === 1 ? tea : undefined} position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[0.052, 16]} /><meshStandardMaterial color="#645238" roughness={0.2} /></mesh>
-    </group>)}
-    <group ref={steam} visible={false}>{Array.from({ length: 5 }, (_, i) => <mesh key={i}>
-      <sphereGeometry args={[0.03, 8, 6]} /><meshBasicMaterial color="#f5ead7" transparent opacity={0.13} depthWrite={false} />
-    </mesh>)}</group>
+
+  return <group ref={root} position={[0, 0.625, 0]}>
+    <primitive object={model.service} dispose={null} />
+    <mesh name="TeaStream" ref={stream} visible={false} frustumCulled={false}>
+      <meshStandardMaterial color="#cf8c46" roughness={0.24} metalness={0} emissive="#a65118" emissiveIntensity={0.22} transparent opacity={0.84} depthWrite={false} />
+    </mesh>
+    {createPortal(<>
+      <mesh name="TeaSurface" ref={tea} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[1, 48]} />
+        <meshStandardMaterial color="#645238" roughness={0.2} />
+      </mesh>
+      <group ref={steam} visible={false}>{Array.from({ length: 5 }, (_, i) => <mesh key={i}>
+        <sphereGeometry args={[0.03, 8, 6]} />
+        <meshBasicMaterial color="#f5ead7" transparent opacity={0.13} depthWrite={false} />
+      </mesh>)}</group>
+    </>, model.fillTarget)}
+    {createPortal(<mesh position={[0, model.fillTarget.position.y - fillRise, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      <circleGeometry args={[0.0432, 48]} />
+      <meshStandardMaterial color="#645238" roughness={0.2} />
+    </mesh>, model.companion)}
   </group>;
 }
