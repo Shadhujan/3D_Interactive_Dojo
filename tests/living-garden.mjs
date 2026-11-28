@@ -13,7 +13,7 @@ async function moduleUrl(path, dependencies = {}) {
 const configUrl = await moduleUrl('../src/experience/config.ts');
 const config = await import(configUrl);
 const { POND, STREAM, BRIDGE, streamZ, isBlocked, floorHeight, GROUND_Y } = config;
-const { feedingSpot, koiTarget, teaPose, teaSurfaceEffects, TEA_DURATION } = await import(await moduleUrl('../src/experience/rituals.ts', { './config': configUrl }));
+const { feedingSpot, koiTarget, koiWakeStrength, teaPose, teaSurfaceEffects, TEA_DURATION } = await import(await moduleUrl('../src/experience/rituals.ts', { './config': configUrl }));
 const { journey } = await import(await moduleUrl('../src/experience/journey.ts'));
 const { createGroundGeometry, createStreamGeometry } = await import(await moduleUrl('../src/components/scene/landscapeGeometry.ts', {
   '../../experience/config': configUrl,
@@ -51,6 +51,13 @@ check('Fish gather around separate points and leave when the food is gone', () =
   assert.equal(koiTarget(0, 15.6, feed).feeding, false);
   const replacement = { serial: 2, at: 15.6, ...feedingSpot(2) };
   assert.equal(koiTarget(0, 15.6, replacement).feeding, true);
+});
+check('Koi wake is absent when still and gets stronger at a moving turn without overshooting', () => {
+  assert.equal(koiWakeStrength(0, 2), 0);
+  assert.ok(koiWakeStrength(0.42, 0) > 0);
+  assert.ok(koiWakeStrength(0.42, 0.7) > koiWakeStrength(0.42, 0));
+  assert.equal(koiWakeStrength(0.42, -0.7), koiWakeStrength(0.42, 0.7));
+  assert.ok(koiWakeStrength(20, 20) <= 0.46);
 });
 check('Tea pours only while the pot is lifted, then returns to rest with a full cup', () => {
   assert.deepEqual(teaPose(0), { lift: 0, tilt: 0, pouring: false, fill: 0 });

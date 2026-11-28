@@ -1,5 +1,10 @@
 # Upgrade notes
 
+## Koi pond day/night surface pass
+
+- Replace center rings with small, shore-faded wakes anchored to each fish's rendered position and heading. Wakes grow with movement and turn speed, and are suppressed in reduced motion.
+- Preserve the pond footprint, water level, basin, swim paths, feeding, and player collision. Add a cool daylight sheen and a faint amber nighttime sheen on the shoji side; these are surface shading, not a full fluid or reflection simulation.
+
 ## Ember & Slip: four-leg night reference
 
 - Rebuild the tea table on four splayed cedar legs, with the tabletop and teaware kept on the same local plane. The seated camera frames the feet on both landscape and portrait viewports; it widens smoothly during the lift to keep the handle in frame and does not change the standing camera settings.

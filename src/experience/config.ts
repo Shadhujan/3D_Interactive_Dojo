@@ -7,6 +7,7 @@ export const GROUND_RADIUS = WORLD_RADIUS + 1.8;
 export const GROUND_Y = -0.05;
 export const ISLAND_BOTTOM = -2.6;
 export const POND = { x: -11, z: 3, rx: 4.1, rz: 3.2, waterY: -0.14, bedY: -1.25, fishY: -0.52 };
+export const POND_SURFACE_SCALE = 0.975;
 export const SAKURA = { x: 10, z: 7, h: 5.2 };
 export const BONSAI = { x: -3.6, z: 7.35, radius: 0.67 };
 export const RETREAT = { x: -22, z: 16, radius: 4.3 };

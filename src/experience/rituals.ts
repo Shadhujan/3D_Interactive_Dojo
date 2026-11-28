@@ -27,6 +27,10 @@ const smooth = (t: number) => {
   const v = Math.max(0, Math.min(1, t));
   return v * v * (3 - 2 * v);
 };
+/** Surface wake follows actual motion; turn strength makes the streaks readable in bursts. */
+export function koiWakeStrength(speed: number, turn: number) {
+  return smooth((speed - 0.055) / 0.39) * (0.13 + 0.33 * smooth((Math.abs(turn) - 0.10) / 0.76));
+}
 export function teaPose(age: number) {
   const lift = smooth(age / 0.9) * (1 - smooth((age - 3.7) / 1.1));
   const tilt = smooth((age - 0.8) / 0.7) * (1 - smooth((age - teaStreamEnd) / 0.5));
