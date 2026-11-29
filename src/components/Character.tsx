@@ -6,7 +6,15 @@ import { journey } from '../experience/journey';
 import { VisitorAvatar } from './VisitorAvatar';
 import { floorHeight, isBlocked, views, type ObjectId } from '../experience/config';
 
-export function Character() {
+export interface CharacterWalkArea {
+  spawn: readonly [number, number, number];
+  target: readonly [number, number, number];
+  eyeHeight: (x: number, z: number) => number;
+  floorHeight: (x: number, z: number) => number;
+  isBlocked: (x: number, z: number) => boolean;
+}
+
+export function Character({ walkArea }: { walkArea?: CharacterWalkArea } = {}) {
   const experience = useExperience();
   const { mode, destination, viewRevision, blockedUI, sensitivity, tourStep } = experience;
   const { camera, gl } = useThree();
@@ -29,16 +37,18 @@ export function Character() {
   const back = useMemo(() => new Vector3(), []);
   useEffect(() => { tourWaypoint.current = 0; }, [tourStep]);
   const up = useMemo(() => new Vector3(0, 1, 0), []);
+  const sampleFloor = walkArea?.floorHeight ?? floorHeight;
 
   useEffect(() => {
     if (mode !== 'walk') return;
     const view = views[destination];
-    camera.position.set(...view.spawn);
-    camera.lookAt(view.target[0], camera.position.y, view.target[2]);
+    camera.position.set(...(walkArea?.spawn ?? view.spawn));
+    if (walkArea) camera.lookAt(...walkArea.target);
+    else camera.lookAt(view.target[0], camera.position.y, view.target[2]);
     rotation.current.setFromQuaternion(camera.quaternion, 'YXZ');
-    latest.current.playerPosition.current = { x: camera.position.x, y: floorHeight(camera.position.x, camera.position.z), z: camera.position.z, yaw: rotation.current.y + Math.PI, speed: 0 };
+    latest.current.playerPosition.current = { x: camera.position.x, y: sampleFloor(camera.position.x, camera.position.z), z: camera.position.z, yaw: rotation.current.y + Math.PI, speed: 0 };
     jump.current = { height: 0, velocity: 0 };
-  }, [camera, destination, viewRevision, mode]);
+  }, [camera, destination, viewRevision, mode, sampleFloor, walkArea]);
 
   useEffect(() => {
     if (mode !== 'walk' || blockedUI) {
@@ -73,7 +83,12 @@ export function Character() {
         }
       }
       dragging.current = { active: true, x: event.clientX, y: event.clientY, id: event.pointerId };
-      canvas.setPointerCapture(event.pointerId);
+      try {
+        if (document.pointerLockElement !== canvas) canvas.setPointerCapture(event.pointerId);
+      } catch (error) {
+        // Pointer lock can arrive between the check and the capture request.
+        if (!(error instanceof DOMException && error.name === 'InvalidStateError')) throw error;
+      }
     }
     function pointerMove(event: PointerEvent) {
       const drag = dragging.current;
@@ -188,24 +203,30 @@ export function Character() {
         }
       }
     }
-    if (!isBlocked(player.x + direction.x, player.z, state.doorsOpen)) player.x += direction.x;
-    if (!isBlocked(player.x, player.z + direction.z, state.doorsOpen)) player.z += direction.z;
+    const blocked = walkArea?.isBlocked ?? isBlocked;
+    if (!blocked(player.x + direction.x, player.z, state.doorsOpen)) player.x += direction.x;
+    if (!blocked(player.x, player.z + direction.z, state.doorsOpen)) player.z += direction.z;
     player.speed = Math.hypot(player.x - beforeX, player.z - beforeZ) / Math.max(dt, 0.001);
     if (player.speed > 0.02) player.yaw = Math.atan2(player.x - beforeX, player.z - beforeZ);
+    const eyeHeight = walkArea?.eyeHeight(player.x, player.z) ?? 1.7;
     const air = jump.current;
+    if (walkArea && eyeHeight < walkArea.eyeHeight(walkArea.spawn[0], walkArea.spawn[2]) - 0.1) {
+      air.height = 0;
+      air.velocity = 0;
+    }
     if (air.height > 0 || air.velocity > 0) {
       air.velocity -= 9.8 * dt;
       air.height = Math.max(0, air.height + air.velocity * dt);
       if (!air.height) air.velocity = 0;
     }
-    player.y = floorHeight(player.x, player.z) + air.height;
+    player.y = sampleFloor(player.x, player.z) + air.height;
     camera.quaternion.setFromEuler(rotation.current);
-    if (state.perspective === 'first') camera.position.set(player.x, player.y + 1.7, player.z);
+    if (state.perspective === 'first') camera.position.set(player.x, player.y + eyeHeight, player.z);
     else {
       target.set(player.x, player.y + 1.35, player.z);
       back.set(0, 0.35, 4.3).applyEuler(rotation.current);
       desired.copy(target).add(back);
-      desired.setY(Math.max(floorHeight(desired.x, desired.z) + 0.25, desired.y));
+      desired.setY(Math.max(sampleFloor(desired.x, desired.z) + 0.25, desired.y));
       // Pull the follow camera forward before it can pass through the dojo or bridge.
       const obstacles: Object3D[] = [];
       scene.traverse(object => { if (object.userData.cameraObstacle) obstacles.push(object); });
@@ -217,7 +238,7 @@ export function Character() {
       camera.position.copy(desired);
       camera.lookAt(target);
     }
-    if (clock.elapsedTime > nextRay.current) {
+    if (!walkArea && clock.elapsedTime > nextRay.current) {
       nextRay.current = clock.elapsedTime + 0.12;
       raycaster.current.far = state.perspective === 'third' ? 9 : 4.5;
       raycaster.current.setFromCamera(center, camera);

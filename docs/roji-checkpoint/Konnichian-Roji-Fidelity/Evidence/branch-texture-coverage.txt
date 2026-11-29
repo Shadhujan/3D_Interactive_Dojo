@@ -1,0 +1,25 @@
+Canopy_mature_evergreen_oak_leaves black center % 0.0 median [71. 92. 50.] UV 201176
+Canopy_olive_grey_bough_bark_Wood black center % 0.0 median [70. 65. 51.] UV 86520
+Canopy_softer_leaf_tips black center % 0.0 median [ 90. 109.  59.] UV 59036
+Eastern_Ground black center % 0.0 median [78. 97. 45.] UV 29952
+Garden_Granite black center % 0.0 median [71. 75. 74.] UV 9680
+Ground_fallen_pine_needles black center % 0.0 median [101.  71.  42.] UV 4628
+Ground_living_moss_shoots black center % 0.0 median [ 80. 106.  40.] UV 85660
+Pine_Bark black center % 0.0 median [86. 61. 45.] UV 29324
+Pine_evergreen_needles black center % 0.0 median [63. 93. 42.] UV 138396
+Planting_bamboo_culms_Wood black center % 0.0 median [ 93. 105.  64.] UV 43764
+Planting_bend_and_wall_deep_evergreen black center % 0.0 median [60. 82. 50.] UV 149600
+Planting_camellia_like_evergreen black center % 0.0 median [65. 91. 54.] UV 579040
+Planting_dense_low_evergreen_at_the_bend black center % 0.0 median [67. 87. 48.] UV 49520
+Planting_low_woodland_broadleaf black center % 0.0 median [ 88. 111.  63.] UV 1452
+Planting_slender_bamboo_foliage black center % 0.0 median [79. 98. 64.] UV 149940
+Planting_small_azalea_like_foliage black center % 0.0 median [ 88. 108.  55.] UV 565760
+Roji_Ground black center % 0.0 median [79. 96. 45.] UV 66560
+Shrub_Wood black center % 0.0 median [78. 64. 50.] UV 417412
+Stones_Treads black center % 0.0 median [72. 76. 74.] UV 2208
+Undergrowth_fern_pinnae black center % 0.0 median [ 75. 112.  45.] UV 34200
+Undergrowth_woodland_sedge black center % 0.0 median [ 84. 105.  52.] UV 40380
+Undergrowth_woodland_sedge_Wood black center % 0.0 median [ 84. 105.  52.] UV 20520
+Wall_Cedar black center % 0.0 median [78. 64. 50.] UV 1404
+Wall_Plasters black center % 0.0 median [104.  95.  78.] UV 324
+Wall_Return black center % 0.0 median [80.  99.5 46. ] UV 12

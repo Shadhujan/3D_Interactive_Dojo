@@ -1,0 +1,30 @@
+Roji | Konnichian Tea Garden Study
+Standalone Blender study for Shadhujan/3D_Interactive_Dojo
+
+Visual reference
+
+Urasenke Konnichian, Kyoto. The Roji (Dewy Path) photograph informed the wet
+stepping stones and broken moss edge. The Hosensai garden description
+informed the choice of an aged Japanese red pine.
+https://www.urasenke.or.jp/texte/about/konnichian/
+https://www.urasenke.or.jp/wordpress/wp-content/themes/urasenke/assets/img/texte/about/modal_img05.jpg
+
+Asset sources and redistribution
+
+The pine trunk, limbs, roots and needles use original Blender meshes, as do
+the ferns, sedges, shrubs, moss, needle litter, terrain, granite steps and
+gravel, clay wall and cedar trim. Bark, foliage, soil, stone and enclosure
+surfaces use original procedural Blender materials.
+
+Original study assets are supplied under CC0 1.0 Universal.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Urasenke's photographs are visual references. The scene uses zero imported
+models, textures, photographs or HDRIs.
+
+Revision asset sources
+
+The curled broadleaf litter, camellia-like shrubs, azalea-like underplanting,
+woodland broadleaf rosettes and bamboo are original editable Blender meshes.
+The revised roots, terrain and stone profiles are original to the study.
+Their procedural materials and geometry are supplied under the same CC0 1.0 terms.

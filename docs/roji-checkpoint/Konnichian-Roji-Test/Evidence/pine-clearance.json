@@ -1,0 +1,37 @@
+{
+  "method": "Nearest pine mesh triangle to recorded first-person camera positions, with six interpolation intervals between stored samples",
+  "passes": [
+    {
+      "mode": "daylight",
+      "minimumMeters": 0.1888876025749622,
+      "nearest": {
+        "eye": [
+          0.4204243804421961,
+          1.435723498773924,
+          -2.6411243566659306
+        ],
+        "surface": [
+          0.531150684576524,
+          1.5853092933180393,
+          -2.608839653633768
+        ]
+      }
+    },
+    {
+      "mode": "dusk",
+      "minimumMeters": 0.2311832261005275,
+      "nearest": {
+        "eye": [
+          0.34686363697905565,
+          1.4336157445302815,
+          -2.6183553918797404
+        ],
+        "surface": [
+          0.4831053787738699,
+          1.6196203691317914,
+          -2.601439380239458
+        ]
+      }
+    }
+  ]
+}

@@ -66,7 +66,7 @@ function Modal({
     </dialog>
   );
 }
-function TouchControls() {
+export function TouchControls() {
   const { movement, hovered, interact, blockedUI, interactionPoint } = useExperience();
   useEffect(() => {
     const clear = () => {

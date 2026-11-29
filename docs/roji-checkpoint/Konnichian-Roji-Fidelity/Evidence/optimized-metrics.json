@@ -1,0 +1,69 @@
+{
+  "mode": "optimized",
+  "url": "http://127.0.0.1:4176/roji-test.html?evidence=1&clean=1",
+  "cacheDisabled": true,
+  "viewport": [
+    1200,
+    800
+  ],
+  "errors": [],
+  "network": [
+    {
+      "url": "http://127.0.0.1:4176/previews/roji/Roji-Walk-v3.glb",
+      "status": 200
+    }
+  ],
+  "browser": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.36",
+    "revision": "@14d6f648e8cd7ad750a4044200ce94d3321be260",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "environment": {
+    "readyMs": 18343.699999809265,
+    "assetFetchMs": 1905.3000001907349,
+    "transferBytes": 18318924,
+    "renderer": "ANGLE (Intel, Intel(R) UHD Graphics (0x00009B41) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "canvas": [
+      1200,
+      800
+    ]
+  },
+  "start": {
+    "position": [
+      -2.5799999237,
+      1.6200000048,
+      5.5500001907
+    ],
+    "direction": [
+      0.328701434834484,
+      0.025204177772291367,
+      -0.9440975141162984
+    ],
+    "triangles": 268256,
+    "calls": 18
+  },
+  "end": {
+    "position": [
+      1.5559026913008474,
+      1.8341033084930647,
+      -5.276844424692838
+    ],
+    "direction": [
+      0.328701434834484,
+      0.025204177772291367,
+      -0.9440975141162984
+    ],
+    "triangles": 259904,
+    "calls": 17
+  },
+  "walk": {
+    "pointerLock": false,
+    "frames": 225,
+    "seconds": 4.952600000000006,
+    "meanFps": 45.43068287364208,
+    "p95FrameMs": 34.5,
+    "reachedBend": true
+  }
+}

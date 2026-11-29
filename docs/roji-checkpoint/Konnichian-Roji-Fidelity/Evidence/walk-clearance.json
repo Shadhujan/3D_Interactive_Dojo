@@ -1,0 +1,79 @@
+{
+  "source": "Cache-disabled first-person keyboard walk, interpolated between captured frames.",
+  "glbSha256": "61d913112fa835cb9938aeec10901a39e9d682546081cff44a7f0195622f3deb",
+  "glbBytes": 565813228,
+  "browserBodyBytes": 565813228,
+  "camera": {
+    "aspectRatio": 1.5,
+    "yfov": 0.809783543338597,
+    "zfar": 120,
+    "znear": 0.03999999910593033
+  },
+  "start": {
+    "eye": [
+      -2.5799999237,
+      1.6200000048,
+      5.5500001907
+    ],
+    "floor": -0.11560802929540674
+  },
+  "end": {
+    "eye": [
+      1.9965187412795868,
+      1.8594059429161778,
+      -5.229139859518041
+    ],
+    "floor": 0.12379790882077105
+  },
+  "positionsChecked": 390,
+  "maximumPathStepM": 0.04,
+  "maximumVerticalStepM": 0.06,
+  "searchRadiusM": 0.75,
+  "aboveFloorM": 0.1,
+  "groups": {
+    "Shrub_Wood": {
+      "candidates": 161429,
+      "minEyeMeters": 0.75,
+      "minBodyColumnMeters": 0.2905721083583297,
+      "nearestBodyPoint": [
+        -1.0872758479436706,
+        0.5164701515257565,
+        2.133556880096511
+      ]
+    },
+    "Planting_bamboo_culms_Wood": {
+      "candidates": 0,
+      "minEyeMeters": 0.75,
+      "minBodyColumnMeters": 0.75,
+      "nearestBodyPoint": null
+    },
+    "Canopy_olive_grey_bough_bark_Wood": {
+      "candidates": 0,
+      "minEyeMeters": 0.75,
+      "minBodyColumnMeters": 0.75,
+      "nearestBodyPoint": null
+    },
+    "Undergrowth_woodland_sedge_Wood": {
+      "candidates": 16110,
+      "minEyeMeters": 0.75,
+      "minBodyColumnMeters": 0.2656297952483086,
+      "nearestBodyPoint": [
+        -1.6055661643371562,
+        0.3646548146575286,
+        3.91251379250276
+      ]
+    },
+    "Pine_Bark": {
+      "candidates": 10835,
+      "minEyeMeters": 0.2117720363114496,
+      "minBodyColumnMeters": 0.2117720363114496,
+      "nearestBodyPoint": [
+        0.3488039393597467,
+        1.453879685995222,
+        -2.571799939178308
+      ]
+    }
+  },
+  "minSampledBodyClearanceM": 0.2117720363114496,
+  "conservativeBodyColumnClearanceM": 0.1617720363114496
+}

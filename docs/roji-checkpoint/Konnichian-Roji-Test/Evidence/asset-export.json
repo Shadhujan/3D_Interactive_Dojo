@@ -1,0 +1,33 @@
+{
+  "source": "C:\\Users\\testuser\\Dojo-Tea-QA\\Konnichian-Blender-Study\\Roji-Konnichian-Wide-v3.blend",
+  "sourceSha256": "A081DFC1FABD1D5BBFF520F138C30327F4877E8AED2878BEE531DAAFAB4D2659",
+  "cloudSourceRevision": 7,
+  "cloudExportRevision": 9,
+  "blender": "5.2.0 LTS",
+  "model": "C:\\Users\\testuser\\Dojo-Tea-Review\\public\\previews\\roji\\Roji-Walk-v3.glb",
+  "bytes": 18318624,
+  "sha256": "79062934B110F07EDBF6EF4C71E4A1676DFE5AE4DC07C99EC813E92476F37522",
+  "triangles": 268256,
+  "groups": [
+    "Canopy_Boughs",
+    "Foliage_Bamboo",
+    "Foliage_Canopy_East",
+    "Foliage_Canopy_West",
+    "Foliage_Moss",
+    "Foliage_Pine",
+    "Foliage_Shrubs_East",
+    "Foliage_Shrubs_West",
+    "Foliage_Undergrowth",
+    "Litter",
+    "Pine_Bark",
+    "Plant_Stems",
+    "Roji_FarGround",
+    "Roji_Ground",
+    "Stones_Gravel",
+    "Stones_Treads",
+    "Wall_Cedar",
+    "Wall_Clay"
+  ],
+  "vertexColorPrimitives": 17,
+  "bakedGroundTextureCount": 1
+}

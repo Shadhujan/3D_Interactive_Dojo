@@ -1,0 +1,854 @@
+{
+  "blender": "5.2.0 LTS",
+  "sourceSha256": "a081dfc1fabd1d5bbff520f138c30327f4877e8aed2878bee531daafab4d2659",
+  "groups": [
+    {
+      "name": "Roji_Ground",
+      "mode": "planar",
+      "objects": {
+        "Terrain | sculpted beds and worn footpath": 66560
+      },
+      "maps": {
+        "BaseColor": 4096,
+        "Normal": 4096,
+        "Roughness": 4096
+      }
+    },
+    {
+      "name": "Stones_Treads",
+      "mode": "smart",
+      "objects": {
+        "Stepping stone 01": 118,
+        "Stepping stone 02": 118,
+        "Stepping stone 03": 86,
+        "Stepping stone 04": 102,
+        "Stepping stone 05": 126,
+        "Stepping stone 06": 118,
+        "Stepping stone 07": 118,
+        "Stepping stone 08": 126,
+        "Stepping stone 09": 86,
+        "Stepping stone 10": 126,
+        "Stepping stone 11": 118,
+        "Stepping stone 12": 118,
+        "Stepping stone 13": 86,
+        "Stepping stone 14": 102,
+        "Stepping stone 15": 118,
+        "Stepping stone 16": 102,
+        "Stepping stone 17": 126,
+        "Stepping stone 18": 102,
+        "Stepping stone 19": 126,
+        "Stepping stone 20": 86
+      },
+      "maps": {
+        "BaseColor": 4096,
+        "Normal": 4096,
+        "Roughness": 4096
+      }
+    },
+    {
+      "name": "Eastern_Ground",
+      "mode": "planar",
+      "objects": {
+        "Terrain | far eastern bed": 29952
+      },
+      "maps": {
+        "BaseColor": 4096,
+        "Normal": 4096,
+        "Roughness": 4096
+      }
+    },
+    {
+      "name": "Garden_Granite",
+      "mode": "smart",
+      "objects": {
+        "Bed rock 01": 106,
+        "Bed rock 02": 116,
+        "Bed rock 03": 126,
+        "Bed rock 04": 116,
+        "Bed rock 05": 86,
+        "Bed rock 06": 96,
+        "Bed rock 07": 126,
+        "Bed rock 08": 86,
+        "Bed rock 09": 96,
+        "Bed rock 10": 116,
+        "Path gravel 01": 116,
+        "Path gravel 02": 86,
+        "Path gravel 03": 126,
+        "Path gravel 04": 86,
+        "Path gravel 05": 116,
+        "Path gravel 06": 116,
+        "Path gravel 07": 116,
+        "Path gravel 08": 106,
+        "Path gravel 09": 106,
+        "Path gravel 10": 86,
+        "Path gravel 11": 126,
+        "Path gravel 12": 86,
+        "Path gravel 14": 96,
+        "Path gravel 15": 126,
+        "Path gravel 16": 86,
+        "Path gravel 17": 96,
+        "Path gravel 18": 96,
+        "Path gravel 21": 96,
+        "Path gravel 22": 126,
+        "Path gravel 23": 86,
+        "Path gravel 24": 106,
+        "Path gravel 27": 126,
+        "Path gravel 28": 106,
+        "Path gravel 29": 96,
+        "Path gravel 30": 96,
+        "Path gravel 31": 86,
+        "Path gravel 32": 96,
+        "Path gravel 33": 126,
+        "Path gravel 34": 126,
+        "Path gravel 35": 106,
+        "Path gravel 36": 126,
+        "Path gravel 37": 116,
+        "Path gravel 38": 126,
+        "Path gravel 39": 126,
+        "Path gravel 41": 96,
+        "Path gravel 42": 126,
+        "Path gravel 43": 86,
+        "Path gravel 44": 126,
+        "Path gravel 45": 126,
+        "Path gravel 46": 86,
+        "Path gravel 47": 86,
+        "Path gravel 48": 116,
+        "Path gravel 49": 116,
+        "Path gravel 50": 86,
+        "Path gravel 51": 116,
+        "Path gravel 52": 126,
+        "Path gravel 53": 126,
+        "Path gravel 54": 116,
+        "Path gravel 55": 106,
+        "Path gravel 57": 96,
+        "Path gravel 58": 116,
+        "Path gravel 59": 126,
+        "Path gravel 60": 126,
+        "Path gravel 61": 96,
+        "Path gravel 62": 116,
+        "Path gravel 63": 126,
+        "Path gravel 66": 116,
+        "Path gravel 67": 86,
+        "Path gravel 68": 96,
+        "Path gravel 69": 116,
+        "Path gravel 70": 116,
+        "Path gravel 71": 96,
+        "Path gravel 72": 106,
+        "Path gravel 73": 126,
+        "Path gravel 74": 96,
+        "Path gravel 75": 126,
+        "Path gravel 76": 126,
+        "Path gravel 77": 86,
+        "Path gravel 78": 96,
+        "Path gravel 79": 126,
+        "Path gravel 80": 86,
+        "Path gravel 81": 86,
+        "Path gravel 82": 106,
+        "Path gravel 84": 126,
+        "Path gravel 85": 86,
+        "Path gravel 86": 106,
+        "Path gravel 89": 86,
+        "Path gravel 90": 126,
+        "Path gravel 91": 86,
+        "Path gravel 92": 116
+      },
+      "maps": {
+        "BaseColor": 2048,
+        "Normal": 2048,
+        "Roughness": 2048
+      }
+    },
+    {
+      "name": "Wall_Return",
+      "mode": "smart",
+      "objects": {
+        "Enclosure | hidden ground return": 12
+      },
+      "maps": {
+        "BaseColor": 1024,
+        "Normal": 1024,
+        "Roughness": 1024
+      }
+    },
+    {
+      "name": "Pine_Bark",
+      "mode": "smart",
+      "objects": {
+        "Pine | curved trunk": 2552,
+        "Pine | scaffold limb 01": 528,
+        "Pine | scaffold limb 02": 528,
+        "Pine | scaffold limb 03": 432,
+        "Pine | scaffold limb 04": 528,
+        "Pine | scaffold limb 05": 432,
+        "Pine | scaffold limb 06": 432,
+        "Pine | scaffold limb 07": 336,
+        "Pine | scaffold limb 08": 336,
+        "Pine | scaffold limb 09": 336,
+        "Pine | surface root 01": 484,
+        "Pine | surface root 02": 484,
+        "Pine | surface root 03": 484,
+        "Pine | surface root 04": 484,
+        "Pine | surface root 05": 484,
+        "Pine | surface root 06": 484,
+        "Pine | surface root 07": 484,
+        "Pine | branchlets 01": 1176,
+        "Pine | branchlets 02": 1176,
+        "Pine | branchlets 03": 720,
+        "Pine | branchlets 04": 1176,
+        "Pine | branchlets 05": 936,
+        "Pine | branchlets 06": 936,
+        "Pine | branchlets 07": 480,
+        "Pine | branchlets 08": 696,
+        "Pine | branchlets 09": 480,
+        "Pine | upper crown shoots": 240,
+        "Pine | outer leaders 01": 1440,
+        "Pine | outer leaders 02": 1440,
+        "Pine | outer leaders 03": 1144,
+        "Pine | outer leaders 04": 1440,
+        "Pine | outer leaders 05": 1440,
+        "Pine | outer leaders 06": 1144,
+        "Pine | outer leaders 07": 1144,
+        "Pine | outer leaders 08": 1144,
+        "Pine | outer leaders 09": 1144
+      },
+      "maps": {
+        "BaseColor": 4096,
+        "Normal": 4096
+      }
+    },
+    {
+      "name": "Pine_evergreen_needles",
+      "mode": "leaf",
+      "objects": {
+        "Pine | needle sprays 01": 9536,
+        "Pine | needle sprays 02": 9536,
+        "Pine | needle sprays 03": 6456,
+        "Pine | needle sprays 04": 9536,
+        "Pine | needle sprays 05": 7384,
+        "Pine | needle sprays 06": 7384,
+        "Pine | needle sprays 07": 4304,
+        "Pine | needle sprays 08": 5232,
+        "Pine | needle sprays 09": 4304,
+        "Pine | upper crown needles": 2640,
+        "Pine | outer needle fans 01": 9056,
+        "Pine | outer needle fans 02": 9056,
+        "Pine | outer needle fans 03": 7172,
+        "Pine | outer needle fans 04": 9056,
+        "Pine | outer needle fans 05": 9056,
+        "Pine | outer needle fans 06": 7172,
+        "Pine | outer needle fans 07": 7172,
+        "Pine | outer needle fans 08": 7172,
+        "Pine | outer needle fans 09": 7172
+      },
+      "maps": {
+        "BaseColor": 4096
+      },
+      "islands": 69198
+    },
+    {
+      "name": "Ground_living_moss_shoots",
+      "mode": "leaf",
+      "objects": {
+        "Moss shoots | bed section 01": 14044,
+        "Moss shoots | bed section 02": 21672,
+        "Moss shoots | bed section 03": 20862,
+        "Moss shoots | bed section 04": 14120,
+        "Moss shoots | bed section 05": 14962
+      },
+      "maps": {
+        "BaseColor": 4096
+      },
+      "islands": 42830
+    },
+    {
+      "name": "Ground_fallen_pine_needles",
+      "mode": "leaf",
+      "objects": {
+        "Needle litter | worn ground": 4628
+      },
+      "maps": {
+        "BaseColor": 1024
+      },
+      "islands": 2314
+    },
+    {
+      "name": "Leaf_Litter",
+      "mode": "flat",
+      "objects": {
+        "Broadleaf litter | drift 01": 5824,
+        "Broadleaf litter | drift 02": 7136,
+        "Broadleaf litter | drift 03": 15184,
+        "Broadleaf litter | drift 04": 7232
+      },
+      "maps": {}
+    },
+    {
+      "name": "Wall_Plasters",
+      "mode": "smart",
+      "objects": {
+        "Enclosure | clay garden wall": 108,
+        "Enclosure | east continuation": 108,
+        "Enclosure | far east wall": 108
+      },
+      "maps": {
+        "BaseColor": 4096,
+        "Normal": 4096
+      }
+    },
+    {
+      "name": "Wall_Cedar",
+      "mode": "smart",
+      "objects": {
+        "Enclosure | cedar wall cap": 108,
+        "Enclosure | east cedar cap": 108,
+        "Enclosure | cedar post 01": 108,
+        "Enclosure | cedar post 02": 108,
+        "Enclosure | cedar post 03": 108,
+        "Enclosure | cedar post 04": 108,
+        "Enclosure | cedar post 05": 108,
+        "Enclosure | cedar post 06": 108,
+        "Enclosure | cedar post 07": 108,
+        "Enclosure | far east cap": 108,
+        "Enclosure | east cedar post 01": 108,
+        "Enclosure | east cedar post 02": 108,
+        "Enclosure | east cedar post 03": 108
+      },
+      "maps": {
+        "BaseColor": 2048,
+        "Normal": 2048
+      }
+    },
+    {
+      "name": "Undergrowth_woodland_sedge_Wood",
+      "mode": "stem rings",
+      "objects": {
+        "Fern rosette 01 | rachises": 960,
+        "Fern rosette 02 | rachises": 1080,
+        "Fern rosette 03 | rachises": 1200,
+        "Fern rosette 04 | rachises": 960,
+        "Fern rosette 05 | rachises": 1080,
+        "Fern rosette 06 | rachises": 1200,
+        "Fern rosette 07 | rachises": 1080,
+        "Fern rosette 08 | rachises": 1200,
+        "Fern rosette 09 | rachises": 960,
+        "Fern rosette 10 | rachises": 960,
+        "Fern rosette 11 | rachises": 840,
+        "Fern rosette 12 | rachises": 960,
+        "Fern rosette 13 | rachises": 960,
+        "Fern rosette 14 | rachises": 840,
+        "Fern rosette 15 | rachises": 840,
+        "Fern rosette 16 | rachises": 960,
+        "Fern rosette 17 | rachises": 1200,
+        "Fern rosette 18 | rachises": 1200,
+        "Fern rosette 19 | rachises": 1200,
+        "Fern rosette 20 | rachises": 840
+      },
+      "maps": {
+        "BaseColor": 2048
+      }
+    },
+    {
+      "name": "Undergrowth_fern_pinnae",
+      "mode": "leaf",
+      "objects": {
+        "Fern rosette 01": 1600,
+        "Fern rosette 02": 1800,
+        "Fern rosette 03": 2000,
+        "Fern rosette 04": 1600,
+        "Fern rosette 05": 1800,
+        "Fern rosette 06": 2000,
+        "Fern rosette 07": 1800,
+        "Fern rosette 08": 2000,
+        "Fern rosette 09": 1600,
+        "Fern rosette 10": 1600,
+        "Fern rosette 11": 1400,
+        "Fern rosette 12": 1600,
+        "Fern rosette 13": 1600,
+        "Fern rosette 14": 1400,
+        "Fern rosette 15": 1400,
+        "Fern rosette 16": 1600,
+        "Fern rosette 17": 2000,
+        "Fern rosette 18": 2000,
+        "Fern rosette 19": 2000,
+        "Fern rosette 20": 1400
+      },
+      "maps": {
+        "BaseColor": 2048
+      },
+      "islands": 4275
+    },
+    {
+      "name": "Undergrowth_woodland_sedge",
+      "mode": "leaf",
+      "objects": {
+        "Sedge tuft 01": 320,
+        "Sedge tuft 02": 500,
+        "Sedge tuft 03": 400,
+        "Sedge tuft 04": 500,
+        "Sedge tuft 05": 380,
+        "Sedge tuft 06": 300,
+        "Sedge tuft 07": 340,
+        "Sedge tuft 08": 340,
+        "Sedge tuft 09": 280,
+        "Sedge tuft 10": 320,
+        "Sedge tuft 11": 420,
+        "Sedge tuft 12": 320,
+        "Sedge tuft 13": 260,
+        "Sedge tuft 14": 280,
+        "Sedge tuft 15": 320,
+        "Sedge tuft 16": 260,
+        "Sedge tuft 17": 300,
+        "Sedge tuft 18": 380,
+        "Sedge tuft 19": 500,
+        "Sedge tuft 20": 500,
+        "Sedge tuft 21": 340,
+        "Sedge tuft 22": 480,
+        "Sedge tuft 23": 460,
+        "Sedge tuft 24": 360,
+        "Sedge tuft 25": 280,
+        "Sedge tuft 26": 320,
+        "Sedge tuft 27": 500,
+        "Sedge tuft 28": 500,
+        "Sedge tuft 29": 380,
+        "Sedge tuft 30": 400,
+        "Sedge tuft 31": 420,
+        "Sedge tuft 32": 380,
+        "Sedge tuft 33": 360,
+        "Sedge tuft 34": 420,
+        "Sedge tuft 35": 300,
+        "Sedge tuft 36": 400,
+        "Sedge tuft 37": 460,
+        "Sedge tuft 38": 400,
+        "Sedge tuft 39": 460,
+        "Sedge tuft 40": 300,
+        "Sedge tuft 41": 340,
+        "Sedge tuft 42": 440,
+        "Sedge tuft 43": 400,
+        "Sedge tuft 44": 260,
+        "Sedge tuft 45": 500,
+        "Sedge tuft 46": 440,
+        "Sedge tuft 47": 300,
+        "Sedge tuft 48": 420,
+        "Sedge tuft 49": 320,
+        "Sedge tuft 50": 440,
+        "Sedge tuft 51": 440,
+        "Sedge tuft 52": 400,
+        "Sedge tuft 53": 480,
+        "Sedge tuft 54": 300,
+        "Sedge tuft 55": 400,
+        "Sedge tuft 56": 360,
+        "Sedge tuft 57": 500,
+        "Sedge tuft 58": 340,
+        "Sedge tuft 59": 300,
+        "Sedge tuft 60": 300,
+        "Sedge tuft 61": 440,
+        "Sedge tuft 62": 340,
+        "Sedge tuft 63": 340,
+        "Sedge tuft 64": 340,
+        "Sedge tuft 65": 400,
+        "Sedge tuft 66": 480,
+        "Sedge tuft 67": 500,
+        "Sedge tuft 68": 440,
+        "Sedge tuft 69": 480,
+        "Sedge tuft 70": 420,
+        "Sedge tuft 71": 280,
+        "Sedge tuft 72": 280,
+        "Sedge tuft 73": 340,
+        "Sedge tuft 74": 420,
+        "Sedge tuft 75": 500,
+        "Sedge tuft 76": 280,
+        "Sedge tuft 77": 420,
+        "Sedge tuft 78": 300,
+        "Sedge tuft 79": 300,
+        "Sedge tuft 80": 440,
+        "Sedge tuft 81": 300,
+        "Sedge tuft 82": 440,
+        "Sedge tuft 83": 400,
+        "Sedge tuft 84": 280,
+        "Sedge tuft 85": 460,
+        "Sedge tuft 86": 320,
+        "Sedge tuft 87": 360,
+        "Sedge tuft 88": 420,
+        "Sedge tuft 89": 340,
+        "Sedge tuft 90": 300,
+        "Sedge tuft 91": 360,
+        "Sedge tuft 92": 260,
+        "Sedge tuft 93": 480,
+        "Sedge tuft 94": 500,
+        "Sedge tuft 95": 400,
+        "Sedge tuft 96": 420,
+        "Sedge tuft 97": 300,
+        "Sedge tuft 98": 280,
+        "Sedge tuft 99": 480,
+        "Sedge tuft 100": 320,
+        "Sedge tuft 101": 380,
+        "Sedge tuft 102": 280,
+        "Sedge tuft 103": 480,
+        "Sedge tuft 104": 340,
+        "Sedge tuft 105": 500,
+        "Sedge tuft 106": 420
+      },
+      "maps": {
+        "BaseColor": 1024
+      },
+      "islands": 2019
+    },
+    {
+      "name": "Shrub_Wood",
+      "mode": "stem rings",
+      "objects": {
+        "Camellia-like shrub 09 | branching stems": 9664,
+        "Azalea-like underplanting 02 | branching stems": 9664,
+        "Azalea-like underplanting 04 | branching stems": 9664,
+        "Azalea-like underplanting 06 | branching stems": 10268,
+        "Azalea-like underplanting 09 | branching stems": 9664,
+        "Azalea-like underplanting 11 | branching stems": 9664,
+        "Azalea-like underplanting 13 | branching stems": 9664,
+        "Azalea-like underplanting 16 | branching stems": 10268,
+        "Wide | Camellia-like shrub 01 | stems": 9060,
+        "Wide | Camellia-like shrub 02 | stems": 10268,
+        "Wide | Camellia-like shrub 03 | stems": 9664,
+        "Wide | Camellia-like shrub 04 | stems": 9664,
+        "Wide | Camellia-like shrub 05 | stems": 9664,
+        "Wide | Camellia-like shrub 06 | stems": 9664,
+        "Wide | Camellia-like shrub 07 | stems": 9664,
+        "Wide | Camellia-like shrub 08 | stems": 7852,
+        "Wide | Camellia-like shrub 10 | stems": 9060,
+        "Wide | Camellia-like shrub 11 | stems": 10268,
+        "Wide | Camellia-like shrub 12 | stems": 10268,
+        "Wide | Camellia-like shrub 13 | stems": 8456,
+        "Wide | Camellia-like shrub 14 | stems": 10268,
+        "Wide | Camellia-like shrub 15 | stems": 10268,
+        "Wide | Camellia-like shrub 16 | stems": 10872,
+        "Wide | Camellia-like shrub 17 | stems": 11476,
+        "Wide | Camellia-like shrub 18 | stems": 10268,
+        "Wide | Camellia-like shrub 19 | stems": 11476,
+        "Wide | Camellia-like shrub 20 | stems": 10872,
+        "Wide | Azalea-like underplanting 01 | stems": 9060,
+        "Wide | Azalea-like underplanting 03 | stems": 10872,
+        "Wide | Azalea-like underplanting 05 | stems": 10268,
+        "Wide | Azalea-like underplanting 07 | stems": 10872,
+        "Wide | Azalea-like underplanting 08 | stems": 8456,
+        "Wide | Azalea-like underplanting 10 | stems": 9664,
+        "Wide | Azalea-like underplanting 12 | stems": 8456,
+        "Wide | Azalea-like underplanting 14 | stems": 8456,
+        "Wide | Azalea-like underplanting 15 | stems": 10872,
+        "Sheltered bend | inner broadleaf screen | stems": 9664,
+        "Sheltered bend | outer broadleaf shoulder | stems": 9664,
+        "Sheltered bend | lower rounded foliage | stems": 8456,
+        "Rear wall planting | narrow west flank | stems": 10268,
+        "Rear wall planting | curved eastern clump | stems": 10268,
+        "Rear wall planting | low gaps in the wall line | stems": 11476,
+        "Sheltered bend | rooted framework": 3068
+      },
+      "maps": {
+        "BaseColor": 6144,
+        "Normal": 6144
+      }
+    },
+    {
+      "name": "Planting_camellia_like_evergreen",
+      "mode": "leaf",
+      "objects": {
+        "Camellia-like shrub 09": 28160,
+        "Wide | Camellia-like shrub 01": 26400,
+        "Wide | Camellia-like shrub 02": 29920,
+        "Wide | Camellia-like shrub 03": 28160,
+        "Wide | Camellia-like shrub 04": 28160,
+        "Wide | Camellia-like shrub 05": 28160,
+        "Wide | Camellia-like shrub 06": 28160,
+        "Wide | Camellia-like shrub 07": 28160,
+        "Wide | Camellia-like shrub 08": 22880,
+        "Wide | Camellia-like shrub 10": 26400,
+        "Wide | Camellia-like shrub 11": 29920,
+        "Wide | Camellia-like shrub 12": 29920,
+        "Wide | Camellia-like shrub 13": 24640,
+        "Wide | Camellia-like shrub 14": 29920,
+        "Wide | Camellia-like shrub 15": 29920,
+        "Wide | Camellia-like shrub 16": 31680,
+        "Wide | Camellia-like shrub 17": 33440,
+        "Wide | Camellia-like shrub 18": 29920,
+        "Wide | Camellia-like shrub 19": 33440,
+        "Wide | Camellia-like shrub 20": 31680
+      },
+      "maps": {
+        "BaseColor": 8192
+      },
+      "islands": 36190
+    },
+    {
+      "name": "Planting_small_azalea_like_foliage",
+      "mode": "leaf",
+      "objects": {
+        "Azalea-like underplanting 02": 33280,
+        "Azalea-like underplanting 04": 33280,
+        "Azalea-like underplanting 06": 35360,
+        "Azalea-like underplanting 09": 33280,
+        "Azalea-like underplanting 11": 33280,
+        "Azalea-like underplanting 13": 33280,
+        "Azalea-like underplanting 16": 35360,
+        "Wide | Azalea-like underplanting 01": 31200,
+        "Wide | Azalea-like underplanting 03": 37440,
+        "Wide | Azalea-like underplanting 05": 35360,
+        "Wide | Azalea-like underplanting 07": 37440,
+        "Wide | Azalea-like underplanting 08": 29120,
+        "Wide | Azalea-like underplanting 10": 33280,
+        "Wide | Azalea-like underplanting 12": 29120,
+        "Wide | Azalea-like underplanting 14": 29120,
+        "Wide | Azalea-like underplanting 15": 37440,
+        "Sheltered bend | lower rounded foliage": 29120
+      },
+      "maps": {
+        "BaseColor": 8192
+      },
+      "islands": 35360
+    },
+    {
+      "name": "Planting_low_woodland_broadleaf",
+      "mode": "leaf",
+      "objects": {
+        "Woodland broadleaf rosette 01": 132,
+        "Woodland broadleaf rosette 02": 132,
+        "Woodland broadleaf rosette 03": 132,
+        "Woodland broadleaf rosette 04": 132,
+        "Woodland broadleaf rosette 05": 132,
+        "Woodland broadleaf rosette 06": 132,
+        "Woodland broadleaf rosette 07": 132,
+        "Woodland broadleaf rosette 08": 132,
+        "Woodland broadleaf rosette 09": 132,
+        "Woodland broadleaf rosette 10": 132,
+        "Woodland broadleaf rosette 11": 132
+      },
+      "maps": {
+        "BaseColor": 512
+      },
+      "islands": 121
+    },
+    {
+      "name": "Planting_slender_bamboo_foliage",
+      "mode": "leaf",
+      "objects": {
+        "West bamboo | tall, loose screen": 44100,
+        "West bamboo | lower offset stand": 32340,
+        "East bamboo | broken rear silhouette": 44100,
+        "East bamboo | shorter side cluster": 29400
+      },
+      "maps": {
+        "BaseColor": 4096
+      },
+      "islands": 12495
+    },
+    {
+      "name": "Planting_bamboo_culms_Wood",
+      "mode": "stem rings",
+      "objects": {
+        "West bamboo | tall, loose screen | culms": 7560,
+        "West bamboo | tall, loose screen | leaf-bearing sprays": 6720,
+        "West bamboo | lower offset stand | culms": 3990,
+        "West bamboo | lower offset stand | leaf-bearing sprays": 4928,
+        "East bamboo | broken rear silhouette | culms": 6384,
+        "East bamboo | broken rear silhouette | leaf-bearing sprays": 6720,
+        "East bamboo | shorter side cluster | culms": 2982,
+        "East bamboo | shorter side cluster | leaf-bearing sprays": 4480
+      },
+      "maps": {
+        "BaseColor": 2560
+      }
+    },
+    {
+      "name": "Planting_bend_and_wall_deep_evergreen",
+      "mode": "leaf",
+      "objects": {
+        "Sheltered bend | inner broadleaf screen": 28160,
+        "Sheltered bend | outer broadleaf shoulder": 28160,
+        "Rear wall planting | narrow west flank": 29920,
+        "Rear wall planting | curved eastern clump": 29920,
+        "Rear wall planting | low gaps in the wall line": 33440
+      },
+      "maps": {
+        "BaseColor": 4096
+      },
+      "islands": 9350
+    },
+    {
+      "name": "Planting_dense_low_evergreen_at_the_bend",
+      "mode": "leaf",
+      "objects": {
+        "Sheltered bend | scalloped low evergreen": 49520
+      },
+      "maps": {
+        "BaseColor": 2048
+      },
+      "islands": 3095
+    },
+    {
+      "name": "Canopy_olive_grey_bough_bark_Wood",
+      "mode": "stem rings",
+      "objects": {
+        "West support | rooted beyond frame": 168,
+        "East support | rooted beyond frame": 168,
+        "West | lower dipping bough | woody branches": 13104,
+        "West | diagonal crown | woody branches": 12456,
+        "West | small foreground arch | woody branches": 8504,
+        "West | airy high branch | woody branches": 9028,
+        "East | low rear wing | woody branches": 13104,
+        "East | crown across the upper right | woody branches": 12456,
+        "East | staggered high branch | woody branches": 8504,
+        "East | inward rear branchlets | woody branches": 9028
+      },
+      "maps": {
+        "BaseColor": 3584
+      }
+    },
+    {
+      "name": "Canopy_mature_evergreen_oak_leaves",
+      "mode": "leaf",
+      "objects": {
+        "West | lower dipping bough | evergreen foliage": 32592,
+        "West | diagonal crown | evergreen foliage": 30912,
+        "West | small foreground arch | evergreen foliage": 15612,
+        "West | airy high branch | evergreen foliage": 22432,
+        "East | low rear wing | evergreen foliage": 32048,
+        "East | crown across the upper right | evergreen foliage": 22716,
+        "East | staggered high branch | evergreen foliage": 21312,
+        "East | inward rear branchlets | evergreen foliage": 23552
+      },
+      "maps": {
+        "BaseColor": 4096
+      },
+      "islands": 13372
+    },
+    {
+      "name": "Canopy_softer_leaf_tips",
+      "mode": "leaf",
+      "objects": {
+        "West | lower dipping bough | lighter leaf tips": 9904,
+        "West | diagonal crown | lighter leaf tips": 9456,
+        "West | small foreground arch | lighter leaf tips": 4428,
+        "West | airy high branch | lighter leaf tips": 6224,
+        "East | low rear wing | lighter leaf tips": 9792,
+        "East | crown across the upper right | lighter leaf tips": 7824,
+        "East | staggered high branch | lighter leaf tips": 5376,
+        "East | inward rear branchlets | lighter leaf tips": 6032
+      },
+      "maps": {
+        "BaseColor": 2048
+      },
+      "islands": 3945
+    }
+  ],
+  "worldPositionChecks": {
+    "Roji_Ground": {
+      "vertices": 33649,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Stones_Treads": {
+      "vertices": 1144,
+      "maximumNearestVertexErrorM": 9.834766387939453e-07
+    },
+    "Eastern_Ground": {
+      "vertices": 15257,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Garden_Granite": {
+      "vertices": 5020,
+      "maximumNearestVertexErrorM": 1.0662403155947686e-06
+    },
+    "Wall_Return": {
+      "vertices": 8,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Pine_Bark": {
+      "vertices": 19570,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Pine_evergreen_needles": {
+      "vertices": 276792,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Ground_living_moss_shoots": {
+      "vertices": 171320,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Ground_fallen_pine_needles": {
+      "vertices": 9256,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Leaf_Litter": {
+      "vertices": 33165,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Wall_Plasters": {
+      "vertices": 168,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Wall_Cedar": {
+      "vertices": 728,
+      "maximumNearestVertexErrorM": 1.1920928955078125e-07
+    },
+    "Undergrowth_woodland_sedge_Wood": {
+      "vertices": 11115,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Undergrowth_fern_pinnae": {
+      "vertices": 34200,
+      "maximumNearestVertexErrorM": 1.0679050319595262e-06
+    },
+    "Undergrowth_woodland_sedge": {
+      "vertices": 36342,
+      "maximumNearestVertexErrorM": 6.769786295990343e-07
+    },
+    "Shrub_Wood": {
+      "vertices": 395379,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Planting_camellia_like_evergreen": {
+      "vertices": 506660,
+      "maximumNearestVertexErrorM": 2.1457672119140625e-06
+    },
+    "Planting_small_azalea_like_foliage": {
+      "vertices": 495040,
+      "maximumNearestVertexErrorM": 1.3486991292666062e-06
+    },
+    "Planting_low_woodland_broadleaf": {
+      "vertices": 1331,
+      "maximumNearestVertexErrorM": 1.0662403155947686e-06
+    },
+    "Planting_slender_bamboo_foliage": {
+      "vertices": 137445,
+      "maximumNearestVertexErrorM": 9.830249609876773e-07
+    },
+    "Planting_bamboo_culms_Wood": {
+      "vertices": 31521,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Planting_bend_and_wall_deep_evergreen": {
+      "vertices": 130900,
+      "maximumNearestVertexErrorM": 1.3696104588234448e-06
+    },
+    "Planting_dense_low_evergreen_at_the_bend": {
+      "vertices": 43330,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Canopy_olive_grey_bough_bark_Wood": {
+      "vertices": 81670,
+      "maximumNearestVertexErrorM": 0.0
+    },
+    "Canopy_mature_evergreen_oak_leaves": {
+      "vertices": 177626,
+      "maximumNearestVertexErrorM": 1.9073486328125e-06
+    },
+    "Canopy_softer_leaf_tips": {
+      "vertices": 52167,
+      "maximumNearestVertexErrorM": 1.9073486328125e-06
+    }
+  },
+  "sourceObjects": 475,
+  "sourceTriangles": 2801844,
+  "glbBytes": 565813228,
+  "glbTriangles": 2801844,
+  "meshes": 26,
+  "materials": 30,
+  "images": 39,
+  "glbSha256": "61d913112fa835cb9938aeec10901a39e9d682546081cff44a7f0195622f3deb"
+}

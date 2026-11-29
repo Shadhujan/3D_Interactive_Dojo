@@ -1,0 +1,109 @@
+html,
+body,
+#roji-root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.roji-preview {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #f4efe0;
+  background: #26372e;
+  font-family: system-ui, sans-serif;
+}
+.roji-preview canvas {
+  display: block;
+  touch-action: none;
+  outline: none;
+}
+.roji-panel {
+  position: absolute;
+  inset: max(1rem, env(safe-area-inset-top)) auto auto max(1rem, env(safe-area-inset-left));
+  max-width: calc(100% - 2rem);
+  padding: .85rem 1rem;
+  color: #f5eee0;
+  background: #15251eea;
+  border: 1px solid #e5e1c96b;
+  border-radius: .5rem;
+  box-shadow: 0 4px 24px #0f181d55;
+}
+.roji-panel h1 {
+  margin: 0 0 .65rem;
+  font: 500 1.2rem Georgia, serif;
+}
+.roji-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.roji-actions button {
+  padding: .4rem .62rem;
+  border: 1px solid #e5e1c975;
+  border-radius: .3rem;
+  color: #f5eee0;
+  background: #213b30;
+  font: inherit;
+  font-size: .78rem;
+  cursor: pointer;
+}
+.roji-actions button[aria-pressed="true"] {
+  color: #243224;
+  background: #e9debe;
+}
+.roji-actions button:focus-visible,
+.roji-preview .direction-pad button:focus-visible {
+  outline: 2px solid #e9debe;
+  outline-offset: 2px;
+}
+.roji-guide {
+  position: absolute;
+  bottom: max(.7rem, env(safe-area-inset-bottom));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: .46rem .8rem;
+  border-radius: .3rem;
+  background: #15251eea;
+  font-size: .8rem;
+  text-align: center;
+  pointer-events: none;
+}
+.roji-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  background: #24372de6;
+  text-align: center;
+}
+.roji-status span {
+  max-width: 28rem;
+  padding: 1rem;
+}
+.roji-preview .touch-controls {
+  right: auto;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(3.4rem, calc(env(safe-area-inset-bottom) + 2.8rem));
+  z-index: 2;
+}
+.roji-preview .direction-pad button {
+  color: #fff7e2;
+}
+.roji-touch-hint {
+  display: none;
+}
+.roji-clean .roji-panel,
+.roji-clean .roji-guide {
+  visibility: hidden;
+}
+@media (pointer: coarse) {
+  .roji-touch-hint { display: inline; }
+  .roji-key-hint { display: none; }
+}
