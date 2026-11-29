@@ -1,5 +1,29 @@
 # Upgrade notes
 
+## Konnichian-inspired pond walk
+
+- Replace the pale slabs on the pond-side route with 16 irregular instanced slate steps. Step centers, bridge clearance, and navigation remain unchanged. The 528-triangle step uses a tangent-space normal bake from a 35,328-triangle Blender source; rebuild it with `blender -b -t 4 -P assets/roji/build-stepping-stone.py`.
+- Recess the meadow around the pond into local procedural moss and leaf-litter patches. Layer faceted broadleaf shrubs and fern leaflets along the outside bank; balanced quality uses fewer instances and a simpler leaf mesh. Daylight adds a subtle fixed dapple to pond-facing shoji; nighttime does not use that material treatment.
+- Preserve the koi motion and water, the tea service and camera, and the path through the grove. No new npm dependencies or remote textures.
+
+## Koi pond day/night surface pass
+
+- Replace center rings with small, shore-faded wakes anchored to each fish's rendered position and heading. Wakes grow with movement and turn speed, and are suppressed in reduced motion.
+- Preserve the pond footprint, water level, basin, swim paths, feeding, and player collision. Add a cool daylight sheen and a faint amber nighttime sheen on the shoji side; these are surface shading, not a full fluid or reflection simulation.
+
+## Ember & Slip: four-leg night reference
+
+- Rebuild the tea table on four splayed cedar legs, with the tabletop and teaware kept on the same local plane. The seated camera frames the feet on both landscape and portrait viewports; it widens smoothly during the lift to keep the handle in frame and does not change the standing camera settings.
+- Restore the dark navy night beyond the horizon, keep warmth local to lanterns, restore the roof shadow contribution, and add soft contact under the feet, bench, and teaware. The teapot's contact lightens and spreads as it lifts.
+- The terrace uses one feathered boundary over irregular gravel, combining offset grain and instanced small stones without an extra texture download. Its navigation and the pour timing, controls, and sound are unchanged.
+
+## Ember & Slip: environment review checkpoint
+
+- Visual direction: a matte cedar-and-stone palette in daylight, cooler layered mountains after sunset, and warm pockets around the paper lanterns. The sky, terrain, gravel, stone, and timber finishes are generated in the app; no external texture fetches or new dependencies.
+- The arrival path and shoji have softer shadows and textured finishes. The hall adds shallow framing and rafters, the koi pond gets a view-dependent sky tint (not a reflection pass), the bamboo route has quieter ground color, and the Tea Terrace adds a rounded cedar tabletop.
+- Preserves the existing walkable layout, day/night control, doors, koi feeding, and the Ember & Slip pour sequence. Existing grass, star, and water reduced-motion settings still apply.
+- Build, lint, and all 35 existing checks passed. Visual review captured the same cameras across six desktop views and two mobile-sized views in cloud Chromium. Those captures do not establish performance or touch feel on a physical phone. High quality, device frame rate, and speaker playback still need hardware testing.
+
 ## Follow-up: living garden and interactions
 
 `dojo-living-garden-interactions.patch` applies **after** `dojo-pond-grass-expanded-garden.patch`. It contains code and documentation only, with no new packages, lockfile changes, GLBs, images, or audio downloads.

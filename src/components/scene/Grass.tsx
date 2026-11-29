@@ -5,6 +5,7 @@ import { GROUND_RADIUS, GROUND_Y, isGrassArea } from '../../experience/config';
 import { useExperience } from '../../experience/useExperience';
 import { createGrassTuftGeometry } from './landscapeGeometry';
 import { random } from './surfaces';
+import { isRojiAccentArea } from './rojiLayout';
 
 export function Grass() {
   const { quality, reducedMotion } = useExperience();
@@ -19,7 +20,7 @@ export function Grass() {
       const radius = Math.sqrt(random(i + 817)) * (GROUND_RADIUS - 1.2);
       const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
       // Keep clear routes, and break the turf into soft, irregular meadow patches.
-      if (!isGrassArea(x, z) || Math.sin(x * 0.43) + Math.cos(z * 0.37) < -1.25) continue;
+      if (!isGrassArea(x, z) || isRojiAccentArea(x, z) || Math.sin(x * 0.43) + Math.cos(z * 0.37) < -1.25) continue;
       points.push([x, z]);
     }
     return points;
@@ -31,11 +32,11 @@ export function Grass() {
     locations.forEach(([x, z], i) => {
       dummy.position.set(x, GROUND_Y + 0.006, z);
       dummy.rotation.set(0, random(i + 87) * Math.PI * 2, 0);
-      const width = 0.75 + random(i + 18) * 0.65;
-      dummy.scale.set(width, 0.2 + random(i + 36) * 0.34, width);
+      const width = 0.66 + random(i + 18) * 0.72;
+      dummy.scale.set(width, 0.12 + Math.pow(random(i + 36), 1.65) * 0.43, width);
       dummy.updateMatrix();
       mesh.current!.setMatrixAt(i, dummy.matrix);
-      color.setHSL(0.2 + random(i + 71) * 0.045, 0.24, 0.68 + random(i + 91) * 0.16);
+      color.setHSL(0.14 + random(i + 71) * 0.11, 0.19 + random(i + 25) * 0.14, 0.61 + random(i + 91) * 0.22);
       mesh.current!.setColorAt(i, color);
     });
     mesh.current.instanceMatrix.needsUpdate = true;

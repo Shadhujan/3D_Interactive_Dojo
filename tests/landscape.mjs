@@ -79,6 +79,35 @@ check('All landscape positions and normals are finite', () => {
     for (const attribute of Object.values(geometry.attributes)) assert.ok(attribute.array.every(Number.isFinite));
   }
 });
+const roji = await import(await moduleUrl('../src/components/scene/rojiLayout.ts', { '../../experience/config': configUrl }));
+const { isBlocked, TRAIL } = await import(configUrl);
+check('Roji steps stay on the original walkable route', () => {
+  for (let i = 0; i < 8; i++) {
+    const [x, z] = roji.rojiStepCenter(i);
+    assert.equal(isBlocked(x, z, true), false);
+    assert.ok(cast(ground, x, z).length);
+  }
+});
+check('Roji planting roots stay on ground outside the pond, stepping stones and trail', () => {
+  for (const [x, z] of [...roji.shrubCenters, ...roji.fernCenters]) {
+    assert.ok(cast(ground, x, z).length, `no ground at ${x}, ${z}`);
+    assert.ok(((x - POND.x) / POND.rx) ** 2 + ((z - POND.z) / POND.rz) ** 2 > 1);
+    for (let i = 0; i < 8; i++) {
+      const [px, pz] = roji.rojiStepCenter(i);
+      assert.ok(Math.hypot(x - px, z - pz) > 1.0);
+    }
+    assert.ok(TRAIL.every(([px, pz]) => Math.hypot(x - px, z - pz) > 0.75));
+  }
+});
+const stoneAsset = await readFile(new URL('../public/models/roji-stepping-stone.glb', import.meta.url));
+check('The stepping stone bakes surface detail into a compact game asset', () => {
+  assert.equal(stoneAsset.subarray(0, 4).toString(), 'glTF');
+  const data = JSON.parse(stoneAsset.subarray(20, 20 + stoneAsset.readUInt32LE(12)).toString());
+  const part = data.meshes[0].primitives[0];
+  assert.ok(data.accessors[part.indices].count / 3 <= 600);
+  assert.ok(data.materials[part.material].normalTexture);
+  assert.ok(stoneAsset.length < 128 * 1024);
+});
 for (const mesh of [ground, basin]) { mesh.geometry.dispose(); mesh.material.dispose(); }
 grass.dispose();
 console.log(checked + ' landscape checks passed.');

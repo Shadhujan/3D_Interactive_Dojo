@@ -4,12 +4,19 @@ import { Group, MathUtils, Shape } from 'three';
 import { useExperience } from '../../../experience/useExperience';
 import { Box, Interactive, PaperLantern } from '../Primitives';
 import { palette, surfaceTexture } from '../surfaces';
+import { addRojiWallDapple } from '../rojiGround';
 import type { Vec3 } from '../../../experience/config';
 
-function Shoji() {
+function Shoji({ roji = false }: { roji?: boolean }) {
+  const { night } = useExperience();
   return (
     <group>
-      <Box size={[1.94, 3.05, 0.085]} color={palette.paper} />
+      <mesh castShadow receiveShadow>
+        <boxGeometry args={[1.94, 3.05, 0.085]} />
+        <meshStandardMaterial color={palette.paper} map={surfaceTexture('paper')} roughness={1}
+          key={roji && !night ? 'roji-day' : 'paper'} onBeforeCompile={roji && !night ? addRojiWallDapple : undefined}
+          emissive="#e7a565" emissiveIntensity={night ? 0.26 : 0.035} />
+      </mesh>
       {[-0.97, 0.97].map((x) => (
         <Box key={x} position={[x, 0, 0.055]} size={[0.07, 3.12, 0.09]} />
       ))}
@@ -60,8 +67,8 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
           <meshStandardMaterial map={surfaceTexture('wood')} color="#926c47" roughness={0.9} />
         </mesh>
       ))}
-      <Box position={[0, 0.15, 6.85]} size={[4.6, 0.28, 1.3]} color="#919487" />
-      <Box position={[0, 0.35, 6.12]} size={[4.6, 0.26, 0.65]} color="#acaa99" />
+      <Box position={[0, 0.15, 6.85]} size={[4.6, 0.28, 1.3]} color="#919487" finish="stone" />
+      <Box position={[0, 0.35, 6.12]} size={[4.6, 0.26, 0.65]} color="#acaa99" finish="stone" />
       {/* Separate walls leave a real entrance and a hollow room. */}
       <Box position={[0, 2.08, -5]} size={[12, 3.14, 0.18]} color="#b4a88b" />
       {[-6, 6].map((x) => (
@@ -69,7 +76,7 @@ export function DojoBuilding({ position = [0, 0, 0] }: { position?: Vec3 }) {
           <Box size={[10, 3.1, 0.14]} color="#c7b997" />
           {[-3.95, -1.98, 0, 1.98, 3.95].map((n) => (
             <group key={n} position={[n, 0, x < 0 ? -0.1 : 0.1]}>
-              <Shoji />
+              <Shoji roji={x < 0} />
             </group>
           ))}
         </group>

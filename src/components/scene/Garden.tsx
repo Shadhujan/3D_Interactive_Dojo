@@ -1,14 +1,17 @@
 import { useLayoutEffect, useMemo, useRef } from 'react';
+import { RoundedBox } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { Color, Group, InstancedMesh, MathUtils, Object3D } from 'three';
 import { Box, Beam, Interactive, PaperLantern } from './Primitives';
-import { palette, random } from './surfaces';
+import { palette, random, surfaceTexture } from './surfaces';
 import { useExperience } from '../../experience/useExperience';
-import { RETREAT, SAKURA, WORLD_RADIUS, type Vec3 } from '../../experience/config';
+import { isGrassArea, RETREAT, SAKURA, WORLD_RADIUS, type Vec3 } from '../../experience/config';
 import { Grass } from './Grass';
+import { RojiPlanting, RojiSteps } from './RojiPlanting';
+import { isRojiAccentArea } from './rojiLayout';
 
 type Instance = { position: Vec3; scale: Vec3; rotation?: Vec3; color: string };
-export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boolean }) {
+export function Foliage({ data, leaf = false, shadows = true }: { data: Instance[]; leaf?: boolean; shadows?: boolean }) {
   const mesh = useRef<InstancedMesh>(null);
   useLayoutEffect(() => {
     if (!mesh.current) return;
@@ -26,9 +29,9 @@ export function Foliage({ data, leaf = false }: { data: Instance[]; leaf?: boole
     mesh.current.computeBoundingSphere();
   }, [data]);
   return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, data.length]} castShadow receiveShadow>
-      {leaf ? <octahedronGeometry args={[1, 0]} /> : <icosahedronGeometry args={[1, 2]} />}
-      <meshStandardMaterial roughness={1} flatShading={leaf} />
+    <instancedMesh ref={mesh} args={[undefined, undefined, data.length]} castShadow={shadows} receiveShadow>
+      {leaf ? <octahedronGeometry args={[1, 0]} /> : <icosahedronGeometry args={[1, 1]} />}
+      <meshStandardMaterial roughness={1} flatShading={leaf} emissive="#3f5445" emissiveIntensity={0.13} />
     </instancedMesh>
   );
 }
@@ -51,20 +54,20 @@ export function GardenTrees() {
   const crowns = useMemo<Instance[]>(
     () =>
       trees.flatMap((tree, t) =>
-        Array.from({ length: tree.outer ? 18 : 30 }, (_, i) => {
+        Array.from({ length: tree.outer ? 23 : 42 }, (_, i) => {
           const a = random(i + t * 22) * Math.PI * 2,
-            r = Math.sqrt(random(i + 120 + t * 21)) * 2.8;
+            r = Math.sqrt(random(i + 120 + t * 21)) * (tree.outer ? 2.6 : 3.1);
           return {
             position: [
               tree.x + Math.cos(a) * r,
-              tree.h + random(i + 60) * 0.9 - r * 0.26,
+              tree.h + random(i + t * 49 + 60) * 1.05 - r * 0.34,
               tree.z + Math.sin(a) * r,
             ],
             rotation: [random(i) * 0.4, i * 2.4, random(i + 5) * 0.3],
-            scale: [0.6 + random(i) * 0.65, 0.35 + random(i + 30) * 0.5, 0.65 + random(i + 5) * 0.55],
+            scale: [0.46 + random(i + t * 7) * 0.85, 0.28 + random(i + t * 13 + 30) * 0.69, 0.50 + random(i + t * 11 + 5) * 0.70],
             color: tree.pink
-              ? ['#edb9bf', '#d69aa9', '#f5cdd0'][i % 3]
-              : ['#3e6046', '#4f7450', '#67845b'][i % 3],
+              ? ['#e9b9b5', '#c68391', '#efd0c6', '#b36e84'][i % 4]
+              : ['#405d4b', '#53735b', '#728666', '#36594f'][i % 4],
           };
         })
       ),
@@ -123,8 +126,8 @@ export function StoneLantern({ position }: { position: Vec3 }) {
   const { night } = useExperience();
   return (
     <group position={position}>
-      <Box size={[0.72, 0.16, 0.72]} position={[0, 0.08, 0]} color="#747d6b" />
-      <Box size={[0.2, 0.8, 0.2]} position={[0, 0.5, 0]} color="#a4a794" />
+      <Box size={[0.72, 0.16, 0.72]} position={[0, 0.08, 0]} color="#747d6b" finish="stone" />
+      <Box size={[0.2, 0.8, 0.2]} position={[0, 0.5, 0]} color="#a4a794" finish="stone" />
       <Box size={[0.58, 0.1, 0.58]} position={[0, 0.94, 0]} color="#939a86" />
       <mesh position={[0, 1.16, 0]}>
         <boxGeometry args={[0.32, 0.35, 0.32]} />
@@ -232,30 +235,44 @@ export function ToriiGate() {
     </group>
   );
 }
+function MeadowEdges() {
+  const shrubs = useMemo<Instance[]>(() => {
+    const hues = ['#526c56', '#496b60', '#64785b', '#596649', '#3e665d'];
+    const groups: Instance[] = [];
+    for (let i = 0; i < 67; i++) {
+      const a = random(i + 5190) * Math.PI * 2;
+      const reach = 7 + Math.sqrt(random(i + 711)) * 27;
+      const x = Math.cos(a) * reach, z = Math.sin(a) * reach;
+      for (let j = 0; j < 5; j++) {
+        const x1 = x + Math.cos(j * 2.4) * (0.16 + random(i+77*j) * 0.55);
+        const z1 = z + Math.sin(j * 2.4) * (0.16 + random(i+93*j) * 0.55);
+        if (!isGrassArea(x1, z1) || isRojiAccentArea(x1, z1)) continue;
+        const r = 0.17 + random(i + 321*j) * 0.35;
+        groups.push({ position: [x1, r * 0.32, z1], scale: [r, r*0.66, r*0.83],
+          rotation: [0.08, i + j * 2.4, 0.13], color: hues[(i+j)%hues.length] });
+      }
+    }
+    return groups;
+  }, []);
+  return <Foliage data={shrubs} leaf shadows={false} />;
+}
 export function GroundDetails() {
   return (
     <group>
       <Grass />
+      <MeadowEdges />
       {Array.from({ length: 13 }, (_, i) => (
-        <mesh
+        <RoundedBox args={[2.35 + random(i) * 0.25, 0.1, 0.83]} radius={0.04} smoothness={1}
           key={i}
           position={[Math.sin(i * 0.72) * 0.15, 0.065, 7.8 + i * 1.02]}
           rotation={[0, Math.sin(i) * 0.06, 0]}
           receiveShadow
         >
-          <boxGeometry args={[2.35 + random(i) * 0.25, 0.1, 0.83]} />
-          <meshStandardMaterial color={i % 3 ? '#b8b6a1' : '#9d9f8e'} roughness={1} />
-        </mesh>
+          <meshStandardMaterial color={i % 3 ? '#b5b298' : '#959f94'} map={surfaceTexture('stone')} bumpMap={surfaceTexture('stone')} bumpScale={0.026} roughness={1} />
+        </RoundedBox>
       ))}
-      {Array.from({ length: 8 }, (_, i) => (
-        <Box
-          key={i}
-          position={[-2.7 - i * 0.85, 0.055, 8.8 - Math.sin(i * 0.25) * 1.3]}
-          rotation={[0, -i * 0.1, 0]}
-          size={[0.65, 0.09, 0.82]}
-          color="#b0b09a"
-        />
-      ))}
+      <RojiSteps />
+      <RojiPlanting />
       {[-1, 1].flatMap((s) =>
         [9.2, 13.6, 19].map((z) => <StoneLantern key={s + ':' + z} position={[s * 3.1, 0, z]} />)
       )}
@@ -267,7 +284,7 @@ export function GroundDetails() {
           castShadow
         >
           <dodecahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial color="#808872" roughness={1} />
+          <meshStandardMaterial color="#808872" map={surfaceTexture('stone')} bumpMap={surfaceTexture('stone')} bumpScale={0.018} roughness={1} />
         </mesh>
       ))}
       {[-1, 1].map((s) => (
